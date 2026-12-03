@@ -1,0 +1,418 @@
+<title>한문 훈련장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: one reading column in the 기초 상식 퀴즈 booklet style — title over a double rule, three tabs, one paper sheet below. */
+:root{
+  --bg:#f4f3ef; --surface:#ffffff; --ink:#1c222b; --muted:#5e6570; --line:#d9d6cd; --rule:#1c222b;
+  --accent:#23395b; --accent-ink:#ffffff; --gold:#9a7b3c; --hover:#eef0f3;
+  --good:#2e6b4a; --good-bg:#eaf2ec; --bad:#9b2f2f; --bad-bg:#f6e9e7;
+  --serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;
+  --sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121519; --surface:#1a1e24; --ink:#e8e5de; --muted:#a2a6ad; --line:#2e343d; --rule:#cfc9bc;
+  --accent:#a9bedc; --accent-ink:#121519; --gold:#c8a965; --hover:#232830;
+  --good:#7cc49b; --good-bg:#1b2a22; --bad:#e38b84; --bad-bg:#2f1d1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121519; --surface:#1a1e24; --ink:#e8e5de; --muted:#a2a6ad; --line:#2e343d; --rule:#cfc9bc;
+  --accent:#a9bedc; --accent-ink:#121519; --gold:#c8a965; --hover:#232830;
+  --good:#7cc49b; --good-bg:#1b2a22; --bad:#e38b84; --bad-bg:#2f1d1d; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 56px}
+.wrap{max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;color:var(--gold);font-weight:500;margin:0 0 6px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,6vw,2.5rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.rule{border:0;height:4px;border-top:1.5px solid var(--rule);border-bottom:.5px solid var(--rule);margin:0}
+.sub{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{font:inherit;font-size:.95rem;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 14px 10px;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:clamp(20px,5vw,32px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.label{font-size:.72rem;font-weight:500;letter-spacing:.16em;color:var(--muted)}
+.lead{color:var(--muted);margin:0;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.chip:hover{background:var(--hover)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip .n{font-size:.75rem;opacity:.65;margin-left:3px;font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:500;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:13px 20px;border-radius:3px;cursor:pointer;font-size:1rem}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 160px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta .no{font-family:var(--serif);font-size:1rem;color:var(--ink)}
+.tag{font-size:.78rem;color:var(--gold);letter-spacing:.06em}
+.bar{height:2px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.question{font-family:var(--serif);font-size:1.25rem;font-weight:500;line-height:1.55;margin:0;text-wrap:balance}
+.glyph{font-family:var(--serif);font-size:clamp(2.6rem,12vw,3.8rem);line-height:1.15;text-align:center;padding:4px 0;letter-spacing:.06em;word-break:keep-all}
+.glyph small{display:block;font-family:var(--sans);font-size:.95rem;letter-spacing:0;color:var(--muted);margin-top:4px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--ink);cursor:pointer;min-width:0}
+.opt:hover:not(:disabled){background:var(--hover);border-color:var(--muted)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:.85rem;border:1px solid var(--line);color:var(--muted)}
+.opt .t{min-width:0}
+.opts.big .opt .t{font-family:var(--serif);font-size:1.45rem;letter-spacing:.04em}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.explain{border-top:1px solid var(--good);padding:14px 2px 2px;display:grid;gap:10px}
+.explain.no{border-color:var(--bad)}
+.explain b.v{font-family:var(--serif);color:var(--good)}
+.explain.no b.v{color:var(--bad)}
+.explain p{margin:0;font-size:.95rem}
+.more{display:grid;gap:10px;padding:14px 16px;background:var(--hover);border-radius:3px;font-size:.92rem}
+.more .h{font-size:.72rem;font-weight:500;letter-spacing:.16em;color:var(--gold);margin:0 0 4px}
+.more ul{margin:0;padding-left:1.1em;display:grid;gap:3px}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.w{border:1px solid var(--line);background:var(--surface);border-radius:3px;padding:2px 8px;font-size:.88rem}
+.w.ant{border-style:dashed}
+
+.hun{display:flex;flex-wrap:wrap;gap:8px}
+.hc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:3px;padding:6px 10px 6px 8px;background:var(--surface);min-width:0}
+.hc .c{font-family:var(--serif);font-size:1.6rem;line-height:1}
+.hc .r{font-size:.88rem;line-height:1.3}
+.hc .g{display:block;font-size:.7rem;color:var(--gold);letter-spacing:.04em}
+
+.score{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
+.score strong{font-family:var(--serif);font-weight:700;font-size:4rem;line-height:1;color:var(--accent)}
+.score span{font-size:1.1rem;color:var(--muted)}
+.review{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.review li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.review .m{font-family:var(--serif);font-weight:700}
+.review .m.o{color:var(--good)} .review .m.x{color:var(--bad)}
+.review p{margin:0;min-width:0} .review small{color:var(--muted);display:block}
+
+.search{font:inherit;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.switch{font:inherit;font-size:.85rem;background:none;border:1px solid var(--line);border-radius:3px;color:var(--ink);padding:5px 10px;cursor:pointer}
+.switch[aria-pressed="true"]{background:var(--hover);border-color:var(--muted)}
+.fam{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
+.fam h3{margin:0;font-family:var(--serif);font-size:1.05rem;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fam h3 span{font-family:var(--sans);font-size:.75rem;font-weight:400;color:var(--muted)}
+.entry{display:grid;gap:6px}
+.entry .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.entry .hz{font-family:var(--serif);font-size:1.5rem;letter-spacing:.04em}
+.entry .rd{font-weight:500}
+.entry .mn{font-size:.88rem;color:var(--muted)}
+.hide .hc .r,.hide .entry .mn{visibility:hidden}
+.hide .entry.open .hc .r,.hide .entry.open .mn{visibility:visible}
+.hide .entry{cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:16px 0;margin:0}
+footer{font-size:.8rem;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">漢文 · HANJA</p>
+      <h1>한문 훈련장</h1>
+    </div>
+    <hr class="rule">
+    <div class="sub"><span id="count"></span><span id="best"></span></div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="보기">
+    <button class="tab" id="tab-word" role="tab" aria-selected="true" data-view="word">단어 한자 퀴즈</button>
+    <button class="tab" id="tab-hanmun" role="tab" aria-selected="false" data-view="hanmun">한문 퀴즈</button>
+    <button class="tab" id="tab-dict" role="tab" aria-selected="false" data-view="dict">단어 한자 사전</button>
+  </nav>
+  <main id="app" class="card" aria-live="polite"></main>
+  <footer>단어 출처: <a href="https://claude.ai/artifact/WvrhvwPqRfEuAQbgZGFiX7" target="_blank" rel="noopener">어휘·문장 훈련장</a>의 어휘 카드와 <a href="https://claude.ai/artifact/6JstEchmERPYj53wUx4K6T" target="_blank" rel="noopener">기초 상식 퀴즈</a>의 표제어·유의어·반의어. 급수 표시는 한국어문회 8~6급 기준.</footer>
+</div>
+
+<script>
+/* 단어 묶음: [묶음 이름, 출처, [[읽기, 한자, 뜻], ...]] — 첫 항목이 표제어, 나머지는 유의어·반의어·관련어 */
+const FAM = [
+ ['반추','어휘 카드',[['반추','反芻','지난 일을 되풀이해 곰곰이 생각함'],['회고','回顧','지난 일을 돌이켜 생각함']]],
+ ['방증','어휘 카드',[['방증','傍證','간접적으로 사실을 뒷받침하는 증거'],['반증','反證','주장이 틀렸음을 보이는 반대 증거'],['입증','立證','증거를 들어 증명함'],['확증','確證','확실한 증거'],['간접','間接','중간에 다른 것을 거쳐 이어짐'],['증거','證據','사실을 증명하는 근거'],['정황','情況','일의 사정과 상황']]],
+ ['일천','어휘 카드',[['일천','日淺','시작한 지 오래되지 않아 경험이 얕음'],['관록','貫祿','경력으로 생긴 위엄과 무게'],['노련','老鍊','오래 해서 익숙하고 능란함'],['풍부','豐富','넉넉하고 많음']]],
+ ['금일','어휘 카드',[['금일','今日','오늘'],['본일','本日','오늘(공문서 투)'],['작일','昨日','어제'],['명일','明日','내일'],['익일','翌日','다음 날'],['전일','前日','전날'],['금주','今週','이번 주'],['금년','今年','올해']]],
+ ['심심','어휘 카드',[['심심','甚深','마음 표현의 정도가 매우 깊고 간절함'],['극진','極盡','마음과 힘을 다함'],['간절','懇切','마음속에서 우러나와 바라는 정도가 매우 절실함'],['형식','形式','겉으로 갖춘 모양']]],
+ ['함양','어휘 카드',[['함양','涵養','능력이나 품성을 기르고 닦음'],['양성','養成','가르쳐서 길러 냄'],['배양','培養','가꾸어 기름'],['도야','陶冶','몸과 마음을 닦아 기름']]],
+ ['상정','어휘 카드',[['상정','想定','어떤 상황을 가정하여 생각함'],['상정','上程','회의에 안건을 올림'],['가정','假定','사실이 아니거나 불확실한 것을 임시로 인정함'],['상상','想像','실제로 없는 것을 머릿속으로 그려 봄']]],
+ ['차치','어휘 카드',[['차치','且置','일단 내버려 두고 문제 삼지 않음'],['논외','論外','논의의 범위 밖']]],
+ ['귀추','어휘 카드',[['귀추','歸趨','일이 되어 가는 형편'],['추이','推移','일이나 형편이 시간에 따라 변해 가는 것'],['향방','向方','향하여 나아가는 방향'],['귀결','歸結','어떤 결말에 이름']]],
+ ['타산지석','어휘 카드',[['타산지석','他山之石','남의 하찮은 언행도 나를 닦는 데 도움이 됨'],['반면교사','反面敎師','남의 잘못에서 배우는 가르침'],['귀감','龜鑑','본받을 만한 모범']]],
+ ['유례','어휘 카드',[['유례','類例','같거나 비슷한 예'],['유래','由來','사물이 생겨난 내력'],['전례','前例','이전에 있었던 사례'],['선례','先例','앞서 있었던 사례']]],
+ ['결재','어휘 카드',[['결재','決裁','윗사람이 안건을 승인함'],['결제','決濟','대금을 치러 거래를 끝냄'],['재가','裁可','안건을 결재하여 허락함'],['승인','承認','어떤 사실을 마땅하다고 인정함'],['허가','許可','행동이나 일을 하도록 허락함'],['전결','專決','위임받은 사람이 대신 결정함'],['결산','決算','일정 기간의 수입과 지출을 마감해 계산함'],['결의','決議','회의에서 의안을 결정함']]],
+ ['지양','어휘 카드',[['지양','止揚','하지 않도록 피함'],['지향','志向','목표로 삼아 나아감']]],
+ ['일절','어휘 카드',[['일절','一切','아주, 전혀, 절대로(부정과 함께)'],['일체','一切','모든 것, 전부']]],
+ ['반드시','어휘 카드',[['기필','期必','꼭 이루어지기를 기약함(기필코)']]],
+ ['상관관계','어휘 카드',[['상관관계','相關關係','두 변수가 함께 변하는 관계'],['인과관계','因果關係','원인과 결과의 관계'],['상관계수','相關係數','상관의 정도를 −1~1로 나타낸 값']]],
+ ['귀납','어휘 카드',[['귀납','歸納','개별 사례에서 일반 원리를 이끌어 냄'],['연역','演繹','일반 원리에서 개별 결론을 이끌어 냄']]],
+ ['함의','어휘 카드',[['함의','含意','말이나 글 속에 담긴 뜻'],['함축','含蓄','속에 깊이 간직함'],['내포','內包','어떤 성질이나 뜻을 속에 품음'],['시사점','示唆點','간접적으로 알려 주는 점']]],
+ ['시사','어휘 카드',[['시사','示唆','어떤 것을 간접적으로 미리 보여 줌'],['암시','暗示','넌지시 알림'],['명시','明示','분명하게 드러내 보임'],['단정','斷定','딱 잘라 판단하여 정함']]],
+ ['간과','어휘 카드',[['간과','看過','큰 관심 없이 대강 보아 넘김'],['주목','注目','관심을 가지고 주의 깊게 살핌'],['주시','注視','어떤 목표에 주의를 집중하여 봄'],['묵과','默過','잘못을 알고도 모르는 체 넘김'],['등한시','等閑視','소홀하게 보아 넘김']]],
+ ['수렴','어휘 카드',[['수렴','收斂','여럿을 모아 하나로 정리함'],['집약','集約','한데 모아 요약함'],['발산','發散','밖으로 퍼져 흩어짐']]],
+ ['전제','어휘 카드',[['전제','前提','결론에 앞서 먼저 내세우는 조건'],['조건','條件','어떤 일을 이루게 하는 요소'],['결론','結論','최종적으로 내린 판단'],['삼단논법','三段論法','대전제·소전제에서 결론을 끌어내는 추론']]],
+ ['가늠','어휘 카드',[['짐작','斟酌','사정이나 형편을 어림잡아 헤아림']]],
+ ['에누리','어휘 카드',[['할인','割引','정한 값에서 얼마를 뺌'],['과장','誇張','사실보다 지나치게 불려 나타냄']]],
+ ['미쁘다','어휘 카드',[['미심','未審','일이 확실하지 않아 마음을 놓을 수 없음(미심쩍다)']]],
+ ['살갑다','어휘 카드',[['다정','多情','정이 많음']]],
+ ['너나들이','어휘 카드',[['막역','莫逆','허물없이 아주 친함'],['죽마고우','竹馬故友','어릴 때부터 같이 놀며 자란 벗']]],
+ ['시나브로','어휘 카드',[['별안간','瞥眼間','갑작스럽고 아주 짧은 동안'],['단번','單番','단 한 번']]],
+ ['준공','어휘 카드',[['준공','竣工','공사를 다 마침'],['완공','完工','공사를 완성함'],['낙성','落成','건축물이 완공됨'],['착공','着工','공사를 시작함'],['기공','起工','공사를 시작함']]],
+ ['기미상궁','어휘 카드',[['기미상궁','氣味尙宮','임금의 음식을 먼저 맛보던 궁녀'],['수라','水剌','임금에게 올리는 밥'],['상궁','尙宮','궁녀의 높은 품계']]],
+ ['만복래','어휘 카드',[['만복래','萬福來','온갖 복이 찾아옴'],['만복운집','萬福雲集','온갖 복이 구름처럼 모여듦'],['만사형통','萬事亨通','모든 일이 뜻대로 잘됨'],['소문만복래','笑門萬福來','웃는 집에 온갖 복이 옴']]],
+ ['지척','어휘 카드',[['지척','咫尺','아주 가까운 거리'],['지척지간','咫尺之間','아주 가까운 거리'],['지근','至近','아주 가까움'],['원거리','遠距離','먼 거리'],['천리','千里','천 리, 아주 먼 거리']]],
+ ['배포','어휘 카드',[['배포','配布','널리 나누어 줌'],['도포','塗布','약이나 칠을 겉에 바름'],['배부','配付','나누어 줌'],['유포','流布','세상에 널리 퍼뜨림'],['도장','塗裝','겉에 칠을 하거나 바름']]],
+ ['취합','어휘 카드',[['취합','取合','여러 곳의 것을 거두어 한데 모음'],['수합','收合','거두어 모음'],['집계','集計','모아서 계산함'],['합산','合算','합하여 계산함'],['배분','配分','몫몫이 나눔']]],
+ ['제격','어휘 카드',[['적격','適格','자격에 알맞음'],['부적격','不適格','자격에 맞지 않음']]],
+ ['송별회','어휘 카드',[['송별회','送別會','떠나는 사람을 보내는 모임'],['환송회','歡送會','기쁜 마음으로 떠나보내는 모임'],['환영회','歡迎會','새로 온 사람을 반갑게 맞는 모임'],['송년회','送年會','한 해를 보내는 모임'],['신년회','新年會','새해를 맞는 모임'],['송구영신','送舊迎新','묵은해를 보내고 새해를 맞음']]],
+ ['원점복귀','어휘 카드',[['원점복귀','原點復歸','처음 상태로 되돌아감'],['백지화','白紙化','계획을 없던 일로 되돌림'],['원위치','原位置','본래의 자리'],['부활','復活','죽었다가 다시 살아남']]],
+ ['기립근','어휘 카드',[['기립근','起立筋','척추를 따라 몸을 세우는 근육'],['광배근','廣背筋','등 아래를 넓게 덮는 근육'],['복직근','腹直筋','배 앞쪽의 곧은 근육']]],
+ ['고배','어휘 카드',[['고배','苦杯','쓴 술잔, 패배나 실패의 경험'],['축배','祝杯','축하하는 술잔'],['건배','乾杯','잔을 비움'],['낙방','落榜','시험에 떨어짐'],['패배','敗北','싸움이나 경기에서 짐']]],
+ ['깜냥','어휘 카드',[['역량','力量','일을 해낼 수 있는 힘'],['기량','器量','재능과 도량'],['분수','分數','자기 처지에 맞는 한도']]],
+ ['후안무치','어휘 카드',[['후안무치','厚顔無恥','얼굴이 두꺼워 부끄러움을 모름'],['철면피','鐵面皮','쇠로 된 낯가죽, 뻔뻔한 사람'],['파렴치','破廉恥','염치를 모름'],['염치','廉恥','체면을 차릴 줄 알고 부끄러움을 아는 마음'],['수치심','羞恥心','부끄러움을 느끼는 마음']]],
+ ['순화','어휘 카드',[['순화','醇化','거친 것을 걸러 바르게 다듬음'],['정화','淨化','더러운 것을 깨끗하게 함']]],
+ ['일취월장','어휘 카드',[['일취월장','日就月將','날마다 달마다 자라고 나아감'],['괄목상대','刮目相對','남의 실력이 몰라보게 늚'],['일진월보','日進月步','나날이 다달이 발전함'],['장족','長足','빠른 진보'],['답보','踏步','제자리걸음'],['퇴보','退步','뒤로 물러남']]],
+ ['만반','어휘 카드',[['만반','萬般','갖출 수 있는 모든 것'],['만일','萬一','혹시 있을지 모르는 경우'],['만전','萬全','조금도 허술함이 없음'],['철저','徹底','속속들이 빈틈없음'],['만전지책','萬全之策','실수가 없는 완전한 계책'],['철두철미','徹頭徹尾','처음부터 끝까지 빈틈없음']]],
+ ['유비무환','어휘 카드',[['유비무환','有備無患','미리 준비하면 걱정이 없음'],['거안사위','居安思危','편안할 때 위태로움을 생각함'],['망양보뢰','亡羊補牢','양 잃고 우리 고치기, 일이 터진 뒤 대비함']]],
+ ['단층조선','어휘 카드',[['단층조선','斷層條線','단층면의 긁힌 줄무늬'],['단층경면','斷層鏡面','단층 운동으로 매끈해진 면'],['정단층','正斷層','상반이 아래로 내려간 단층'],['역단층','逆斷層','상반이 위로 올라간 단층'],['주향이동단층','走向移動斷層','수평으로 어긋난 단층']]],
+ ['기우','상식 퀴즈 · 어휘력',[['기우','杞憂','쓸데없는 걱정'],['기인지우','杞人之憂','기나라 사람의 걱정'],['노파심','老婆心','필요 이상으로 걱정하는 마음'],['안심','安心','걱정 없이 마음을 놓음'],['태평','太平','몸이나 마음이 편안함']]],
+ ['도외시','상식 퀴즈 · 어휘력',[['도외시','度外視','상관하지 않거나 무시함'],['경시','輕視','가볍게 봄'],['무시','無視','있어도 없는 것처럼 여김'],['중시','重視','중요하게 여김'],['중요시','重要視','중요하게 여김']]],
+ ['함구','상식 퀴즈 · 어휘력',[['함구','緘口','입을 다물고 말하지 않음'],['함구령','緘口令','말하지 못하게 하는 명령'],['침묵','沈默','아무 말 없이 잠잠히 있음'],['발설','發說','남에게 말을 퍼뜨림'],['토로','吐露','마음속 생각을 드러내어 말함']]],
+ ['갈음','상식 퀴즈 · 어휘력',[['대신','代身','남의 구실을 떠맡음'],['대체','代替','다른 것으로 바꿈']]],
+ ['논어','상식 퀴즈 · 한문',[['논어','論語','공자와 제자들의 언행록'],['맹자','孟子','맹자의 언행을 기록한 책'],['대학','大學','사서의 하나'],['중용','中庸','사서의 하나, 치우침 없는 도리'],['사서','四書','논어·맹자·대학·중용'],['삼경','三經','시경·서경·역경'],['시경','詩經','중국 최초의 시가집'],['서경','書經','고대 정치 기록'],['역경','易經','주역']]],
+ ['온고지신','상식 퀴즈 · 한문',[['온고지신','溫故知新','옛것을 익혀 새것을 앎'],['법고창신','法古創新','옛것을 본받아 새것을 만듦']]],
+ ['어부지리','상식 퀴즈 · 한문',[['어부지리','漁父之利','둘이 다투는 사이 제3자가 얻는 이익'],['방휼지쟁','蚌鷸之爭','조개와 도요새의 다툼'],['견토지쟁','犬兎之爭','개와 토끼의 다툼']]],
+ ['형설지공','상식 퀴즈 · 한문',[['형설지공','螢雪之功','어려운 형편에서 공부해 얻은 보람'],['주경야독','晝耕夜讀','낮에는 밭 갈고 밤에는 글 읽음'],['차윤취형','車胤聚螢','차윤이 반딧불을 모아 공부함'],['손강영설','孫康映雪','손강이 눈빛에 비추어 공부함']]],
+ ['백년하청','상식 퀴즈 · 한문',[['백년하청','百年河淸','아무리 기다려도 이루어지기 어려움'],['연목구어','緣木求魚','나무에 올라 물고기를 구함, 불가능한 일'],['하세월','何歲月','언제 이루어질지 모를 긴 시간']]],
+ ['사필귀정','상식 퀴즈 · 한문',[['사필귀정','事必歸正','모든 일은 반드시 바른길로 돌아감'],['권선징악','勸善懲惡','착한 일을 권하고 악한 일을 벌함'],['인과응보','因果應報','행한 대로 결과를 받음']]],
+ ['한문 기타','상식 퀴즈 · 한문',[['자초지종','自初至終','처음부터 끝까지의 과정'],['부정','不正','바르지 않음']]],
+ ['경제·과학 용어','상식 퀴즈',[['물가','物價','물건의 값'],['상승','上昇','위로 올라감'],['통화','通貨','유통되는 화폐'],['팽창','膨脹','부풀어 커짐'],['합성수','合成數','1과 자기 자신 외의 약수가 있는 수'],['소수','素數','1과 자기 자신으로만 나누어지는 수'],['평년','平年','윤년이 아닌 해'],['윤년','閏年','2월이 29일까지 있는 해'],['세포','細胞','생물체를 이루는 기본 단위'],['호흡','呼吸','숨을 쉼'],['광합성','光合成','빛으로 양분을 만드는 작용'],['가산','加算','더하여 셈'],['감산','減算','빼어 셈'],['혼합','混合','뒤섞어서 한데 합함'],['경계','境界','지역이 갈라지는 한계']]]
+];
+
+/* 글자별 훈음(대표 훈 + 음). 음이 여럿이면 | 로 나눈다. 단어의 읽기에 맞는 음을 골라 보여 준다. */
+const CH = {
+'反':'돌이킬 반','芻':'꼴 추','回':'돌아올 회','顧':'돌아볼 고','傍':'곁 방','證':'증거 증','立':'설 립','確':'굳을 확','間':'사이 간','接':'이을 접',
+'據':'근거 거','情':'뜻 정','況':'상황 황','日':'날 일','淺':'얕을 천','貫':'꿸 관','祿':'녹 록','老':'늙을 로','鍊':'단련할 련','豐':'풍년 풍',
+'富':'부유할 부','今':'이제 금','本':'근본 본','昨':'어제 작','明':'밝을 명','翌':'다음 날 익','前':'앞 전','週':'주일 주','年':'해 년','甚':'심할 심',
+'深':'깊을 심','極':'다할 극','盡':'다할 진','懇':'간절할 간','切':'끊을 절|온통 체','形':'모양 형','式':'법 식','涵':'젖을 함','養':'기를 양','成':'이룰 성',
+'培':'북돋울 배','陶':'질그릇 도','冶':'풀무 야','想':'생각 상','定':'정할 정','上':'윗 상','程':'한도 정','假':'거짓 가','像':'모양 상','且':'또 차',
+'置':'둘 치','論':'논할 론','外':'바깥 외','歸':'돌아갈 귀','趨':'달아날 추','推':'밀 추','移':'옮길 이','向':'향할 향','方':'모 방','結':'맺을 결',
+'他':'다를 타','山':'메 산','之':'갈 지','石':'돌 석','面':'낯 면','敎':'가르칠 교','師':'스승 사','龜':'거북 귀','鑑':'거울 감','類':'무리 류',
+'例':'법식 례','由':'말미암을 유','來':'올 래','先':'먼저 선','決':'결단할 결','裁':'마를 재','濟':'건널 제','可':'옳을 가','承':'이을 승','認':'알 인',
+'許':'허락할 허','專':'오로지 전','算':'셈 산','議':'의논할 의','止':'그칠 지','揚':'날릴 양','志':'뜻 지','一':'한 일','期':'기약할 기','必':'반드시 필',
+'相':'서로 상','關':'관계할 관','係':'맬 계','因':'인할 인','果':'실과 과','數':'셈 수','納':'들일 납','演':'펼 연','繹':'풀 역','含':'머금을 함',
+'意':'뜻 의','蓄':'모을 축','內':'안 내','包':'쌀 포','示':'보일 시','唆':'부추길 사','點':'점 점','暗':'어두울 암','斷':'끊을 단','看':'볼 간',
+'過':'지날 과','注':'부을 주','目':'눈 목','視':'볼 시','默':'잠잠할 묵','等':'무리 등','閑':'한가할 한','收':'거둘 수','斂':'거둘 렴','集':'모을 집',
+'約':'맺을 약','發':'필 발','散':'흩을 산','提':'끌 제','條':'가지 조','件':'물건 건','三':'석 삼','段':'층계 단','法':'법 법','斟':'짐작할 짐',
+'酌':'술 부을 작','割':'벨 할','引':'끌 인','誇':'자랑할 과','張':'베풀 장','未':'아닐 미','審':'살필 심','多':'많을 다','莫':'없을 막','逆':'거스를 역',
+'竹':'대 죽','馬':'말 마','故':'연고 고','友':'벗 우','瞥':'눈 깜짝할 별','眼':'눈 안','單':'홑 단','番':'차례 번','竣':'마칠 준','工':'장인 공',
+'完':'완전할 완','落':'떨어질 락','着':'붙을 착','起':'일어날 기','氣':'기운 기','味':'맛 미','尙':'오히려 상','宮':'집 궁','水':'물 수','剌':'수라 라',
+'萬':'일만 만','福':'복 복','雲':'구름 운','事':'일 사','亨':'형통할 형','通':'통할 통','笑':'웃음 소','門':'문 문','咫':'여덟 치 지','尺':'자 척',
+'至':'이를 지','近':'가까울 근','遠':'멀 원','距':'상거할 거','離':'떠날 리','千':'일천 천','里':'마을 리','配':'나눌 배','布':'베 포','塗':'칠할 도',
+'付':'줄 부','流':'흐를 류','裝':'꾸밀 장','取':'가질 취','合':'합할 합','計':'셀 계','分':'나눌 분','適':'맞을 적','格':'격식 격','不':'아닐 불|아닐 부',
+'送':'보낼 송','別':'다를 별','會':'모일 회','歡':'기쁠 환','迎':'맞을 영','新':'새 신','舊':'예 구','原':'언덕 원','復':'돌아올 복|다시 부','白':'흰 백',
+'紙':'종이 지','化':'될 화','位':'자리 위','活':'살 활','筋':'힘줄 근','廣':'넓을 광','背':'등 배','腹':'배 복','直':'곧을 직','苦':'쓸 고',
+'杯':'잔 배','祝':'빌 축','乾':'하늘 건|마를 건','榜':'방 붙일 방','敗':'패할 패','北':'북녘 북|달아날 배','力':'힘 력','量':'헤아릴 량','器':'그릇 기','厚':'두터울 후',
+'顔':'낯 안','無':'없을 무','恥':'부끄러울 치','鐵':'쇠 철','皮':'가죽 피','破':'깨뜨릴 파','廉':'청렴할 렴','羞':'부끄러울 수','心':'마음 심','醇':'진한 술 순',
+'淨':'깨끗할 정','就':'나아갈 취','月':'달 월','將':'장수 장','刮':'긁을 괄','對':'대할 대','進':'나아갈 진','步':'걸음 보','長':'긴 장','足':'발 족',
+'踏':'밟을 답','退':'물러날 퇴','般':'가지 반','全':'온전할 전','徹':'통할 철','底':'밑 저','策':'꾀 책','頭':'머리 두','尾':'꼬리 미','有':'있을 유',
+'備':'갖출 비','患':'근심 환','居':'살 거','安':'편안할 안','思':'생각 사','危':'위태할 위','亡':'잃을 망','羊':'양 양','補':'기울 보','牢':'우리 뢰',
+'層':'층 층','線':'줄 선','鏡':'거울 경','正':'바를 정','走':'달릴 주','動':'움직일 동','杞':'구기자 기','憂':'근심 우','人':'사람 인','婆':'할미 파',
+'太':'클 태','平':'평평할 평','度':'법도 도|헤아릴 탁','輕':'가벼울 경','重':'무거울 중','要':'요긴할 요','緘':'봉할 함','口':'입 구','令':'하여금 령','沈':'잠길 침',
+'說':'말씀 설|기쁠 열|달랠 세','吐':'토할 토','露':'이슬 로','代':'대신할 대','身':'몸 신','替':'바꿀 체','語':'말씀 어','孟':'맏 맹','子':'아들 자','大':'큰 대',
+'學':'배울 학','中':'가운데 중','庸':'떳떳할 용','四':'넉 사','書':'글 서','經':'글 경','詩':'시 시','易':'바꿀 역|쉬울 이','溫':'따뜻할 온','知':'알 지',
+'古':'예 고','創':'비롯할 창','漁':'고기 잡을 어','父':'아비 부','利':'이로울 리','蚌':'조개 방','鷸':'도요새 휼','爭':'다툴 쟁','犬':'개 견','兎':'토끼 토',
+'螢':'반딧불 형','雪':'눈 설','功':'공 공','晝':'낮 주','耕':'밭 갈 경','夜':'밤 야','讀':'읽을 독','車':'수레 거|수레 차','胤':'자손 윤','聚':'모을 취',
+'孫':'손자 손','康':'편안할 강','映':'비칠 영','百':'일백 백','河':'물 하','淸':'맑을 청','緣':'인연 연','木':'나무 목','求':'구할 구','魚':'물고기 어',
+'何':'어찌 하','歲':'해 세','勸':'권할 권','善':'착할 선','懲':'징계할 징','惡':'악할 악|미워할 오','應':'응할 응','報':'갚을 보','自':'스스로 자','初':'처음 초',
+'終':'마칠 종','物':'물건 물','價':'값 가','昇':'오를 승','貨':'재물 화','膨':'부를 팽','脹':'부을 창','素':'본디 소','閏':'윤달 윤','細':'가늘 세',
+'胞':'세포 포','呼':'부를 호','吸':'마실 흡','光':'빛 광','加':'더할 가','減':'덜 감','混':'섞을 혼','境':'지경 경','界':'지경 계'
+};
+
+/* 단어 읽기의 각 음절에 맞는 훈음을 고른다. 두음법칙(ㄹ→ㄴ/ㅇ, ㄴ→ㅇ) 허용 */
+function initial(s){return Math.floor((s.charCodeAt(0)-0xAC00)/588)}
+function rest(s){return (s.charCodeAt(0)-0xAC00)%588}
+function sameSound(syl,snd){
+  if(syl===snd)return true;
+  const a=initial(syl),b=initial(snd);
+  if(rest(syl)!==rest(snd))return false;
+  // ㄹ=5, ㄴ=2, ㅇ=11
+  if(b===5&&(a===2||a===11))return true;
+  if(b===2&&a===11)return true;
+  return false;
+}
+function readChar(c,syl){
+  const opts=(CH[c]||'').split('|').filter(Boolean);
+  if(!opts.length)return null;
+  for(const o of opts){const snd=o.slice(o.lastIndexOf(' ')+1);if(sameSound(syl,snd))return o;}
+  return null;
+}
+
+const HANMUN=[{"q":"'學而時習之 不亦說乎(학이시습지 불역열호)'로 시작하는 책은?","a":"논어","o":["맹자","대학","중용"],"e":"《논어》 첫 편인 학이편의 첫 구절입니다. '배우고 때때로 익히면 또한 기쁘지 아니한가'라는 뜻입니다.","x":{"r":["사서(四書): 논어, 맹자, 대학, 중용","삼경(三經): 시경, 서경, 역경(주역)","논어는 공자와 제자들의 말과 행동을 제자들이 엮은 책입니다."]}},{"q":"'不亦說乎'에서 說의 음과 뜻은?","a":"열, 기쁘다","o":["설, 말씀","세, 달래다","탈, 벗다"],"e":"說은 뜻에 따라 '말씀 설', '기쁠 열', '달랠 세'로 읽습니다. 여기서는 悅(기쁠 열)과 같습니다.","x":{"r":["뜻에 따라 음이 바뀌는 한자: 樂(즐길 락·노래 악·좋아할 요), 惡(악할 악·미워할 오), 行(다닐 행·항렬 항), 度(법도 도·헤아릴 탁)."],"s":["悅(기쁠 열)"]}},{"q":"'有朋自遠方來(유붕자원방래)'에서 自의 뜻은?","a":"~로부터","o":["스스로","자기","저절로"],"e":"'벗이 먼 곳으로부터 찾아오면'이라는 뜻으로, 自는 출발점을 나타내는 전치사입니다.","x":{"r":["自初至終(자초지종): 처음부터 끝까지의 과정","自 ~ 至 ~: ~부터 ~까지"]}},{"q":"'溫故知新(온고지신)'의 뜻은?","a":"옛것을 익혀 새것을 앎","o":["따뜻한 마음으로 친구를 사귐","옛 친구를 새로 만남","고향을 그리워함"],"e":"《논어》 위정편에 나오며, 이렇게 하면 스승이 될 수 있다고 했습니다.","x":{"s":["법고창신(法古創新)"],"r":["원문: 溫故而知新 可以爲師矣(온고이지신 가이위사의) — 옛것을 익혀 새것을 알면 스승이 될 만하다."]}},{"q":"江·河·海·湖에 공통으로 들어간 부수는?","a":"氵(삼수변)","o":["木(나무목)","火(불화)","口(입구)"],"e":"氵는 水(물 수)가 글자 왼쪽에 쓰일 때의 모양으로, 물과 관련된 뜻을 나타냅니다.","x":{"r":["자주 나오는 부수: 扌(재방변, 손), 亻(사람인변), 忄(심방변, 마음), 灬(연화발, 불), 艹(초두머리, 풀), 訁(말씀언변)."]}},{"q":"木이 세 개 모인 森의 음은?","a":"삼","o":["림","목","총"],"e":"森은 '수풀 삼', 木이 두 개인 林은 '수풀 림'입니다.","x":{"r":["같은 글자가 셋 모인 한자: 品(물건 품), 晶(맑을 정), 森(수풀 삼), 姦(간사할 간), 磊(돌무더기 뢰)."]}},{"q":"'不正'의 바른 독음은?","a":"부정","o":["불정","비정","불증"],"e":"不은 뒤 글자가 ㄷ·ㅈ으로 시작하면 '부'로 읽습니다(부동, 부족, 부정). 그 밖에는 '불'로 읽습니다(불가, 불안).","x":{"r":["不 다음 글자가 ㄷ·ㅈ으로 시작하면 '부': 부당, 부정, 부족, 부도덕","그 밖에는 '불': 불가, 불안, 불행, 불편"]}},{"q":"'漁父之利(어부지리)'의 뜻은?","a":"두 사람이 다투는 사이에 제3자가 이익을 얻음","o":["어부가 바다에서 얻는 큰 수확","부지런히 일해서 얻은 이익","작은 것을 탐하다 큰 것을 잃음"],"e":"조개와 도요새가 다투다 둘 다 어부에게 잡혔다는 《전국책》의 이야기에서 나왔습니다.","x":{"s":["방휼지쟁(蚌鷸之爭)","견토지쟁(犬兎之爭)"],"r":["蚌 조개 방, 鷸 도요새 휼"]}},{"q":"'螢雪之功(형설지공)'의 뜻은?","a":"어려운 형편에서도 부지런히 공부해 얻은 보람","o":["반딧불처럼 잠깐 빛나는 재주","눈 오는 날의 즐거움","남의 공을 가로챔"],"e":"반딧불(螢)과 눈(雪)빛으로 책을 읽었다는 차윤과 손강의 이야기에서 나왔습니다.","x":{"s":["주경야독(晝耕夜讀)","차윤취형(車胤聚螢)","손강영설(孫康映雪)"]}},{"q":"'百年河淸(백년하청)'의 뜻은?","a":"아무리 오래 기다려도 이루어지기 어려움","o":["백 년 동안 나라가 평화로움","강물처럼 맑은 마음","오랜 노력 끝에 성공함"],"e":"늘 흐린 황허(河)가 맑아지기를 백 년 기다린다는 뜻입니다.","x":{"r":["연목구어(緣木求魚): 나무에 올라 물고기를 구하듯 불가능한 일을 하려 함","하세월(何歲月): 언제 이루어질지 모를 긴 시간"]}},{"q":"'事必歸正(사필귀정)'의 뜻은?","a":"모든 일은 반드시 바른길로 돌아감","o":["일은 반드시 빨리 끝내야 함","바른 사람이 먼저 돌아옴","일을 시작하면 반드시 끝을 봄"],"e":"처음에는 그릇되더라도 결국 옳은 이치대로 된다는 뜻입니다.","x":{"r":["권선징악(勸善懲惡): 착한 일을 권하고 악한 일을 벌함","인과응보(因果應報): 행한 대로 결과를 받음"]}}];
+const GRADE={"一":"8급","二":"8급","三":"8급","四":"8급","五":"8급","六":"8급","七":"8급","八":"8급","九":"8급","十":"8급","日":"8급","月":"8급","火":"8급","水":"8급","木":"8급","金":"8급","土":"8급","山":"8급","人":"8급","女":"8급","父":"8급","母":"8급","兄":"8급","弟":"8급","寸":"8급","大":"8급","小":"8급","中":"8급","長":"8급","白":"8급","靑":"8급","東":"8급","西":"8급","南":"8급","北":"8급","先":"8급","生":"8급","年":"8급","王":"8급","民":"8급","國":"8급","韓":"8급","萬":"8급","軍":"8급","外":"8급","門":"8급","室":"8급","學":"8급","校":"8급","敎":"8급","家":"7급Ⅱ","間":"7급Ⅱ","江":"7급Ⅱ","車":"7급Ⅱ","工":"7급Ⅱ","空":"7급Ⅱ","氣":"7급Ⅱ","記":"7급Ⅱ","男":"7급Ⅱ","內":"7급Ⅱ","農":"7급Ⅱ","答":"7급Ⅱ","道":"7급Ⅱ","動":"7급Ⅱ","力":"7급Ⅱ","立":"7급Ⅱ","每":"7급Ⅱ","名":"7급Ⅱ","物":"7급Ⅱ","方":"7급Ⅱ","不":"7급Ⅱ","事":"7급Ⅱ","上":"7급Ⅱ","姓":"7급Ⅱ","世":"7급Ⅱ","手":"7급Ⅱ","市":"7급Ⅱ","時":"7급Ⅱ","食":"7급Ⅱ","安":"7급Ⅱ","午":"7급Ⅱ","右":"7급Ⅱ","子":"7급Ⅱ","自":"7급Ⅱ","場":"7급Ⅱ","全":"7급Ⅱ","前":"7급Ⅱ","電":"7급Ⅱ","正":"7급Ⅱ","足":"7급Ⅱ","左":"7급Ⅱ","直":"7급Ⅱ","平":"7급Ⅱ","下":"7급Ⅱ","漢":"7급Ⅱ","海":"7급Ⅱ","話":"7급Ⅱ","活":"7급Ⅱ","孝":"7급Ⅱ","後":"7급Ⅱ","歌":"7급","口":"7급","旗":"7급","冬":"7급","同":"7급","洞":"7급","登":"7급","來":"7급","老":"7급","里":"7급","林":"7급","面":"7급","命":"7급","問":"7급","文":"7급","百":"7급","夫":"7급","算":"7급","色":"7급","夕":"7급","少":"7급","所":"7급","數":"7급","植":"7급","心":"7급","語":"7급","然":"7급","有":"7급","育":"7급","邑":"7급","入":"7급","字":"7급","祖":"7급","主":"7급","住":"7급","重":"7급","地":"7급","紙":"7급","千":"7급","天":"7급","川":"7급","草":"7급","村":"7급","秋":"7급","春":"7급","出":"7급","便":"7급","夏":"7급","花":"7급","休":"7급","各":"6급Ⅱ","角":"6급Ⅱ","界":"6급Ⅱ","計":"6급Ⅱ","高":"6급Ⅱ","公":"6급Ⅱ","共":"6급Ⅱ","功":"6급Ⅱ","果":"6급Ⅱ","科":"6급Ⅱ","光":"6급Ⅱ","球":"6급Ⅱ","今":"6급Ⅱ","急":"6급Ⅱ","短":"6급Ⅱ","堂":"6급Ⅱ","代":"6급Ⅱ","對":"6급Ⅱ","圖":"6급Ⅱ","讀":"6급Ⅱ","童":"6급Ⅱ","等":"6급Ⅱ","樂":"6급Ⅱ","利":"6급Ⅱ","理":"6급Ⅱ","明":"6급Ⅱ","聞":"6급Ⅱ","半":"6급Ⅱ","反":"6급Ⅱ","班":"6급Ⅱ","發":"6급Ⅱ","放":"6급Ⅱ","部":"6급Ⅱ","分":"6급Ⅱ","社":"6급Ⅱ","書":"6급Ⅱ","線":"6급Ⅱ","雪":"6급Ⅱ","成":"6급Ⅱ","省":"6급Ⅱ","消":"6급Ⅱ","術":"6급Ⅱ","始":"6급Ⅱ","信":"6급Ⅱ","新":"6급Ⅱ","神":"6급Ⅱ","身":"6급Ⅱ","弱":"6급Ⅱ","藥":"6급Ⅱ","業":"6급Ⅱ","勇":"6급Ⅱ","用":"6급Ⅱ","運":"6급Ⅱ","音":"6급Ⅱ","飮":"6급Ⅱ","意":"6급Ⅱ","作":"6급Ⅱ","昨":"6급Ⅱ","才":"6급Ⅱ","戰":"6급Ⅱ","庭":"6급Ⅱ","第":"6급Ⅱ","題":"6급Ⅱ","注":"6급Ⅱ","集":"6급Ⅱ","窓":"6급Ⅱ","淸":"6급Ⅱ","體":"6급Ⅱ","表":"6급Ⅱ","風":"6급Ⅱ","幸":"6급Ⅱ","現":"6급Ⅱ","形":"6급Ⅱ","和":"6급Ⅱ","會":"6급Ⅱ","感":"6급","強":"6급","開":"6급","京":"6급","古":"6급","苦":"6급","交":"6급","區":"6급","郡":"6급","根":"6급","近":"6급","級":"6급","多":"6급","待":"6급","度":"6급","頭":"6급","例":"6급","禮":"6급","路":"6급","綠":"6급","李":"6급","目":"6급","米":"6급","美":"6급","朴":"6급","番":"6급","別":"6급","病":"6급","服":"6급","本":"6급","使":"6급","死":"6급","席":"6급","石":"6급","速":"6급","孫":"6급","樹":"6급","習":"6급","勝":"6급","式":"6급","失":"6급","愛":"6급","夜":"6급","野":"6급","洋":"6급","陽":"6급","言":"6급","永":"6급","英":"6급","溫":"6급","園":"6급","遠":"6급","油":"6급","由":"6급","銀":"6급","衣":"6급","醫":"6급","者":"6급","章":"6급","在":"6급","定":"6급","朝":"6급","族":"6급","晝":"6급","親":"6급","太":"6급","通":"6급","特":"6급","合":"6급","行":"6급","向":"6급","號":"6급","畫":"6급","黃":"6급","訓":"6급"};
+
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const N=10;
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* 단어 목록 펼치기 */
+const WORDS=[];
+FAM.forEach(([fam,src,list])=>list.forEach(([w,h,m],i)=>WORDS.push({w,h,m,fam,src,head:i===0})));
+const srcKey=s=>s.startsWith('어휘')?'vocab':'quiz';
+const hunOf=(c,syl)=>readChar(c,syl)||CH[c]||'';
+function hunList(x){return [...x.h].map((c,i)=>({c,r:hunOf(c,[...x.w][i]),g:GRADE[c]||''}))}
+function hunHTML(x){return `<div class="hun">${hunList(x).map(o=>`<span class="hc"><span class="c">${esc(o.c)}</span><span class="r">${esc(o.r)}${o.g?`<span class="g">${esc(o.g)}</span>`:''}</span></span>`).join('')}</div>`}
+const CHARS=[...new Set(WORDS.flatMap(x=>[...x.h]))];
+$('#count').textContent=`단어 ${WORDS.length}개 · 한자 ${CHARS.length}자 · 한문 ${HANMUN.length}문제`;
+
+let view='word',src='all',mode='mix',round=[],i=0,picked=null,log=[],kind='word',hide=false,query='';
+function bestKey(){return kind==='hanmun'?'hanmun':`word-${src}-${mode}`}
+function showBest(){const b=store.get('hanmun-best',{})[bestKey()];$('#best').textContent=b!=null?`이 설정 최고 ${b}점`:''}
+
+function setView(v){view=v;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.view===v)));
+  if(v==='word')wordStart();else if(v==='hanmun')hanmunStart();else dictShow()}
+
+/* ---------- 단어 한자 퀴즈 ---------- */
+const MODES={mix:'섞어서',read:'한자 → 읽기',write:'뜻 → 한자',char:'글자 훈음'};
+const SRCS={all:'전체',vocab:'어휘 카드',quiz:'상식 퀴즈'};
+function pool(){return WORDS.filter(x=>src==='all'||srcKey(x.src)===src)}
+function wordStart(){
+  kind='word';
+  const p=pool();
+  app.innerHTML=`
+    <div class="label">단어 출처</div>
+    <div class="chips" role="group" aria-label="출처">${Object.entries(SRCS).map(([k,v])=>`<button class="chip" id="src-${k}" aria-pressed="${k===src}" data-src="${k}">${v} <span class="n">${k==='all'?WORDS.length:WORDS.filter(x=>srcKey(x.src)===k).length}</span></button>`).join('')}</div>
+    <div class="label">문제 유형</div>
+    <div class="chips" role="group" aria-label="유형">${Object.entries(MODES).map(([k,v])=>`<button class="chip" id="mode-${k}" aria-pressed="${k===mode}" data-mode="${k}">${v}</button>`).join('')}</div>
+    <p class="lead">한자 단어를 보고 읽기 고르기, 뜻과 읽기를 보고 한자 고르기, 글자 하나의 훈음 고르기를 10문제씩 풉니다. 답을 고르면 글자마다 훈과 음이 나옵니다.</p>
+    <button class="btn" id="go">시작하기</button>`;
+  app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;wordStart()});
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;wordStart()});
+  $('#go').onclick=wordBegin;
+  showBest();
+}
+function makeQ(x,m){
+  const same=WORDS.filter(y=>y!==x&&y.h!==x.h&&[...y.h].length===[...x.h].length);
+  const any=WORDS.filter(y=>y!==x&&y.h!==x.h);
+  const pick=(arr,key,ans)=>{const seen=new Set([ans]);const out=[];for(const y of shuffle(arr.length>=3?arr:any)){const v=key(y);if(!seen.has(v)){seen.add(v);out.push(v)}if(out.length===3)break}return out};
+  if(m==='read'){const a=x.w;return {x,tag:x.src,big:x.h,q:'이 한자 단어의 읽기는?',a,opts:shuffle([a,...pick(same,y=>y.w,a)])}}
+  if(m==='write'){const a=x.h;return {x,tag:x.src,q:`「${x.w}」 — ${x.m}`,sub:'알맞은 한자는?',a,opts:shuffle([a,...pick(same,y=>y.h,a)]),bigOpts:true}}
+  const k=Math.floor(Math.random()*[...x.h].length),c=[...x.h][k],a=hunOf(c,[...x.w][k]);
+  const others=shuffle(CHARS.filter(z=>z!==c)).map(z=>CH[z].split('|')[0]).filter(r=>r!==a);
+  return {x,tag:x.src,big:c,bigSub:`${x.h}(${x.w})의 한 글자`,q:'이 글자의 훈과 음은?',a,opts:shuffle([a,...[...new Set(others)].slice(0,3)])};
+}
+function wordBegin(){
+  kind='word';
+  const p=pool();if(!p.length)return;
+  round=shuffle(p).slice(0,N).map(x=>makeQ(x,mode==='mix'?['read','write','char'][Math.floor(Math.random()*3)]:mode));
+  i=0;log=[];ask();
+}
+
+/* ---------- 한문 퀴즈 ---------- */
+function hanmunStart(){
+  kind='hanmun';
+  app.innerHTML=`
+    <div class="label">한문 퀴즈</div>
+    <p class="lead">《논어》 구절, 뜻에 따라 음이 바뀌는 한자, 부수, 고사성어를 다룹니다. 기초 상식 퀴즈의 한문 분야 ${HANMUN.length}문제를 옮겨 왔습니다.</p>
+    <button class="btn" id="go">시작하기</button>`;
+  $('#go').onclick=()=>{round=shuffle(HANMUN).slice(0,N).map(x=>({hm:x,tag:'한문',q:x.q,a:x.a,opts:shuffle([x.a,...x.o])}));i=0;log=[];ask()};
+  showBest();
+}
+
+/* ---------- 공통 문제 화면 ---------- */
+function ask(){
+  picked=null;const x=round[i];
+  app.innerHTML=`
+    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span class="tag">${esc(x.tag)}</span></div>
+    <div class="bar"><i style="width:${i/round.length*100}%"></i></div>
+    ${x.big?`<div class="glyph">${esc(x.big)}${x.bigSub?`<small>${esc(x.bigSub)}</small>`:''}</div>`:''}
+    <p class="question">${esc(x.q)}${x.sub?`<br><span class="lead">${esc(x.sub)}</span>`:''}</p>
+    <div class="opts${x.bigOpts?' big':''}">${x.opts.map((o,k)=>`<button class="opt" id="opt-${k}" data-k="${k}"><span class="k">${k+1}</span><span class="t">${esc(o)}</span></button>`).join('')}</div>
+    <div id="fb"></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+}
+function extraHTML(X){
+  if(!X)return '';
+  let h='';
+  if(X.r&&X.r.length)h+=`<div><p class="h">관련 지식</p><ul>${X.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  if(X.s&&X.s.length)h+=`<div><p class="h">유의어</p><div class="words">${X.s.map(w=>`<span class="w">${esc(w)}</span>`).join('')}</div></div>`;
+  if(X.n&&X.n.length)h+=`<div><p class="h">반의어 · 대비어</p><div class="words">${X.n.map(w=>`<span class="w ant">${esc(w)}</span>`).join('')}</div></div>`;
+  return h?`<div class="more">${h}</div>`:'';
+}
+function familyHTML(x){
+  const fam=WORDS.filter(y=>y.fam===x.fam&&y.src===x.src&&y!==x);
+  if(!fam.length)return '';
+  return `<div class="more"><div><p class="h">같은 묶음의 단어</p><div class="words">${fam.map(y=>`<span class="w">${esc(y.w)} ${esc(y.h)}</span>`).join('')}</div></div></div>`;
+}
+function choose(k){
+  if(picked!==null)return;picked=k;
+  const x=round[i],ok=x.opts[k]===x.a;
+  log.push({q:x.x?`${x.x.h}(${x.x.w})`:x.q,a:x.a,mine:x.opts[k],ok});
+  app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(x.opts[j]===x.a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+  const last=i===round.length-1;
+  let body;
+  if(x.hm){body=`<p>${esc(x.hm.e)}</p>${extraHTML(x.hm.x)}`}
+  else{const w=x.x;body=`<p><b>${esc(w.h)}</b> ${esc(w.w)} — ${esc(w.m)}</p>${hunHTML(w)}${familyHTML(w)}`}
+  $('#fb').innerHTML=`
+    <div class="explain ${ok?'':'no'}"><b class="v">${ok?'정답!':'아쉬워요. 정답은 '+esc(x.a)}</b>${body}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="next">${last?'결과 보기':'다음 문제'}</button></div>`;
+  const n=$('#next');n.onclick=()=>{last?finish():(i++,ask())};n.focus({preventScroll:true});
+}
+function finish(){
+  const right=log.filter(l=>l.ok).length,pts=Math.round(right/log.length*100);
+  const all=store.get('hanmun-best',{}),key=bestKey(),isNew=all[key]==null||pts>all[key];
+  if(isNew){all[key]=pts;store.set('hanmun-best',all)}
+  app.innerHTML=`
+    <div class="label">${kind==='hanmun'?'한문 퀴즈':`${SRCS[src]} · ${MODES[mode]}`} · 결과</div>
+    <div class="score"><strong>${right}</strong><span>/ ${log.length} 정답 · ${pts}점</span></div>
+    <p class="lead">${pts===100?'만점입니다!':pts>=80?'한자 감각이 탄탄하네요.':pts>=50?'절반은 넘겼어요. 한 판 더?':'사전 탭에서 훑어보고 다시 도전해 보세요.'}${isNew?' 최고 기록을 새로 세웠어요.':''}</p>
+    <div class="row"><button class="btn" id="again">같은 설정으로 다시</button><button class="btn ghost" id="home">설정 바꾸기</button></div>
+    <div class="label" style="margin-top:6px">문제 다시 보기</div>
+    <ul class="review">${log.map(l=>`<li><span class="m ${l.ok?'o':'x'}">${l.ok?'○':'✕'}</span><p>${esc(l.q)}<small>${l.ok?'정답: '+esc(l.a):'내 답: '+esc(l.mine)+' → 정답: '+esc(l.a)}</small></p></li>`).join('')}</ul>`;
+  $('#again').onclick=()=>kind==='hanmun'?(hanmunStart(),$('#go').click()):wordBegin();
+  $('#home').onclick=()=>kind==='hanmun'?hanmunStart():wordStart();
+  showBest();
+}
+
+/* ---------- 단어 한자 사전 ---------- */
+function dictShow(){
+  app.innerHTML=`
+    <div class="label">단어 한자 사전</div>
+    <input class="search" id="q" type="search" placeholder="한자, 읽기, 뜻으로 찾기 (예: 證, 귀감, 걱정)" value="${esc(query)}" aria-label="찾기">
+    <div class="chips" role="group" aria-label="출처">${Object.entries(SRCS).map(([k,v])=>`<button class="chip" id="dsrc-${k}" aria-pressed="${k===src}" data-src="${k}">${v}</button>`).join('')}</div>
+    <div class="tools"><span id="dn"></span><button class="switch" id="hide" aria-pressed="${hide}">훈음·뜻 가리기</button></div>
+    <div id="list"${hide?' class="hide"':''}></div>`;
+  const q=$('#q');q.oninput=()=>{query=q.value;renderList()};
+  app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;dictShow()});
+  $('#hide').onclick=()=>{hide=!hide;dictShow()};
+  renderList();showBest();
+}
+function renderList(){
+  const t=query.trim();
+  const hit=x=>!t||x.h.includes(t)||x.w.includes(t)||x.m.includes(t)||hunList(x).some(o=>o.r.includes(t));
+  const fams=FAM.filter(f=>src==='all'||srcKey(f[1])===src).map(([fam,s])=>({fam,s,items:WORDS.filter(x=>x.fam===fam&&x.src===s&&hit(x))})).filter(f=>f.items.length);
+  const n=fams.reduce((a,f)=>a+f.items.length,0);
+  $('#dn').textContent=`${n}개 단어`;
+  $('#list').innerHTML=n?fams.map(f=>`<section class="fam"><h3>${esc(f.fam)}<span>${esc(f.s)}</span></h3>${f.items.map(x=>`<div class="entry"><div class="top"><span class="hz">${esc(x.h)}</span><span class="rd">${esc(x.w)}</span><span class="mn">${esc(x.m)}</span></div>${hunHTML(x)}</div>`).join('')}</section>`).join(''):`<p class="empty">「${esc(t)}」와 맞는 단어가 없습니다.</p>`;
+  if(hide)$('#list').querySelectorAll('.entry').forEach(e=>e.onclick=()=>e.classList.toggle('open'));
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input'))return;
+  const n=+e.key;if(n>=1&&n<=4){const b=document.getElementById('opt-'+(n-1));if(b&&!b.disabled)b.click()}
+});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setView(t.dataset.view));
+wordStart();
+</script>

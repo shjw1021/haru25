@@ -1,0 +1,23 @@
+{
+  "name": "하루 25분",
+  "short_name": "하루 25분",
+  "description": "기억력, 어휘·문장, 한문, 기초 상식을 하루 25분씩 훈련하는 학습 앱",
+  "lang": "ko",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f3ef",
+  "theme_color": "#23395b",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "기억력 훈련장", "url": "./index.html#memory"},
+    {"name": "어휘·문장 훈련장", "url": "./index.html#words"},
+    {"name": "한문 훈련장", "url": "./index.html#hanmun"},
+    {"name": "기초 상식 퀴즈", "url": "./index.html#quiz"}
+  ]
+}
