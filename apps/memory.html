@@ -59,12 +59,21 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .seg{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
 .seg button{padding:6px 14px;font-size:.9rem}
+.dset{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper .stl{font-size:.85rem;color:var(--muted);margin-right:2px}
+.stepper button{font:600 1.1rem var(--mono);width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.stepper input{font:600 1.05rem var(--mono);width:3.4em;height:36px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fixchk{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+.fixchk input{width:16px;height:16px;accent-color:var(--accent)}
 
 /* digit span */
 .screen{height:150px;border-radius:14px;background:var(--sunk);display:flex;align-items:center;justify-content:center;
   font-family:var(--mono);font-weight:600;font-size:4.6rem;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .15s}
 .screen.flash{background:var(--accent-soft)}
-.screen.small{font-size:2rem;letter-spacing:.12em}
+.screen.small{font-size:2rem;letter-spacing:.12em;word-break:break-all;text-align:center;line-height:1.2;padding:0 12px}
 .screen.idle{font-size:1.6rem;color:var(--muted);letter-spacing:.3em}
 .screen.good{color:var(--good)} .screen.bad{color:var(--bad)}
 .pos{text-align:center;font-family:var(--mono);font-size:.8rem;color:var(--muted);min-height:1.2em}
@@ -190,6 +199,15 @@ h3.sub{font-family:var(--display);font-weight:400;font-size:1.3rem;margin-top:6p
         <button id="d-bwd" aria-pressed="false">역방향</button>
       </div>
       <div class="meta" style="flex:0 1 auto"><span>길이 <b id="d-level">3자리</b></span><span>기회 <span class="lives" id="d-lives">●●</span></span></div>
+    </div>
+    <div class="dset">
+      <div class="stepper" role="group" aria-label="시작 자릿수">
+        <span class="stl">시작 자릿수</span>
+        <button type="button" id="d-minus" aria-label="한 자리 줄이기">−</button>
+        <input id="d-start-len" type="number" inputmode="numeric" min="2" max="20" value="3" aria-label="시작 자릿수">
+        <button type="button" id="d-plus" aria-label="한 자리 늘리기">+</button>
+      </div>
+      <label class="fixchk"><input type="checkbox" id="d-fixed"> 길이 고정 (맞혀도 늘리지 않기)</label>
     </div>
     <div class="screen idle" id="d-screen">7 · 2 · 9</div>
     <div class="pos" id="d-pos"></div>
@@ -369,7 +387,22 @@ const lives = s => '●'.repeat(Math.max(0, 2 - s)) + '○'.repeat(Math.min(2, s
 function msg(el, text, kind){ el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
 /* ---------- DIGIT SPAN ---------- */
-const D = { len:3, strikes:0, seq:[], typed:'', phase:'idle', mode:'fwd' };
+const D = { len:3, start:3, fixed:false, ok:0, strikes:0, seq:[], typed:'', phase:'idle', mode:'fwd' };
+try {
+  const s = JSON.parse(localStorage.getItem('mem-gym-digit-set') || '{}') || {};
+  if (s.start >= 2 && s.start <= 20) D.start = s.start;
+  D.fixed = !!s.fixed;
+} catch (e) {}
+$('#d-start-len').value = D.start; $('#d-fixed').checked = D.fixed;
+function dSaveSet(){ try { localStorage.setItem('mem-gym-digit-set', JSON.stringify({ start:D.start, fixed:D.fixed })); } catch (e) {} }
+function dSetStart(v){
+  v = Math.round(Number(v)); if (!(v >= 2)) v = 2; if (v > 20) v = 20;
+  D.start = v; $('#d-start-len').value = v; dSaveSet(); run++; dIdle();
+}
+$('#d-minus').addEventListener('click', () => dSetStart(D.start - 1));
+$('#d-plus').addEventListener('click', () => dSetStart(D.start + 1));
+$('#d-start-len').addEventListener('change', e => dSetStart(e.target.value));
+$('#d-fixed').addEventListener('change', e => { D.fixed = e.target.checked; dSaveSet(); run++; dIdle(); });
 const dScreen = $('#d-screen'), dMsg = $('#d-msg');
 function dKeys(on){ document.querySelectorAll('#d-keypad button').forEach(b => b.disabled = !on); }
 function dMeta(){ $('#d-level').textContent = D.len + '자리'; $('#d-lives').textContent = lives(D.strikes); }
@@ -384,11 +417,11 @@ function dSlots(){
   }
 }
 function dIdle(){
-  D.phase = 'idle'; D.len = 3; D.strikes = 0; D.typed = '';
+  D.phase = 'idle'; D.len = D.start; D.strikes = 0; D.ok = 0; D.typed = '';
   dScreen.className = 'screen idle'; dScreen.textContent = '7 · 2 · 9';
   $('#d-pos').textContent = ''; $('#d-start').textContent = '시작';
   dMeta(); dSlots(); dKeys(false);
-  msg(dMsg, '시작을 누르면 3자리부터 시작합니다.');
+  msg(dMsg, '시작을 누르면 ' + D.start + '자리' + (D.fixed ? '로 계속 연습합니다.' : '부터 시작합니다.'));
 }
 async function dRound(my){
   D.phase = 'show'; D.typed = '';
@@ -414,15 +447,17 @@ async function dCheck(){
   if (D.typed === want) {
     dScreen.className = 'screen good small'; dScreen.textContent = '정답';
     const rec = bestMax(D.mode === 'fwd' ? 'digitF' : 'digitB', D.len);
-    msg(dMsg, D.len + '자리 성공' + (rec ? ' · 최고 기록' : '') + '. 한 자리 늘립니다.', 'good');
-    D.len++;
+    D.ok++;
+    if (D.fixed) msg(dMsg, D.len + '자리 성공 (' + D.ok + '번째)' + (rec ? ' · 최고 기록' : '') + '. 같은 길이로 계속합니다.', 'good');
+    else { msg(dMsg, D.len + '자리 성공' + (rec ? ' · 최고 기록' : '') + '. 한 자리 늘립니다.', 'good'); D.len++; }
     await sleep(1200); if (my !== run) return; dRound(my);
   } else {
     D.strikes++; dMeta();
     dScreen.className = 'screen bad small'; dScreen.textContent = want;
     if (D.strikes >= 2) {
       D.phase = 'over';
-      msg(dMsg, '종료. ' + (D.len - 1 >= 3 ? (D.len - 1) + '자리까지 기억했습니다.' : '3자리부터 다시 해 보세요.'), 'bad');
+      msg(dMsg, '종료. ' + (D.fixed ? D.len + '자리를 ' + D.ok + '번 맞혔습니다.'
+        : (D.len - 1 >= D.start ? (D.len - 1) + '자리까지 기억했습니다.' : D.start + '자리부터 다시 해 보세요. 어려우면 시작 자릿수를 줄여 보세요.')), 'bad');
       $('#d-start').textContent = '다시 시작';
     } else {
       msg(dMsg, '틀렸습니다. 위가 정답입니다. 같은 길이로 한 번 더.', 'bad');
@@ -445,7 +480,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); dType('del'); }
 });
 $('#d-start').addEventListener('click', () => {
-  const my = ++run; D.len = 3; D.strikes = 0; $('#d-start').textContent = '다시 시작'; dRound(my);
+  const my = ++run; D.len = D.start; D.strikes = 0; D.ok = 0; $('#d-start').textContent = '다시 시작'; dRound(my);
 });
 function dSetMode(m){
   D.mode = m; $('#d-fwd').setAttribute('aria-pressed', m === 'fwd'); $('#d-bwd').setAttribute('aria-pressed', m === 'bwd');

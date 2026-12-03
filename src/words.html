@@ -98,6 +98,19 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vxw{display:flex;flex-wrap:wrap;gap:6px}
 .vw{font-size:.86rem;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
 .vw.ant{background:transparent;border:1px dashed var(--muted)}
+.hjbox{display:grid;gap:8px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.hjbox .qlabel{margin:0}
+.hjwords{display:flex;flex-wrap:wrap;gap:12px}
+.hjw{display:inline-flex;gap:4px}
+.hj{font:inherit;display:grid;justify-items:center;gap:0;min-width:48px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.2}
+.hj .hz{font-family:"Noto Serif KR","AppleMyungjo","Batang",serif;font-size:1.6rem}
+.hj .hs{font-size:.78rem;color:var(--muted)}
+.hj:hover,.hj.on{border-color:var(--accent);background:var(--accent-soft)}
+.hjt{font:inherit;padding:0 1px;margin:0;border:0;background:none;color:inherit;cursor:pointer;text-decoration:underline dotted var(--accent);text-underline-offset:3px;border-radius:3px}
+.hjt:hover,.hjt.on{background:var(--accent-soft)}
+.hjinfo{margin:0;font-size:.95rem;min-height:1.6em}
+.hjinfo .hz{font-family:"Noto Serif KR","AppleMyungjo","Batang",serif;font-size:1.3rem;color:var(--accent)}
+.hjinfo .from{font-size:.82rem;color:var(--muted)}
 .vxr{margin:0;padding-left:1.1em;display:grid;gap:3px;font-size:.88rem}
 .orig{margin:0;padding:12px 14px;background:var(--surface);border-radius:10px;border:1px dashed var(--line);font-size:1rem}
 .done{display:grid;gap:4px;justify-items:center;text-align:center;padding:12px}
@@ -352,6 +365,85 @@ function vxHTML(it){
   if (x.r.length) h += `<div><p class="qlabel">관련 어휘</p><ul class="vxr">${x.r.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   return h ? `<div class="vx">${h}</div>` : '';
 }
+/* 카드에 나오는 한자의 훈음. 음이 여럿이면 | 로 나눈다. 새 카드에 없는 한자가 나오면 여기에 더한다. */
+const HCH = {
+'反':'돌이킬 반','芻':'꼴 추','傍':'곁 방','證':'증거 증','日':'날 일','淺':'얕을 천','千':'일천 천','今':'이제 금','甚':'심할 심','深':'깊을 심',
+'涵':'젖을 함','養':'기를 양','想':'생각 상','定':'정할 정','上':'윗 상','程':'한도 정','且':'또 차','置':'둘 치','歸':'돌아갈 귀','趨':'달아날 추',
+'他':'다를 타','山':'메 산','之':'갈 지','石':'돌 석','類':'무리 류','例':'법식 례','由':'말미암을 유','來':'올 래','止':'그칠 지','揚':'날릴 양',
+'志':'뜻 지','向':'향할 향','含':'머금을 함','意':'뜻 의','示':'보일 시','唆':'부추길 사','看':'볼 간','過':'지날 과','收':'거둘 수','斂':'거둘 렴',
+'前':'앞 전','提':'끌 제','竣':'마칠 준','工':'장인 공','着':'붙을 착','氣':'기운 기','味':'맛 미','尙':'오히려 상','宮':'집 궁','萬':'일만 만',
+'福':'복 복','咫':'여덟 치 지','尺':'자 척','配':'나눌 배','布':'베 포','塗':'칠할 도','取':'가질 취','合':'합할 합','算':'셈 산','適':'맞을 적',
+'格':'격식 격','送':'보낼 송','別':'다를 별','會':'모일 회','年':'해 년','原':'언덕 원','點':'점 점','復':'돌아올 복|다시 부','起':'일어날 기','立':'설 립',
+'筋':'힘줄 근','苦':'쓸 고','杯':'잔 배','祝':'빌 축','厚':'두터울 후','顔':'낯 안','無':'없을 무','恥':'부끄러울 치','鐵':'쇠 철','面':'낯 면',
+'皮':'가죽 피','醇':'진한 술 순','化':'될 화','就':'나아갈 취','月':'달 월','將':'장수 장','刮':'긁을 괄','目':'눈 목','相':'서로 상','對':'대할 대',
+'般':'가지 반','一':'한 일','有':'있을 유','備':'갖출 비','患':'근심 환','斷':'끊을 단','層':'층 층','條':'가지 조','線':'줄 선','回':'돌아올 회',
+'顧':'돌아볼 고','確':'굳을 확','貫':'꿸 관','祿':'녹 록','本':'근본 본','昨':'어제 작','明':'밝을 명','翌':'다음 날 익','週':'주일 주','極':'다할 극',
+'盡':'다할 진','成':'이룰 성','培':'북돋울 배','陶':'질그릇 도','冶':'풀무 야','假':'거짓 가','像':'모양 상','論':'논할 론','外':'바깥 외','推':'밀 추',
+'移':'옮길 이','方':'모 방','結':'맺을 결','敎':'가르칠 교','師':'스승 사','龜':'거북 귀','鑑':'거울 감','先':'먼저 선','裁':'마를 재','可':'옳을 가',
+'專':'오로지 전','決':'결단할 결','演':'펼 연','繹':'풀 역','蓄':'모을 축','內':'안 내','包':'쌀 포','暗':'어두울 암','注':'부을 주','視':'볼 시',
+'默':'잠잠할 묵','集':'모을 집','約':'맺을 약','發':'필 발','散':'흩을 산','件':'물건 건','莫':'없을 막','逆':'거스를 역','竹':'대 죽','馬':'말 마',
+'故':'연고 고','友':'벗 우','完':'완전할 완','落':'떨어질 락','水':'물 수','剌':'수라 라','雲':'구름 운','事':'일 사','亨':'형통할 형','通':'통할 통',
+'笑':'웃음 소','門':'문 문','至':'이를 지','近':'가까울 근','遠':'멀 원','距':'상거할 거','離':'떠날 리','間':'사이 간','付':'줄 부','流':'흐를 류',
+'裝':'꾸밀 장','計':'셀 계','分':'나눌 분','不':'아닐 불|아닐 부','歡':'기쁠 환','迎':'맞을 영','新':'새 신','舊':'예 구','白':'흰 백','紙':'종이 지',
+'活':'살 활','廣':'넓을 광','背':'등 배','腹':'배 복','直':'곧을 직','乾':'하늘 건|마를 건','力':'힘 력','量':'헤아릴 량','器':'그릇 기','數':'셈 수',
+'破':'깨뜨릴 파','廉':'청렴할 렴','羞':'부끄러울 수','心':'마음 심','淨':'깨끗할 정','進':'나아갈 진','步':'걸음 보','長':'긴 장','足':'발 족','踏':'밟을 답',
+'退':'물러날 퇴','全':'온전할 전','徹':'통할 철','底':'밑 저','策':'꾀 책','頭':'머리 두','尾':'꼬리 미','居':'살 거','安':'편안할 안','思':'생각 사',
+'危':'위태할 위','亡':'잃을 망','羊':'양 양','補':'기울 보','牢':'우리 뢰'
+};
+/* 읽기가 표제어에 없는 카드의 한자 */
+const HW = {
+  '결재 / 결제':[['결재','決裁'],['결제','決濟']], '지양 / 지향':[['지양','止揚'],['지향','志向']],
+  '일절 / 일체':[['일절','一切'],['일체','一切']], '배포 / 도포':[['배포','配布'],['도포','塗布']],
+  '상관관계':[['상관관계','相關關係']], '귀납':[['귀납','歸納']]
+};
+function headPairs(it){
+  if (HW[it.w]) return HW[it.w];
+  const m = it.w.match(/^([가-힣]+)\s+([一-鿿]+)$/);
+  if (!m) return [];
+  return [[[...m[1]].slice(0, [...m[2]].length).join(''), m[2]]];
+}
+function hjSame(syl, snd){
+  if (syl === snd) return true;
+  const I = s => Math.floor((s.charCodeAt(0) - 0xAC00) / 588), R = s => (s.charCodeAt(0) - 0xAC00) % 588;
+  if (R(syl) !== R(snd)) return false;
+  const a = I(syl), b = I(snd);
+  return (b === 5 && (a === 2 || a === 11)) || (b === 2 && a === 11);
+}
+function hjRead(c, syl){
+  const opts = (HCH[c] || '').split('|').filter(Boolean);
+  if (!opts.length) return '';
+  if (syl) for (const o of opts) if (hjSame(syl, o.slice(o.lastIndexOf(' ') + 1))) return o;
+  return opts.join(' · ');
+}
+function hjHead(it){
+  const pairs = headPairs(it);
+  if (!pairs.length) return '';
+  return `<div class="hjbox"><p class="qlabel">글자를 누르면 음과 뜻이 나옵니다</p><div class="hjwords">${pairs.map(([w, h]) =>
+    `<span class="hjw">${[...h].map((c, i) => `<button type="button" class="hj" data-c="${c}" data-s="${[...w][i] || ''}" data-w="${w}" data-h="${h}"><span class="hz">${c}</span><span class="hs">${[...w][i] || ''}</span></button>`).join('')}</span>`).join('')}</div><p class="hjinfo" aria-live="polite">예: 첫 글자를 눌러 보세요</p></div>`;
+}
+/* 설명 문장 속 한자도 누를 수 있게 감싼다 */
+function hjWrap(root){
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) if (/[一-鿿]/.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode);
+  for (const n of nodes){
+    if (n.parentNode.closest('.hj')) continue;
+    const frag = document.createDocumentFragment();
+    for (const part of n.nodeValue.split(/([一-鿿])/)){
+      if (!part) continue;
+      if (/^[一-鿿]$/.test(part) && HCH[part]){
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hjt'; b.dataset.c = part; b.textContent = part; frag.appendChild(b);
+      } else frag.appendChild(document.createTextNode(part));
+    }
+    n.parentNode.replaceChild(frag, n);
+  }
+}
+function hjShow(card, btn){
+  const info = card.querySelector('.hjinfo'); if (!info) return;
+  card.querySelectorAll('.hj.on, .hjt.on').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const c = btn.dataset.c, r = hjRead(c, btn.dataset.s);
+  info.innerHTML = `<span class="hz">${c}</span> <b>${esc(r)}</b>${btn.dataset.w ? ` <span class="from">— ${esc(btn.dataset.h)}(${esc(btn.dataset.w)})의 「${esc(btn.dataset.s)}」</span>` : ''}`;
+}
 /* 질문 출처와 이미 검토한 질문 목록. 예약 작업이 새 질문만 골라 반영할 때 쓴다. */
 const QSOURCE = {
   title: 'Gemini 대화 「어휘 뜻」',
@@ -439,7 +531,9 @@ function vAnswer(k){
   lsSet('mem-gym-vocab', VS);
   const ex = card.querySelector('.explain'); ex.hidden = false;
   const verdict = ok ? '정답 · 다음 복습 ' + INT[VS[i].b] + '일 뒤' : (again ? '오답 · 상자 1로 돌아갑니다' : '오답 · 이 세션 끝에 한 번 더 나옵니다');
-  ex.innerHTML = `<p class="verdict ${ok ? 'good' : 'bad'}">${verdict}</p><p class="exs">${it.ex}</p>${it.n ? `<p class="note">${it.n}</p>` : ''}${vxHTML(it)}`;
+  ex.innerHTML = `<p class="verdict ${ok ? 'good' : 'bad'}">${verdict}</p>${hjHead(it)}<p class="exs">${it.ex}</p>${it.n ? `<p class="note">${it.n}</p>` : ''}${vxHTML(it)}`;
+  hjWrap(ex); hjWrap(card.querySelector('.word'));
+  if (!ex.querySelector('.hjinfo') && ex.querySelector('.hjt')) ex.querySelector('.verdict').insertAdjacentHTML('afterend', '<p class="hjinfo" aria-live="polite">밑줄 친 한자를 누르면 음과 뜻이 나옵니다</p>');
   card.querySelector('.qfoot').hidden = false;
   const nx = $('#v-next'); nx.onclick = () => { V.pos++; vShow(); }; nx.focus({ preventScroll:true });
   vStats();
@@ -451,6 +545,7 @@ function vEnd(){
   vStats();
 }
 $('#v-start').addEventListener('click', vSession);
+$('#v-card').addEventListener('click', e => { const b = e.target.closest('.hj, .hjt'); if (b) hjShow($('#v-card'), b); });
 function vSetDeck(d){ V.deck = d; lsSet('mem-gym-deck', d); vStats(); vSession(); }
 $('#v-deck-all').addEventListener('click', () => vSetDeck('all'));
 $('#v-deck-mine').addEventListener('click', () => vSetDeck('mine'));
