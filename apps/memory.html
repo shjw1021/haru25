@@ -1,0 +1,692 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding:0}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>기억력 훈련장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column — title, record strip, segmented tabs, a single game board */
+:root{
+  --bg:#EDF0F5; --surface:#FFFFFF; --sunk:#E3E8F0; --ink:#17202C; --muted:#5A6576; --line:#D3DAE5;
+  --accent:#2944C9; --accent-soft:#DDE3FA; --on-accent:#FFFFFF;
+  --lit:#F1B42F; --good:#1E8657; --bad:#C23E37;
+  --display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;
+  --body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --glyph:"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141B; --surface:#19202A; --sunk:#232B37; --ink:#E6EAF1; --muted:#99A4B4; --line:#2D3644;
+  --accent:#8FA3FF; --accent-soft:#263156; --on-accent:#0E1430;
+  --lit:#F5C24E; --good:#4CC48B; --bad:#F06F66; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141B; --surface:#19202A; --sunk:#232B37; --ink:#E6EAF1; --muted:#99A4B4; --line:#2D3644;
+  --accent:#8FA3FF; --accent-soft:#263156; --on-accent:#0E1430;
+  --lit:#F5C24E; --good:#4CC48B; --bad:#F06F66; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;
+  padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:540px;margin:0 auto;display:grid;gap:20px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:2.3rem;line-height:1.1}
+h2{font-size:1.5rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.head{display:grid;gap:6px}
+
+.records{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:480px){.records{grid-template-columns:repeat(2,1fr)}}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.rec span{font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.rec b{font-family:var(--mono);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);font-size:.92rem;background:var(--sunk);border-radius:12px;padding:4px;gap:4px}
+.tabs button,.seg button{font:inherit;font-weight:500;border:0;background:transparent;color:var(--muted);padding:9px 6px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:16px}
+.panel-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.panel-top > div{display:grid;gap:4px;min-width:0;flex:1 1 220px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:var(--accent-soft);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.meta b{color:var(--ink);font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.lives{letter-spacing:.15em;color:var(--bad)}
+.msg{min-height:1.55em;font-weight:500}
+.msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
+
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
+.seg button{padding:6px 14px;font-size:.9rem}
+
+/* digit span */
+.screen{height:150px;border-radius:14px;background:var(--sunk);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:600;font-size:4.6rem;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .15s}
+.screen.flash{background:var(--accent-soft)}
+.screen.small{font-size:2rem;letter-spacing:.12em}
+.screen.idle{font-size:1.6rem;color:var(--muted);letter-spacing:.3em}
+.screen.good{color:var(--good)} .screen.bad{color:var(--bad)}
+.pos{text-align:center;font-family:var(--mono);font-size:.8rem;color:var(--muted);min-height:1.2em}
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.slot{width:34px;height:44px;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:1.5rem;font-weight:600}
+.slot.cur{border-color:var(--accent)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad button{font:inherit;font-family:var(--mono);font-size:1.4rem;font-weight:600;padding:12px 0;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);cursor:pointer}
+.keypad button.fn{font-family:var(--body);font-size:.95rem;font-weight:500;color:var(--muted)}
+.keypad button:active{background:var(--accent-soft)}
+.keypad button:disabled{opacity:.4;cursor:default}
+
+/* pattern grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;width:100%;margin:0 auto}
+.cell{aspect-ratio:1;max-width:100%;border-radius:12px;border:1px solid var(--line);background:var(--sunk);cursor:pointer;
+  font:600 1.3rem var(--mono);color:var(--ink);transition:background .12s,transform .12s}
+.grid.wait .cell{cursor:default}
+.cell.lit{background:var(--lit);border-color:var(--lit);transform:scale(.94)}
+.cell.hit{background:var(--accent);border-color:var(--accent)}
+.cell.miss{background:var(--bad);border-color:var(--bad)}
+.cell.reveal{background:var(--accent-soft)}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;width:100%;margin:0 auto}
+.card{aspect-ratio:1;max-width:100%;border-radius:12px;border:1px solid var(--line);cursor:pointer;
+  background:repeating-linear-gradient(45deg,var(--sunk) 0 6px,var(--surface) 6px 12px);
+  font-family:var(--glyph);font-size:1.9rem;color:transparent;transition:background .15s,transform .15s}
+.card.open,.card.done{background:var(--surface);color:var(--ink);transform:rotateY(0)}
+.card.open{border-color:var(--accent)}
+.card.done{border-color:var(--good);color:var(--good);cursor:default}
+.card.alt.open{color:var(--accent)}
+
+.how{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+/* n-back */
+.ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;width:100%;margin:0 auto}
+.ncell{aspect-ratio:1;max-width:100%;border-radius:12px;background:var(--sunk);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:2.3rem;color:var(--on-accent);transition:background .1s}
+.ncell.center{background:transparent;border-color:transparent}
+.ncell.center::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.ncell.on{background:var(--accent);border-color:var(--accent)}
+.nbtns{display:flex;gap:8px}
+.nbtn{flex:1;font:inherit;font-weight:600;padding:14px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;gap:2px;justify-items:center}
+.nbtn kbd{font-family:var(--mono);font-size:.75rem;font-weight:500;color:var(--muted)}
+.nbtn.ok{background:var(--good);border-color:var(--good);color:var(--surface)}
+.nbtn.no{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.nbtn.ok kbd,.nbtn.no kbd{color:inherit}
+.nbtn:disabled{opacity:.45;cursor:default}
+.routine{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.routine div{background:var(--sunk);border-radius:10px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.routine span{font-size:.72rem;color:var(--muted)}
+.routine b{font-family:var(--mono);font-weight:600;font-size:.95rem}
+@media (max-width:420px){.routine{grid-template-columns:1fr}}
+
+/* evidence */
+.evidence{display:grid;gap:18px;padding-top:16px;margin-top:8px;border-top:2px solid var(--line)}
+.ev-head{display:grid;gap:8px}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.08em;color:var(--accent)}
+.evidence h2{font-size:1.8rem}
+.lede{font-size:1.02rem;max-width:62ch}
+.evidence h3{font-size:1rem;font-weight:600;margin:0}
+h3.sub{font-family:var(--display);font-weight:400;font-size:1.3rem;margin-top:6px}
+.tier-list{display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tier{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:14px 16px;align-items:start}
+.tier + .tier{border-top:1px solid var(--line)}
+.tier > div{display:grid;gap:4px;min-width:0}
+.tier p{font-size:.92rem;color:var(--muted)}
+.chip{justify-self:start;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;border:1px solid currentColor;margin-top:2px}
+.chip.strong{color:var(--good)} .chip.mid{color:var(--accent)} .chip.weak{color:var(--bad)} .chip.mixed{color:var(--lit)}
+@media (max-width:420px){.tier{grid-template-columns:1fr;gap:6px}}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:12px;border-left:2px solid var(--line);margin-left:6px}
+.timeline li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding-left:14px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.timeline .yr{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent)}
+.timeline p{font-size:.92rem;min-width:0}
+.map-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.map{width:100%;border-collapse:collapse;font-size:.9rem;min-width:420px}
+.map th,.map td{text-align:left;padding:10px 12px;vertical-align:top}
+.map th{font-size:.75rem;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--sunk)}
+.map tr + tr td{border-top:1px solid var(--line)}
+.map td:first-child{font-weight:600;white-space:nowrap}
+.advice{background:var(--accent-soft);border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.advice ul,.sources ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem}
+.sources{display:grid;gap:8px;font-size:.88rem}
+.sources a{color:var(--accent);text-underline-offset:2px;word-break:break-word}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <h1>기억력 훈련장</h1>
+    <p class="muted">작업기억을 네 가지 게임으로 훈련합니다. 기록은 이 브라우저에 저장됩니다.</p>
+  </header>
+
+  <section class="records" aria-label="최고 기록">
+    <div class="rec"><span>숫자 순 / 역</span><b id="r-digit">– / –</b></div>
+    <div class="rec"><span>패턴 길이</span><b id="r-corsi">–</b></div>
+    <div class="rec"><span>카드 최소 횟수</span><b id="r-cards">–</b></div>
+    <div class="rec"><span>N-백 단일 / 이중</span><b id="r-nback">– / –</b></div>
+  </section>
+
+  <nav class="tabs" id="mtabs" role="tablist">
+    <button id="tab-digit" role="tab" aria-selected="true" data-tab="digit">숫자 폭</button>
+    <button id="tab-corsi" role="tab" aria-selected="false" data-tab="corsi">패턴 순서</button>
+    <button id="tab-cards" role="tab" aria-selected="false" data-tab="cards">짝 맞추기</button>
+    <button id="tab-nback" role="tab" aria-selected="false" data-tab="nback">N-백 훈련</button>
+  </nav>
+
+  <!-- DIGIT SPAN -->
+  <section class="panel" id="p-digit">
+    <div class="panel-top">
+      <div>
+        <h2>숫자 폭 (Digit Span)</h2>
+        <p class="muted">한 자리씩 나오는 숫자를 기억해 입력합니다. 맞히면 한 자리씩 늘어납니다.</p>
+      </div>
+      <button class="btn" id="d-start">시작</button>
+    </div>
+    <div class="panel-top" style="align-items:center">
+      <div class="seg" role="group" aria-label="방향">
+        <button id="d-fwd" aria-pressed="true">순방향</button>
+        <button id="d-bwd" aria-pressed="false">역방향</button>
+      </div>
+      <div class="meta" style="flex:0 1 auto"><span>길이 <b id="d-level">3자리</b></span><span>기회 <span class="lives" id="d-lives">●●</span></span></div>
+    </div>
+    <div class="screen idle" id="d-screen">7 · 2 · 9</div>
+    <div class="pos" id="d-pos"></div>
+    <div class="slots" id="d-slots"></div>
+    <p class="msg" id="d-msg">시작을 누르면 3자리부터 시작합니다.</p>
+    <div class="keypad" id="d-keypad">
+      <button id="k1" data-k="1">1</button><button id="k2" data-k="2">2</button><button id="k3" data-k="3">3</button>
+      <button id="k4" data-k="4">4</button><button id="k5" data-k="5">5</button><button id="k6" data-k="6">6</button>
+      <button id="k7" data-k="7">7</button><button id="k8" data-k="8">8</button><button id="k9" data-k="9">9</button>
+      <button id="kc" data-k="clr" class="fn">전체 지움</button><button id="k0" data-k="0">0</button><button id="kd" data-k="del" class="fn">⌫ 지움</button>
+    </div>
+    <p class="how">성인의 순방향 숫자 폭은 보통 7±2자리, 역방향은 그보다 1~2자리 짧습니다. 키보드 숫자키와 Backspace도 쓸 수 있습니다.</p>
+  </section>
+
+  <!-- CORSI -->
+  <section class="panel" id="p-corsi" hidden>
+    <div class="panel-top">
+      <div>
+        <h2>패턴 순서 (Corsi Block)</h2>
+        <p class="muted">칸이 차례로 켜집니다. 같은 순서로 눌러 주세요.</p>
+      </div>
+      <button class="btn" id="c-start">시작</button>
+    </div>
+    <div class="meta"><span>길이 <b id="c-level">3칸</b></span><span>기회 <span class="lives" id="c-lives">●●</span></span><span>진행 <b id="c-prog">0 / 3</b></span></div>
+    <div class="grid wait" id="c-grid"></div>
+    <p class="msg" id="c-msg">시작을 누르면 3칸 순서부터 보여 줍니다.</p>
+    <p class="how">공간 작업기억을 재는 코르시 블록 과제를 4×4 격자로 바꾼 형태입니다. 틀리면 정답 순서가 번호로 표시됩니다.</p>
+  </section>
+
+  <!-- CARDS -->
+  <section class="panel" id="p-cards" hidden>
+    <div class="panel-top">
+      <div>
+        <h2>짝 맞추기</h2>
+        <p class="muted">카드 두 장씩 뒤집어 같은 기호를 찾습니다. 적은 횟수가 목표입니다.</p>
+      </div>
+      <button class="btn ghost" id="k-new">새 판</button>
+    </div>
+    <div class="meta"><span>시도 <b id="k-moves">0</b></span><span>찾은 짝 <b id="k-pairs">0 / 8</b></span><span>시간 <b id="k-time">0:00</b></span></div>
+    <div class="cards" id="k-board"></div>
+    <p class="msg" id="k-msg">아무 카드나 눌러 시작하세요. 이론상 최소 8번입니다.</p>
+  </section>
+
+  <!-- N-BACK -->
+  <section class="panel" id="p-nback" hidden>
+    <div class="panel-top">
+      <div>
+        <h2>N-백 훈련</h2>
+        <p class="muted">칸이 2.5초마다 하나씩 켜집니다. 지금 자극이 N개 전 자극과 같으면 버튼을 누릅니다. 블록마다 실력에 맞게 N이 자동으로 바뀝니다.</p>
+      </div>
+      <button class="btn" id="n-start">시작</button>
+    </div>
+    <div class="panel-top" style="align-items:center">
+      <div class="seg" role="group" aria-label="모드">
+        <button id="n-single" aria-pressed="false">단일 (위치)</button>
+        <button id="n-dual" aria-pressed="true">이중 (위치+글자)</button>
+      </div>
+      <div class="meta" style="flex:0 1 auto"><span>N <b id="n-level">2</b></span><span>진행 <b id="n-prog">0 / 22</b></span></div>
+    </div>
+    <div class="ngrid" id="n-grid"></div>
+    <div class="nbtns">
+      <button class="nbtn" id="n-btn-p" disabled>위치 같음<kbd>A</kbd></button>
+      <button class="nbtn" id="n-btn-l" disabled>글자 같음<kbd>L</kbd></button>
+    </div>
+    <p class="msg" id="n-msg"></p>
+    <div class="routine">
+      <div><span>오늘 훈련</span><b id="n-today">0블록 · 0분</b></div>
+      <div><span>권장 하루 분량</span><b>8~10블록 (약 20분)</b></div>
+      <div><span>권장 기간</span><b>주 5회 · 4주</b></div>
+    </div>
+    <p class="how">예: 2-백에서 위치가 ①→⑤→① 순서로 나오면 세 번째에서 "위치 같음"을 누릅니다. 블록 하나는 20+N번 자극이며, 두 항목 모두 정확도 80% 이상이면 N이 오르고 한 항목이라도 50% 미만이면 내려갑니다. 정확도는 적중 ÷ (적중 + 놓침 + 오반응)입니다. 4주 일정은 Jaeggi(2008) 연구에서 쓴 분량을 따랐습니다. N-백 점수는 확실히 오르지만, 다른 능력으로 얼마나 이어지는지는 아래 연구 정리를 참고하세요.</p>
+  </section>
+
+  <!-- EVIDENCE -->
+  <section class="evidence" aria-labelledby="ev-title">
+    <div class="ev-head">
+      <span class="eyebrow">연구 근거 정리</span>
+      <h2 id="ev-title">두뇌게임, 효과가 있을까</h2>
+      <p class="lede">짧게 말하면, 연습한 게임은 확실히 잘하게 됩니다. 그 실력이 지능, 학업, 일상 기억력으로 번진다는 근거는 약합니다. 예외적으로 노인 대상 처리속도 훈련은 장기 치매 위험 감소와 연관된 결과가 하나 있습니다.</p>
+    </div>
+
+    <div class="tier-list">
+      <div class="tier">
+        <span class="chip strong">근거 강함</span>
+        <div><h3>연습한 과제 자체</h3><p>같은 게임을 반복하면 점수는 오릅니다. 숫자 폭이 7자리에서 9자리로 늘어나는 식입니다. 대부분 그 과제에 맞는 요령과 익숙함이 쌓인 결과입니다.</p></div>
+      </div>
+      <div class="tier">
+        <span class="chip mid">근거 보통</span>
+        <div><h3>비슷한 과제 (근전이)</h3><p>숫자 폭을 훈련하면 다른 언어·공간 작업기억 검사도 조금 오릅니다. 효과는 훈련 직후 가장 크고 시간이 지나며 줄어듭니다.</p></div>
+      </div>
+      <div class="tier">
+        <span class="chip weak">근거 약함</span>
+        <div><h3>지능·학업·일상 (원전이)</h3><p>87편 145개 비교를 모은 메타분석에서 비언어 지능, 언어 능력, 읽기, 산수에 대한 효과는 0에 가까웠습니다. 위약 효과와 대조군 설계를 보정하면 남는 효과가 거의 없다는 분석이 반복됩니다.</p></div>
+      </div>
+      <div class="tier">
+        <span class="chip mixed">단일 연구</span>
+        <div><h3>치매 위험</h3><p>ACTIVE 임상시험(65세 이상 2,832명)의 20년 추적에서 처리속도 훈련에 추가 훈련을 받은 집단만 치매 진단 위험이 25% 낮았습니다. 기억 훈련과 추론 훈련은 차이가 없었습니다. 개발자가 상업 앱과 관련돼 있고 아직 재현되지 않았습니다.</p></div>
+      </div>
+    </div>
+
+    <h3 class="sub">주요 연구 흐름</h3>
+    <ol class="timeline">
+      <li><span class="yr">2008</span><p><b>Jaeggi 외, PNAS.</b> 이중 N-백 훈련 후 유동지능 점수가 올랐다고 보고해 두뇌훈련 붐을 일으켰습니다. 이후 대조군을 강화한 재현 연구들에서는 같은 효과가 대부분 나타나지 않았습니다.</p></li>
+      <li><span class="yr">2010</span><p><b>Owen 외, Nature.</b> 성인 11,430명이 6주 동안 온라인 두뇌 훈련. 훈련 과제는 늘었지만 훈련하지 않은 과제로의 전이는 없었습니다.</p></li>
+      <li><span class="yr">2016</span><p><b>미국 FTC, 루모시티 제재.</b> 학업·업무 능력 향상과 치매 지연 같은 광고 주장에 근거가 없다고 보고 200만 달러 합의.</p></li>
+      <li><span class="yr">2016</span><p><b>Melby-Lervåg 외 메타분석.</b> 작업기억 훈련은 근전이만 있고 원전이는 장기적으로 없음.</p></li>
+      <li><span class="yr">2016</span><p><b>Simons 외 종합 리뷰.</b> 업계가 인용한 논문 132편 검토. 소표본, 약한 대조군, 같은 연구의 중복 발표 문제를 지적하며 일상 효과 주장은 시기상조라고 결론.</p></li>
+      <li><span class="yr">2019</span><p><b>Sala·Gobet 2차 메타분석.</b> 작업기억 훈련, 음악, 체스, 비디오게임 등 여러 영역 모두 원전이 효과는 바이어스를 보정하면 0에 수렴.</p></li>
+      <li><span class="yr">2026</span><p><b>ACTIVE 20년 추적.</b> 처리속도 훈련+추가 훈련 집단에서 치매 진단 25% 감소. 인지훈련 중 유일하게 장기 질환 지표와 연결된 무작위 대조시험 결과입니다.</p></li>
+    </ol>
+
+    <h3 class="sub">이 페이지의 게임은 무엇을 재나</h3>
+    <div class="map-wrap">
+      <table class="map">
+        <thead><tr><th>게임</th><th>원형 검사</th><th>측정하는 능력</th></tr></thead>
+        <tbody>
+          <tr><td>숫자 폭</td><td>웩슬러 지능검사 숫자 외우기</td><td>언어 작업기억, 역방향은 정보 조작까지</td></tr>
+          <tr><td>패턴 순서</td><td>코르시 블록 과제</td><td>시공간 작업기억</td></tr>
+          <tr><td>짝 맞추기</td><td>Concentration 카드놀이</td><td>위치 기억, 단기 연합 기억</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="advice">
+      <h3>현실적으로 쓰는 법</h3>
+      <ul>
+        <li>점수 상승은 그 과제 실력이 늘었다는 뜻으로 받아들입니다. 기억력 전반이 좋아졌다는 증거로 보지 않습니다.</li>
+        <li>시험 공부나 업무 기억이 목표라면 인출 연습(스스로 문제 풀기)과 간격 반복이 훨씬 직접적인 효과가 있습니다.</li>
+        <li>장기 인지 건강에는 운동, 수면, 사회적 교류, 청력 관리 같은 생활 요인의 근거가 더 넓게 쌓여 있습니다.</li>
+        <li>두뇌게임은 집중 전환용 휴식이나 자기 상태 점검 도구로 쓰기 좋습니다. 같은 시간대에 기록을 비교하면 피로나 수면 부족이 수치로 보입니다.</li>
+      </ul>
+    </div>
+
+    <div class="sources">
+      <h3>출처</h3>
+      <ul>
+        <li><a href="https://www.uab.edu/news/research-innovation/study-shows-brain-training-can-reduce-alzheimers-and-dementia-risk-by-25-percent" target="_blank" rel="noopener">UAB News: ACTIVE 20년 추적 결과 (Alzheimer's &amp; Dementia: TRCI, 2026)</a></li>
+        <li><a href="https://www.news-medical.net/news/20260302/Can-brain-training-prevent-dementia-Long-term-trial-shows-speed-training-with-boosters-makes-a-difference.aspx" target="_blank" rel="noopener">News-Medical: 처리속도 훈련과 추가 훈련의 효과</a></li>
+        <li><a href="https://dyslexiahelp.umich.edu/latest/working-memory-training-does-not-improve-performance-measures-intelligence/" target="_blank" rel="noopener">Melby-Lervåg 외 (2016) 메타분석 요약</a></li>
+        <li><a href="https://news.illinois.edu/review-finds-little-evidence-that-brain-training-games-yield-real-world-benefits/" target="_blank" rel="noopener">Simons 외 (2016) 리뷰 요약, Illinois News</a></li>
+        <li><a href="https://www.psychologicalscience.org/publications/brain-training.html" target="_blank" rel="noopener">APS: Do "Brain-Training" Programs Work?</a></li>
+        <li><a href="https://livrepository.liverpool.ac.uk/3006842/" target="_blank" rel="noopener">Sala &amp; Gobet: 인지훈련 근전이·원전이 2차 메타분석</a></li>
+        <li><a href="https://ftc.gov/news-events/press-releases/2016/01/lumosity-pay-2-million-settle-ftc-deceptive-advertising-charges" target="_blank" rel="noopener">FTC: 루모시티 기만광고 합의 (2016)</a></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let run = 0;
+
+/* records */
+let REC = {};
+try { REC = JSON.parse(localStorage.getItem('mem-gym-records') || '{}') || {}; } catch (e) { REC = {}; }
+function saveRec(){ try { localStorage.setItem('mem-gym-records', JSON.stringify(REC)); } catch (e) {} renderRec(); }
+function bestMax(k, v){ if (!(REC[k] >= v)) { REC[k] = v; saveRec(); return true; } return false; }
+function bestMin(k, v){ if (!(REC[k] <= v)) { REC[k] = v; saveRec(); return true; } return false; }
+function renderRec(){
+  $('#r-digit').textContent = (REC.digitF || '–') + ' / ' + (REC.digitB || '–');
+  $('#r-corsi').textContent = REC.corsi ? REC.corsi + '칸' : '–';
+  $('#r-cards').textContent = REC.cards ? REC.cards + '번' : '–';
+  $('#r-nback').textContent = (REC.nbackS ? 'N' + REC.nbackS : '–') + ' / ' + (REC.nbackD ? 'N' + REC.nbackD : '–');
+}
+renderRec();
+
+/* tabs */
+document.querySelectorAll('#mtabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#mtabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  ['digit','corsi','cards','nback'].forEach(t => $('#p-' + t).hidden = t !== b.dataset.tab);
+  run++; dIdle(); cIdle(); nIdle();
+}));
+const activeTab = () => document.querySelector('#mtabs [aria-selected="true"]').dataset.tab;
+const typing = e => !!(e.target.closest && e.target.closest('textarea,input'));
+const lives = s => '●'.repeat(Math.max(0, 2 - s)) + '○'.repeat(Math.min(2, s));
+function msg(el, text, kind){ el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+/* ---------- DIGIT SPAN ---------- */
+const D = { len:3, strikes:0, seq:[], typed:'', phase:'idle', mode:'fwd' };
+const dScreen = $('#d-screen'), dMsg = $('#d-msg');
+function dKeys(on){ document.querySelectorAll('#d-keypad button').forEach(b => b.disabled = !on); }
+function dMeta(){ $('#d-level').textContent = D.len + '자리'; $('#d-lives').textContent = lives(D.strikes); }
+function dSlots(){
+  const box = $('#d-slots'); box.innerHTML = '';
+  if (D.phase === 'idle') return;
+  for (let i = 0; i < D.len; i++) {
+    const s = document.createElement('span');
+    s.className = 'slot' + (i === D.typed.length && D.phase === 'input' ? ' cur' : '');
+    s.textContent = D.typed[i] || '';
+    box.appendChild(s);
+  }
+}
+function dIdle(){
+  D.phase = 'idle'; D.len = 3; D.strikes = 0; D.typed = '';
+  dScreen.className = 'screen idle'; dScreen.textContent = '7 · 2 · 9';
+  $('#d-pos').textContent = ''; $('#d-start').textContent = '시작';
+  dMeta(); dSlots(); dKeys(false);
+  msg(dMsg, '시작을 누르면 3자리부터 시작합니다.');
+}
+async function dRound(my){
+  D.phase = 'show'; D.typed = '';
+  D.seq = Array.from({ length: D.len }, () => Math.floor(Math.random() * 10));
+  dMeta(); dSlots(); dKeys(false);
+  msg(dMsg, '숫자를 기억하세요.');
+  dScreen.className = 'screen'; dScreen.textContent = '';
+  await sleep(700); if (my !== run) return;
+  for (let i = 0; i < D.seq.length; i++) {
+    dScreen.textContent = D.seq[i]; dScreen.classList.add('flash');
+    $('#d-pos').textContent = (i + 1) + ' / ' + D.len;
+    await sleep(800); if (my !== run) return;
+    dScreen.textContent = ''; dScreen.classList.remove('flash');
+    await sleep(220); if (my !== run) return;
+  }
+  $('#d-pos').textContent = '';
+  dScreen.textContent = '?'; D.phase = 'input'; dKeys(true); dSlots();
+  msg(dMsg, D.mode === 'fwd' ? '본 순서대로 입력하세요.' : '거꾸로 입력하세요. 마지막 숫자부터.');
+}
+async function dCheck(){
+  const my = run; D.phase = 'judge'; dKeys(false); dSlots();
+  const want = (D.mode === 'fwd' ? D.seq : [...D.seq].reverse()).join('');
+  if (D.typed === want) {
+    dScreen.className = 'screen good small'; dScreen.textContent = '정답';
+    const rec = bestMax(D.mode === 'fwd' ? 'digitF' : 'digitB', D.len);
+    msg(dMsg, D.len + '자리 성공' + (rec ? ' · 최고 기록' : '') + '. 한 자리 늘립니다.', 'good');
+    D.len++;
+    await sleep(1200); if (my !== run) return; dRound(my);
+  } else {
+    D.strikes++; dMeta();
+    dScreen.className = 'screen bad small'; dScreen.textContent = want;
+    if (D.strikes >= 2) {
+      D.phase = 'over';
+      msg(dMsg, '종료. ' + (D.len - 1 >= 3 ? (D.len - 1) + '자리까지 기억했습니다.' : '3자리부터 다시 해 보세요.'), 'bad');
+      $('#d-start').textContent = '다시 시작';
+    } else {
+      msg(dMsg, '틀렸습니다. 위가 정답입니다. 같은 길이로 한 번 더.', 'bad');
+      await sleep(1800); if (my !== run) return; dRound(my);
+    }
+  }
+}
+function dType(k){
+  if (D.phase !== 'input') return;
+  if (k === 'del') D.typed = D.typed.slice(0, -1);
+  else if (k === 'clr') D.typed = '';
+  else if (D.typed.length < D.len) D.typed += k;
+  dSlots();
+  if (D.typed.length === D.len) dCheck();
+}
+$('#d-keypad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) dType(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (typing(e) || activeTab() !== 'digit' || D.phase !== 'input') return;
+  if (/^[0-9]$/.test(e.key)) dType(e.key);
+  else if (e.key === 'Backspace') { e.preventDefault(); dType('del'); }
+});
+$('#d-start').addEventListener('click', () => {
+  const my = ++run; D.len = 3; D.strikes = 0; $('#d-start').textContent = '다시 시작'; dRound(my);
+});
+function dSetMode(m){
+  D.mode = m; $('#d-fwd').setAttribute('aria-pressed', m === 'fwd'); $('#d-bwd').setAttribute('aria-pressed', m === 'bwd');
+  run++; dIdle();
+}
+$('#d-fwd').addEventListener('click', () => dSetMode('fwd'));
+$('#d-bwd').addEventListener('click', () => dSetMode('bwd'));
+
+/* ---------- CORSI ---------- */
+const C = { len:3, strikes:0, seq:[], idx:0, phase:'idle' };
+const cGrid = $('#c-grid'), cMsg = $('#c-msg');
+const cells = [];
+for (let i = 0; i < 16; i++) {
+  const b = document.createElement('button');
+  b.className = 'cell'; b.id = 'cell-' + i; b.setAttribute('aria-label', (i + 1) + '번 칸');
+  b.addEventListener('click', () => cTap(i));
+  cGrid.appendChild(b); cells.push(b);
+}
+function cClear(){ cells.forEach(c => { c.className = 'cell'; c.textContent = ''; }); }
+function cMeta(){ $('#c-level').textContent = C.len + '칸'; $('#c-lives').textContent = lives(C.strikes); $('#c-prog').textContent = C.idx + ' / ' + C.len; }
+function cIdle(){
+  C.phase = 'idle'; C.len = 3; C.strikes = 0; C.idx = 0; cClear(); cGrid.classList.add('wait');
+  $('#c-start').textContent = '시작'; cMeta();
+  msg(cMsg, '시작을 누르면 3칸 순서부터 보여 줍니다.');
+}
+async function cRound(my){
+  C.phase = 'show'; C.idx = 0; cClear(); cGrid.classList.add('wait');
+  const pool = [...Array(16).keys()];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  C.seq = pool.slice(0, C.len); cMeta();
+  msg(cMsg, '켜지는 순서를 보세요.');
+  await sleep(700); if (my !== run) return;
+  for (const i of C.seq) {
+    cells[i].classList.add('lit'); await sleep(550); if (my !== run) return;
+    cells[i].classList.remove('lit'); await sleep(200); if (my !== run) return;
+  }
+  C.phase = 'input'; cGrid.classList.remove('wait');
+  msg(cMsg, '같은 순서로 누르세요.');
+}
+async function cTap(i){
+  if (C.phase !== 'input') return;
+  const my = run, c = cells[i];
+  if (i === C.seq[C.idx]) {
+    c.classList.add('hit'); C.idx++; cMeta();
+    setTimeout(() => c.classList.remove('hit'), 260);
+    if (C.idx === C.len) {
+      C.phase = 'judge'; cGrid.classList.add('wait');
+      const rec = bestMax('corsi', C.len);
+      msg(cMsg, C.len + '칸 성공' + (rec ? ' · 최고 기록' : '') + '. 한 칸 늘립니다.', 'good');
+      C.len++;
+      await sleep(1100); if (my !== run) return; cRound(my);
+    }
+  } else {
+    C.phase = 'judge'; C.strikes++; cMeta(); cGrid.classList.add('wait');
+    c.classList.add('miss');
+    C.seq.forEach((k, n) => { if (k !== i) cells[k].classList.add('reveal'); cells[k].textContent = n + 1; });
+    if (C.strikes >= 2) {
+      C.phase = 'over';
+      msg(cMsg, '종료. ' + (C.len - 1 >= 3 ? (C.len - 1) + '칸까지 기억했습니다.' : '3칸부터 다시 해 보세요.') + ' 번호가 정답 순서입니다.', 'bad');
+      $('#c-start').textContent = '다시 시작';
+    } else {
+      msg(cMsg, '틀렸습니다. 번호가 정답 순서입니다.', 'bad');
+      await sleep(2000); if (my !== run) return; cRound(my);
+    }
+  }
+}
+$('#c-start').addEventListener('click', () => {
+  const my = ++run; C.len = 3; C.strikes = 0; $('#c-start').textContent = '다시 시작'; cRound(my);
+});
+
+/* ---------- CARDS ---------- */
+const GLYPHS = ['◆','●','▲','■','★','✚','♥︎','♣︎'];
+const K = { deck:[], open:[], pairs:0, moves:0, start:0, timer:null, lock:false };
+const kBoard = $('#k-board'), kMsg = $('#k-msg');
+function kTime(){
+  const s = K.start ? Math.floor((Date.now() - K.start) / 1000) : 0;
+  $('#k-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function kMeta(){ $('#k-moves').textContent = K.moves; $('#k-pairs').textContent = K.pairs + ' / 8'; kTime(); }
+function kNew(){
+  clearInterval(K.timer);
+  const d = [...Array(8).keys(), ...Array(8).keys()];
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  Object.assign(K, { deck:d, open:[], pairs:0, moves:0, start:0, timer:null, lock:false });
+  kBoard.innerHTML = '';
+  d.forEach((g, i) => {
+    const b = document.createElement('button');
+    b.className = 'card' + (g % 2 ? ' alt' : ''); b.id = 'card-' + i; b.textContent = GLYPHS[g];
+    b.setAttribute('aria-label', '카드 ' + (i + 1));
+    b.addEventListener('click', () => kFlip(i, b));
+    kBoard.appendChild(b);
+  });
+  kMeta(); msg(kMsg, '아무 카드나 눌러 시작하세요. 이론상 최소 8번입니다.');
+}
+function kFlip(i, b){
+  if (K.lock || b.classList.contains('open') || b.classList.contains('done')) return;
+  if (!K.start) { K.start = Date.now(); K.timer = setInterval(kTime, 250); msg(kMsg, '같은 기호 두 장을 찾으세요.'); }
+  b.classList.add('open'); b.setAttribute('aria-label', '카드 ' + (i + 1) + ' ' + GLYPHS[K.deck[i]]);
+  K.open.push(i);
+  if (K.open.length < 2) return;
+  K.moves++;
+  const [a, c] = K.open, ea = $('#card-' + a), ec = $('#card-' + c);
+  if (K.deck[a] === K.deck[c]) {
+    ea.classList.replace('open', 'done'); ec.classList.replace('open', 'done');
+    K.open = []; K.pairs++; kMeta();
+    if (K.pairs === 8) {
+      clearInterval(K.timer); kTime();
+      const rec = bestMin('cards', K.moves);
+      msg(kMsg, K.moves + '번 만에 완료, ' + $('#k-time').textContent + (rec ? ' · 최고 기록' : '') + '. 새 판으로 다시 도전하세요.', 'good');
+    }
+  } else {
+    kMeta(); K.lock = true;
+    setTimeout(() => {
+      ea.classList.remove('open'); ec.classList.remove('open');
+      ea.setAttribute('aria-label', '카드 ' + (a + 1)); ec.setAttribute('aria-label', '카드 ' + (c + 1));
+      K.open = []; K.lock = false;
+    }, 800);
+  }
+}
+$('#k-new').addEventListener('click', kNew);
+
+/* ---------- N-BACK ---------- */
+const LETTERS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ'];
+const POS = [0,1,2,3,5,6,7,8];
+const NB = { mode:'dual', level:2, phase:'idle', seq:[], i:-1, pressed:{p:false,l:false}, tally:null, t0:0 };
+const nGrid = $('#n-grid'), nMsg = $('#n-msg');
+const nCells = [];
+for (let i = 0; i < 9; i++) { const d = document.createElement('div'); d.className = 'ncell' + (i === 4 ? ' center' : ''); nGrid.appendChild(d); nCells.push(d); }
+function nLoadLevel(){
+  let v = 2;
+  try { const s = parseInt(localStorage.getItem('mem-gym-nlevel-' + NB.mode), 10); if (s >= 1 && s <= 9) v = s; } catch (e) {}
+  NB.level = v;
+}
+function nSaveLevel(){ try { localStorage.setItem('mem-gym-nlevel-' + NB.mode, NB.level); } catch (e) {} }
+function todayKey(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function nMeta(){
+  $('#n-level').textContent = NB.level;
+  const total = NB.seq.length || (20 + NB.level);
+  $('#n-prog').textContent = Math.max(0, NB.i + 1) + ' / ' + total;
+  const e = (REC.nlog && REC.nlog[todayKey()]) || { b:0, s:0 };
+  $('#n-today').textContent = e.b + '블록 · ' + Math.round(e.s / 60) + '분';
+}
+function nClearCells(){ nCells.forEach(c => { c.classList.remove('on'); c.textContent = ''; }); }
+function nResetBtns(){ ['p','l'].forEach(m => $('#n-btn-' + m).classList.remove('ok','no')); }
+function nButtons(on){ $('#n-btn-p').disabled = !on; $('#n-btn-l').disabled = !on; }
+function nIdle(){
+  NB.phase = 'idle'; NB.seq = []; NB.i = -1;
+  nClearCells(); nResetBtns(); nButtons(false);
+  $('#n-btn-l').hidden = NB.mode !== 'dual';
+  const demo = nCells[POS[2]]; demo.classList.add('on'); if (NB.mode === 'dual') demo.textContent = LETTERS[0];
+  $('#n-start').textContent = '시작'; nMeta();
+  msg(nMsg, NB.level + '-백부터 시작합니다. 키보드 A는 위치' + (NB.mode === 'dual' ? ', L은 글자입니다.' : '입니다.'));
+}
+function nGen(){
+  const n = NB.level, total = 20 + n;
+  const seq = Array.from({ length: total }, () => ({ p:0, l:0, tp:false, tl:false }));
+  for (const m of ['p','l']) {
+    const idx = []; for (let i = n; i < total; i++) idx.push(i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const targets = new Set(idx.slice(0, 6));
+    for (let i = 0; i < total; i++) {
+      if (targets.has(i)) { seq[i][m] = seq[i - n][m]; seq[i]['t' + m] = true; }
+      else { let v; do { v = Math.floor(Math.random() * 8); } while (i >= n && v === seq[i - n][m]); seq[i][m] = v; }
+    }
+  }
+  return seq;
+}
+const nMods = () => NB.mode === 'dual' ? ['p','l'] : ['p'];
+function nScore(i){
+  const s = NB.seq[i];
+  for (const m of nMods()) {
+    const t = NB.tally[m], target = s['t' + m], pr = NB.pressed[m];
+    if (target && pr) t.h++; else if (target) t.m++; else if (pr) t.f++;
+  }
+}
+async function nBlock(my){
+  NB.seq = nGen(); NB.i = -1; NB.phase = 'run'; NB.t0 = Date.now();
+  NB.tally = { p:{h:0,m:0,f:0}, l:{h:0,m:0,f:0} };
+  nClearCells(); nResetBtns(); nButtons(true); nMeta();
+  $('#n-start').textContent = '중지';
+  msg(nMsg, NB.level + '-백: ' + NB.level + '개 전 자극과 같으면 누르세요.');
+  await sleep(1200); if (my !== run) return;
+  for (let i = 0; i < NB.seq.length; i++) {
+    NB.i = i; NB.pressed = { p:false, l:false }; nResetBtns(); nMeta();
+    const s = NB.seq[i], cell = nCells[POS[s.p]];
+    cell.classList.add('on'); if (NB.mode === 'dual') cell.textContent = LETTERS[s.l];
+    await sleep(600); if (my !== run) return;
+    cell.classList.remove('on'); cell.textContent = '';
+    await sleep(1900); if (my !== run) return;
+    nScore(i);
+  }
+  nEnd();
+}
+function nEnd(){
+  NB.phase = 'done'; nButtons(false); nResetBtns();
+  const mods = nMods(), names = { p:'위치', l:'글자' };
+  const acc = mods.map(m => { const t = NB.tally[m], d = t.h + t.m + t.f; return d ? t.h / d : 1; });
+  const parts = mods.map((m, k) => names[m] + ' ' + Math.round(acc[k] * 100) + '% (적중 ' + NB.tally[m].h + ', 놓침 ' + NB.tally[m].m + ', 오반응 ' + NB.tally[m].f + ')');
+  const was = NB.level; let note, kind;
+  if (acc.every(a => a >= 0.8)) {
+    const rec = bestMax(NB.mode === 'dual' ? 'nbackD' : 'nbackS', was);
+    NB.level = Math.min(9, was + 1);
+    note = was + '-백 통과' + (rec ? ' · 최고 기록' : '') + '. 다음은 ' + NB.level + '-백입니다.'; kind = 'good';
+  } else if (acc.some(a => a < 0.5)) {
+    NB.level = Math.max(1, was - 1);
+    note = was > 1 ? '다음은 ' + NB.level + '-백으로 내려갑니다.' : '1-백을 유지합니다.'; kind = 'bad';
+  } else note = was + '-백을 한 번 더 합니다.';
+  REC.nlog = REC.nlog || {};
+  const k = todayKey(), e = REC.nlog[k] || { b:0, s:0 };
+  e.b++; e.s += Math.round((Date.now() - NB.t0) / 1000); REC.nlog[k] = e;
+  const keys = Object.keys(REC.nlog); if (keys.length > 60) keys.slice(0, keys.length - 60).forEach(x => delete REC.nlog[x]);
+  saveRec(); nSaveLevel();
+  NB.seq = []; NB.i = -1; nMeta();
+  $('#n-start').textContent = '다음 블록';
+  msg(nMsg, parts.join(' · ') + '. ' + note, kind);
+}
+function nPress(m){
+  if (NB.phase !== 'run' || NB.i < 0 || (m === 'l' && NB.mode !== 'dual') || NB.pressed[m]) return;
+  NB.pressed[m] = true;
+  $('#n-btn-' + m).classList.add(NB.seq[NB.i]['t' + m] ? 'ok' : 'no');
+}
+$('#n-btn-p').addEventListener('click', () => nPress('p'));
+$('#n-btn-l').addEventListener('click', () => nPress('l'));
+document.addEventListener('keydown', e => {
+  if (typing(e) || activeTab() !== 'nback' || NB.phase !== 'run') return;
+  const k = e.key.toLowerCase();
+  if (k === 'a' || k === 'ㅁ') { e.preventDefault(); nPress('p'); }
+  else if (k === 'l' || k === 'ㅣ') { e.preventDefault(); nPress('l'); }
+});
+$('#n-start').addEventListener('click', () => {
+  if (NB.phase === 'run') { run++; nIdle(); msg(nMsg, '중지했습니다. 이 블록은 기록되지 않습니다.'); return; }
+  const my = ++run; nBlock(my);
+});
+function nSetMode(m){
+  NB.mode = m; $('#n-single').setAttribute('aria-pressed', m === 'single'); $('#n-dual').setAttribute('aria-pressed', m === 'dual');
+  run++; nLoadLevel(); nIdle();
+}
+$('#n-single').addEventListener('click', () => nSetMode('single'));
+$('#n-dual').addEventListener('click', () => nSetMode('dual'));
+nLoadLevel();
+
+dIdle(); cIdle(); kNew(); nIdle();
+</script>
+</body></html>

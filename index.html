@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하루 25분</title>
+<meta name="description" content="기억력, 어휘·문장, 한문, 기초 상식을 하루 25분씩 훈련하는 학습 앱">
+<meta name="theme-color" content="#23395b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하루 25분">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: app shell — a slim top bar, one content area (home or an embedded trainer), and a fixed bottom tab bar. */
+:root{
+  --bg:#f4f3ef; --surface:#ffffff; --ink:#1c222b; --muted:#5e6570; --line:#d9d6cd;
+  --accent:#23395b; --accent-ink:#ffffff; --gold:#9a7b3c; --soft:#e8ecf3;
+  --c-memory:#2944c9; --c-words:#2e6b4a; --c-hanmun:#9b2f2f; --c-quiz:#9a7b3c;
+  --serif:"Noto Serif KR","AppleMyungjo","Batang",Georgia,serif;
+  --sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --tabh:62px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#121519; --surface:#1a1e24; --ink:#e8e5de; --muted:#a2a6ad; --line:#2e343d;
+  --accent:#a9bedc; --accent-ink:#121519; --gold:#c8a965; --soft:#232a35;
+  --c-memory:#8fa3ff; --c-words:#7cc49b; --c-hanmun:#e38b84; --c-quiz:#c8a965;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;display:flex;flex-direction:column;overflow:hidden}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--surface);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-family:var(--serif);font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.top .where{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;min-height:0;position:relative}
+#home{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-block:20px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.home{max-width:640px;margin:0 auto;display:grid;gap:20px}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.today{background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:20px;display:grid;gap:12px}
+.today .eyebrow{font-size:.75rem;letter-spacing:.14em;opacity:.8;margin:0}
+.today h2{margin:0;font-family:var(--serif);font-size:1.45rem;line-height:1.25}
+.today ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.today li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:rgb(255 255 255 / .1);border-radius:10px;padding:10px 12px}
+.today li b{font-weight:500}
+.today li span{font-size:.8rem;opacity:.8;font-variant-numeric:tabular-nums}
+.today li button{grid-column:1 / -1;justify-self:start}
+.go{font:inherit;font-size:.82rem;font-weight:500;border:1px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:3px 12px;cursor:pointer}
+.sec{font-size:.75rem;letter-spacing:.14em;color:var(--muted);margin:4px 0 -8px}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:420px){.apps{grid-template-columns:1fr}}
+.app{display:grid;gap:6px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;min-width:0;border-top:4px solid var(--c)}
+.app:hover{border-color:var(--c)}
+.app .g{font-family:var(--serif);font-size:1.6rem;line-height:1;color:var(--c)}
+.app b{font-size:1.02rem}
+.app small{color:var(--muted);font-size:.85rem;line-height:1.45}
+.note{font-size:.82rem;color:var(--muted);margin:0;text-align:center}
+.install{display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:.9rem}
+.install.show{display:flex}
+.install button{font:inherit;font-weight:500;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs button{font:inherit;font-size:.72rem;background:none;border:0;color:var(--muted);height:var(--tabh);display:grid;place-items:center;align-content:center;gap:2px;cursor:pointer;min-width:0}
+nav.tabs .i{font-family:var(--serif);font-size:1.25rem;line-height:1}
+nav.tabs button[aria-current="page"]{color:var(--ink);font-weight:500}
+nav.tabs button[aria-current="page"] .i{color:var(--c,var(--accent))}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>하루 25분</h1>
+  <span class="where" id="where">홈</span>
+</header>
+<main id="main">
+  <section id="home" aria-label="홈">
+    <div class="home">
+      <div class="today" id="today"></div>
+      <div class="install" id="install"><span>홈 화면에 추가하면 앱처럼 바로 열립니다.</span><button id="install-btn" type="button">앱 설치</button></div>
+      <p class="sec">훈련장</p>
+      <div class="apps" id="apps"></div>
+      <p class="note" id="ver"></p>
+    </div>
+  </section>
+</main>
+<nav class="tabs" id="tabs" aria-label="화면"></nav>
+
+<script>
+const APPS = [
+  {id:'memory', name:'기억력 훈련장', short:'기억력', g:'憶', c:'var(--c-memory)', file:'apps/memory.html', desc:'숫자 폭, 패턴 순서, 짝 맞추기, N-백으로 작업기억 훈련'},
+  {id:'words',  name:'어휘·문장 훈련장', short:'어휘', g:'語', c:'var(--c-words)', file:'apps/words.html', desc:'간격 반복 어휘 카드, 문장 다듬기, 문장 짓기'},
+  {id:'hanmun', name:'한문 훈련장', short:'한문', g:'漢', c:'var(--c-hanmun)', file:'apps/hanmun.html', desc:'단어 한자 퀴즈, 한문 퀴즈, 단어 한자 사전'},
+  {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', c:'var(--c-quiz)', file:'apps/quiz.html', desc:'과학·역사·지리·경제·지질 상식과 급수 한자'}
+];
+const BASE = [['어휘 카드 10장','words',5],['N-백 이중 모드 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5]];
+const EXTRA = {
+  1:['문장 다듬기 한 바퀴','words',5], 2:['숫자 폭 순방향·역방향 한 판씩','memory',5], 3:['문장 짓기 2문장','words',5],
+  4:['단어 한자 퀴즈 + 한문 퀴즈','hanmun',5], 5:['패턴 순서 + 짝 맞추기','memory',5], 6:['내가 물어본 단어 10장 + 상식 「내 질문」','words',5]
+};
+const SUNDAY = [['어휘 카드 복습 대기분만','words',5],['숫자 폭 순방향 한 판','memory',5],['주간 점검: 기록 비교','quiz',5]];
+const DAYS = ['일','월','화','수','목','금','토'];
+const byId = id => APPS.find(a => a.id === id);
+
+function renderToday(){
+  const d = new Date().getDay();
+  const items = d === 0 ? SUNDAY : [...BASE, EXTRA[d]];
+  const total = items.reduce((s, x) => s + x[2], 0);
+  document.getElementById('today').innerHTML = `
+    <p class="eyebrow">오늘의 학습 · ${DAYS[d]}요일</p>
+    <h2>${total}분이면 충분합니다</h2>
+    <ol>${items.map(([t, id, m]) => `<li><b>${t}</b><span>${m}분 · ${byId(id).short}</span><button class="go" type="button" data-open="${id}">열기</button></li>`).join('')}</ol>`;
+}
+function renderApps(){
+  document.getElementById('apps').innerHTML = APPS.map(a => `<button class="app" type="button" style="--c:${a.c}" data-open="${a.id}"><span class="g">${a.g}</span><b>${a.name}</b><small>${a.desc}</small></button>`).join('');
+  document.getElementById('tabs').innerHTML = `<button type="button" data-open="home"><span class="i">家</span>홈</button>` +
+    APPS.map(a => `<button type="button" style="--c:${a.c}" data-open="${a.id}"><span class="i">${a.g}</span>${a.short}</button>`).join('');
+}
+const frames = {};
+function show(id){
+  const known = id === 'home' || byId(id);
+  if (!known) id = 'home';
+  document.getElementById('home').hidden = id !== 'home';
+  for (const a of APPS){
+    if (a.id === id && !frames[a.id]){
+      const f = document.createElement('iframe');
+      f.src = a.file; f.title = a.name; frames[a.id] = f;
+      document.getElementById('main').appendChild(f);
+    }
+    if (frames[a.id]) frames[a.id].hidden = a.id !== id;
+  }
+  document.getElementById('where').textContent = id === 'home' ? '홈' : byId(id).name;
+  document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.open === id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  if (id === 'home') renderToday();
+}
+function route(){ show((location.hash || '#home').slice(1)); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-open]');
+  if (b){ const id = b.dataset.open; if (location.hash.slice(1) === id) show(id); else location.hash = id; }
+});
+window.addEventListener('hashchange', route);
+/* 앱 안의 페이지가 다른 훈련장으로 가는 링크를 누르면 탭을 바꾼다 */
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.open) location.hash = e.data.open; });
+
+renderApps(); route();
+
+/* 설치 안내와 오프라인 캐시 */
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('install').classList.add('show'); });
+document.getElementById('install-btn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; document.getElementById('install').classList.remove('show'); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+fetch('version.json', {cache:'no-store'}).then(r => r.json()).then(v => { document.getElementById('ver').textContent = `콘텐츠 업데이트 ${v.updated} · Claude가 매일 동기화합니다`; }).catch(() => {});
+</script>
+</body>
+</html>
