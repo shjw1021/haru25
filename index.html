@@ -102,10 +102,8 @@ const APPS = [
   {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', c:'var(--c-quiz)', file:'apps/quiz.html', desc:'과학·역사·지리·경제·지질 상식과 어휘력'}
 ];
 const BASE = [['어휘 카드 10장','words',5],['두뇌게임 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5]];
-const EXTRA = {
-  1:['문장 다듬기 한 바퀴','words',5], 2:['숫자 폭 순방향·역방향 한 판씩','memory',5], 3:['문장 짓기 2문장','words',5],
-  4:['단어 한자 퀴즈 + 한문 퀴즈','hanmun',5], 5:['패턴 순서 + 짝 맞추기','memory',5], 6:['내가 물어본 단어 10장 + 상식 「내 질문」','words',5]
-};
+const EXTRA = {}; /* 월~토 4번째 항목: 한문 퀴즈 */
+for (let d = 1; d <= 6; d++) EXTRA[d] = ['한문 퀴즈 한 판','hanmun',5];
 const SUNDAY = [['어휘 카드 복습 대기분만','words',5],['숫자 폭 순방향 한 판','memory',5],['주간 점검: 기록 비교','quiz',5]];
 const DAYS = ['일','월','화','수','목','금','토'];
 const byId = id => APPS.find(a => a.id === id);
