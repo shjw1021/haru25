@@ -96,12 +96,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <script>
 const APPS = [
-  {id:'memory', name:'기억력 훈련장', short:'기억력', g:'憶', c:'var(--c-memory)', file:'apps/memory.html', desc:'숫자 폭, 패턴 순서, 짝 맞추기, N-백으로 작업기억 훈련'},
+  {id:'memory', name:'기억력 훈련장', short:'기억력', g:'憶', c:'var(--c-memory)', file:'apps/memory.html', desc:'숫자 폭, 패턴 순서, 짝 맞추기, 두뇌게임으로 작업기억 훈련'},
   {id:'words',  name:'어휘·문장 훈련장', short:'어휘', g:'語', c:'var(--c-words)', file:'apps/words.html', desc:'간격 반복 어휘 카드, 문장 다듬기, 문장 짓기'},
   {id:'hanmun', name:'한문 훈련장', short:'한문', g:'漢', c:'var(--c-hanmun)', file:'apps/hanmun.html', desc:'단어 한자 퀴즈, 한문 퀴즈, 단어 한자 사전'},
   {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', c:'var(--c-quiz)', file:'apps/quiz.html', desc:'과학·역사·지리·경제·지질 상식과 급수 한자'}
 ];
-const BASE = [['어휘 카드 10장','words',5],['N-백 이중 모드 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5]];
+const BASE = [['어휘 카드 10장','words',5],['두뇌게임 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5]];
 const EXTRA = {
   1:['문장 다듬기 한 바퀴','words',5], 2:['숫자 폭 순방향·역방향 한 판씩','memory',5], 3:['문장 짓기 2문장','words',5],
   4:['단어 한자 퀴즈 + 한문 퀴즈','hanmun',5], 5:['패턴 순서 + 짝 맞추기','memory',5], 6:['내가 물어본 단어 10장 + 상식 「내 질문」','words',5]

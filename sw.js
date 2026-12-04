@@ -1,5 +1,5 @@
 /* 하루 25분 오프라인 캐시: 페이지는 네트워크 우선(새 콘텐츠를 바로 반영), 끊기면 캐시로 연다. */
-const CACHE = 'haru25-2026-12-03';
+const CACHE = 'haru25-2026-12-04';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'version.json',
   'apps/memory.html', 'apps/words.html', 'apps/hanmun.html', 'apps/quiz.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
