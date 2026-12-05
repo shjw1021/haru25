@@ -33,6 +33,11 @@ def convert(html: str) -> str:
     # 앱 안에서는 맨 위·아래 여백을 셸이 처리하므로 안쪽 페이지의 safe-area 여백을 없앤다
     html = html.replace('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)', 'padding:0')
     # 다른 훈련장으로 가는 링크는 앱 탭으로 바꾼다
+    # 앱 공통 테마를 페이지 맨 끝에 넣어 원래 스타일을 덮어쓴다
+    if 'href="../theme.css"' not in html:
+        i = html.lower().rfind('</body>')
+        tag = '<link rel="stylesheet" href="../theme.css">'
+        html = html[:i] + tag + html[i:] if i >= 0 else html + tag
     for app_id, url in APPS.items():
         html = re.sub(r'href="' + re.escape(url) + r'"(\s+target="_blank")?(\s+rel="noopener")?',
                       f'href="../index.html#{app_id}" target="_top"', html)
