@@ -172,10 +172,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
       <section class="card" id="sec-stamps" aria-label="출석 도장"></section>
       <a class="card ask" href="https://claude.ai/code/session_01BRfZLyVCf2AqSDcPhPwSC4" target="_blank" rel="noopener">
         <span class="chead"><span class="ic">✎</span></span>
-        <span><b style="font-family:var(--sans);font-weight:600">Claude에게 요청하기</b><small>문제 추가, 기능 수정, 학습 계획 변경을 이 앱을 만든 채팅방에서 부탁하세요. 고친 내용은 앱에 자동으로 반영됩니다.</small></span>
+        <span><b style="font-family:var(--sans);font-weight:600">Claude에게 요청</b><small>문제 추가 · 기능 수정</small></span>
         <span class="cta" style="padding:0;width:38px;height:38px;justify-content:center"><span class="ar" style="background:none;color:var(--cta-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
       </a>
-      <div class="card install" id="install"><div class="cfoot"><p style="color:var(--ink);font-size:.9rem">홈 화면에 추가하면 앱처럼 바로 열립니다.</p><button class="cta" id="install-btn" type="button">앱 설치</button></div></div>
+      <div class="card install" id="install"><div class="cfoot"><p style="color:var(--ink);font-size:.9rem">홈 화면에 추가</p><button class="cta" id="install-btn" type="button">설치</button></div></div>
       <p class="note" id="ver"></p>
     </div>
   </section>
@@ -184,10 +184,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 
 <script>
 const APPS = [
-  {id:'memory', name:'기억력 훈련장', short:'기억력', g:'憶', file:'apps/memory.html', tags:['숫자 폭','패턴 순서','짝 맞추기','두뇌게임']},
-  {id:'words',  name:'어휘·문장 훈련장', short:'어휘', g:'語', file:'apps/words.html', tags:['어휘 카드','단어 추가','문장 다듬기','문장 짓기']},
-  {id:'hanmun', name:'한문 훈련장', short:'한문', g:'漢', file:'apps/hanmun.html', tags:['단어 한자 퀴즈','한문 퀴즈','한자 사전','급수 한자']},
-  {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', file:'apps/quiz.html', tags:['과학','역사','지리','경제','지질','어휘력']}
+  {id:'memory', name:'기억력 훈련장', short:'기억력', g:'憶', file:'apps/memory.html', tags:['숫자 폭','패턴','짝 맞추기','두뇌게임']},
+  {id:'words',  name:'어휘·문장 훈련장', short:'어휘', g:'語', file:'apps/words.html', tags:['어휘 카드','단어 추가','다듬기','짓기']},
+  {id:'hanmun', name:'한문 훈련장', short:'한문', g:'漢', file:'apps/hanmun.html', tags:['단어 한자','한문','사전','급수']},
+  {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', file:'apps/quiz.html', tags:['과학','역사','지리','경제','지질']}
 ];
 /* 월~토: 기본 4개 + 요일별 5번째 항목 / 일요일: 가볍게 3개 */
 const BASE = [['어휘 카드 10장','words',5],['두뇌게임 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5],['한문 퀴즈 한 판','hanmun',5]];
@@ -225,8 +225,8 @@ function renderHero(){
   const stamps = store.get('haru25-stamps', {});
   const total = todayItems(d).reduce((s, x) => s + x[2], 0);
   $('#hero').innerHTML = stamps[key]
-    ? `<span>오늘 <em>출석</em> 완료,</span><span>내일 또 만나요</span>`
-    : `<span>오늘의 <em>${total}분</em>,</span><span>시작해 볼까요</span>`;
+    ? `<span>오늘 <em>출석</em> 완료</span>`
+    : `<span>오늘도 <em>${total}분</em></span>`;
   $('#streak-pill').textContent = `연속 ${streak(stamps)}일`;
 }
 function renderToday(){
@@ -236,18 +236,16 @@ function renderToday(){
   const stamps = store.get('haru25-stamps', {});
   const total = items.reduce((s, x) => s + x[2], 0);
   const next = items.findIndex((_, k) => !done.includes(k));
-  const apps = [...new Set(items.map(x => byId(x[1]).short))];
   $('#sec-today').innerHTML = `
-    <div class="chead"><span class="ic">${HOME}</span><span><b>오늘의 학습</b><small>${now.getMonth() + 1}월 ${now.getDate()}일 ${DAYS[d]}요일 · ${items.length}개 · ${total}분</small></span>
-      <span class="aside">${stamps[key] ? '<span class="seal big" aria-label="출석 도장">出</span>' : ''}</span></div>
-    <div class="tags">${apps.map(a => `<span class="tag">${a}</span>`).join('')}<span class="tag">${done.length} / ${items.length} 완료</span></div>
+    <div class="chead"><span class="ic">${HOME}</span><span><b>오늘의 학습</b><small>${items.length}개 · ${total}분</small></span>
+      <span class="aside">${stamps[key] ? '<span class="seal big" aria-label="출석 도장">出</span>' : `<span class="tag">${done.length}/${items.length}</span>`}</span></div>
     <ol class="tasks">${items.map(([t, id, m], k) => `<li class="${done.includes(k) ? 'done' : ''}">
       <button class="chk" type="button" data-done="${k}" aria-pressed="${done.includes(k)}" aria-label="${t} 완료 표시">${done.includes(k) ? CHECK : ''}</button>
-      <span><b>${t}</b><small>${m}분 · ${byId(id).name}</small></span>
+      <span><b>${t}</b><small>${byId(id).short} · ${m}분</small></span>
       <button class="open" type="button" data-open="${id}">열기</button></li>`).join('')}</ol>
-    <div class="cfoot"><p>${stamps[key] ? '모두 끝냈어요. 내일도 6시 알림과 함께 만나요.' : '끝낸 항목의 동그라미를 누르세요. 모두 체크하면 출석 도장이 찍힙니다.'}</p>
-      ${next >= 0 ? `<button class="cta" type="button" data-open="${items[next][1]}">다음: ${byId(items[next][1]).short} <span class="ar">${ARROW}</span></button>`
-                  : `<button class="cta" type="button" disabled>출석 완료 <span class="ar">${CHECK}</span></button>`}</div>`;
+    <div class="cfoot"><p>${stamps[key] ? '내일 6시에 만나요' : '모두 체크하면 출석 도장'}</p>
+      ${next >= 0 ? `<button class="cta" type="button" data-open="${items[next][1]}">${byId(items[next][1]).short} <span class="ar">${ARROW}</span></button>`
+                  : `<button class="cta" type="button" disabled>완료 <span class="ar">${CHECK}</span></button>`}</div>`;
   renderHero(); renderStamps();
 }
 function toggleDone(k){
@@ -273,17 +271,17 @@ function renderStamps(){
     cells += `<span class="cd${key === today ? ' today' : ''}" aria-label="${m + 1}월 ${day}일${on ? ' 출석' : ''}"><i>${day}</i>${on ? '<span class="seal">出</span>' : ''}</span>`;
   }
   $('#sec-stamps').innerHTML = `
-    <div class="chead"><span class="ic" style="color:var(--seal)">出</span><span><b>출석 도장</b><small>${y}년 ${m + 1}월</small></span>
+    <div class="chead"><span class="ic" style="color:var(--seal)">出</span><span><b>출석</b><small>${y}. ${m + 1}</small></span>
       <span class="aside mnav"><button type="button" data-cal="-1" aria-label="이전 달">‹</button><button type="button" data-cal="1" aria-label="다음 달">›</button></span></div>
-    <div class="tags"><span class="tag">연속 ${streak(stamps)}일</span><span class="tag">이번 달 ${monthCount}일</span><span class="tag">전체 ${Object.keys(stamps).length}일</span></div>
+    <div class="tags"><span class="tag">연속 ${streak(stamps)}일</span><span class="tag">이달 ${monthCount}일</span><span class="tag">누적 ${Object.keys(stamps).length}일</span></div>
     <div class="cal">${DAYS.map(d => `<span class="dw">${d}</span>`).join('')}${cells}</div>`;
 }
 function renderApps(){
   $('#sec-apps').innerHTML = APPS.map(a => `
     <section class="card trainer" style="--t:var(--t-${a.id});--g:var(--g-${a.id})" aria-label="${a.name}">
-      <div class="chead"><span class="ic">${a.g}</span><span><b>${a.name}</b><small>${a.tags.length}가지 훈련</small></span></div>
+      <div class="chead"><span class="ic">${a.g}</span><span><b>${a.name}</b></span></div>
       <div class="tags">${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-      <div class="visual"><span class="big" aria-hidden="true">${a.g}</span><span class="mark">${a.short}</span>
+      <div class="visual"><span class="big" aria-hidden="true">${a.g}</span>
         <button class="cta" type="button" data-open="${a.id}">열기 <span class="ar">${ARROW}</span></button></div>
     </section>`).join('');
   $('#tabs').innerHTML = `<button type="button" data-open="home" aria-label="홈"><span class="i">${HOME}</span><span class="lb">홈</span></button>` +
@@ -332,7 +330,7 @@ let deferred = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#install').classList.add('show'); });
 $('#install-btn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('#install').classList.remove('show'); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-fetch('version.json', {cache:'no-store'}).then(r => r.json()).then(v => { $('#ver').textContent = `콘텐츠 업데이트 ${v.updated} · Claude가 매일 동기화합니다`; }).catch(() => {});
+fetch('version.json', {cache:'no-store'}).then(r => r.json()).then(v => { $('#ver').textContent = `업데이트 ${v.updated.slice(5).replace('-', '.')}`; }).catch(() => {});
 </script>
 </body>
 </html>

@@ -45,3 +45,8 @@ input[type="text"], input[type="search"], input[type="number"], textarea, .searc
 /* 강조 정답 칸, 강조 셀 */
 .cell.lit{background:var(--lit)!important;border-color:var(--lit)!important}
 .ncell.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
+
+/* 간결하게: 페이지 소개 문장과 긴 안내는 앱에서 숨기고, 패널 설명은 두 줄까지만 */
+.wrap > header, .how, #v-src{display:none!important}
+html body{padding-top:10px!important}
+.panel-top > div > p.muted{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
