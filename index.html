@@ -99,13 +99,22 @@ nav.tabs button{font:inherit;font-size:.72rem;background:none;border:0;color:var
 nav.tabs .i{font-family:var(--serif);font-size:1.25rem;line-height:1}
 nav.tabs button[aria-current="page"]{color:var(--ink);font-weight:500}
 nav.tabs button[aria-current="page"] .i{color:var(--c,var(--accent))}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tr{display:flex;align-items:center;gap:10px;min-width:0}
+.claude{flex:none;font-size:.8rem;font-weight:500;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.claude:hover{background:var(--soft)}
+.ask{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);border:1px dashed var(--accent);border-radius:14px;padding:14px 16px}
+.ask:hover{background:var(--soft)}
+.ask .g{font-size:1.4rem;color:var(--accent)}
+.ask b{display:block;font-size:1rem}
+.ask small{display:block;color:var(--muted);font-size:.84rem;line-height:1.45}
+.ask .arr{color:var(--accent);font-size:1.1rem}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>하루 25분</h1>
-  <span class="where" id="where">홈</span>
+  <div class="tr"><span class="where" id="where">홈</span><a class="claude" href="https://claude.ai/code/session_01BRfZLyVCf2AqSDcPhPwSC4" target="_blank" rel="noopener" aria-label="Claude 채팅방 열기">Claude 채팅</a></div>
 </header>
 <main id="main">
   <section id="home" aria-label="홈">
@@ -115,6 +124,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       <div class="install" id="install"><span>홈 화면에 추가하면 앱처럼 바로 열립니다.</span><button id="install-btn" type="button">앱 설치</button></div>
       <p class="sec">훈련장</p>
       <div class="apps" id="apps"></div>
+      <a class="ask" href="https://claude.ai/code/session_01BRfZLyVCf2AqSDcPhPwSC4" target="_blank" rel="noopener"><span class="g">✎</span><span><b>Claude에게 요청하기</b><small>문제 추가, 기능 수정, 학습 계획 변경을 이 앱을 만든 채팅방에서 바로 부탁하세요. 고친 내용은 앱에 자동으로 반영됩니다.</small></span><span class="arr">↗</span></a>
       <p class="note" id="ver"></p>
     </div>
   </section>
