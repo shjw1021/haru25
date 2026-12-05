@@ -99,6 +99,29 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vxw{display:flex;flex-wrap:wrap;gap:6px}
 .vw{font-size:.86rem;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
 .vw.ant{background:transparent;border:1px dashed var(--muted)}
+#lp-vocab .seg{grid-template-columns:repeat(3,auto)}
+#lp-vocab .seg button{padding:6px 10px}
+.uadd{border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surface)}
+.uadd[open]{padding-bottom:14px}
+.uadd summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.uadd summary::-webkit-details-marker{display:none}
+.uadd summary .n{font:500 .78rem var(--mono);color:var(--muted);background:var(--sunk);border-radius:99px;padding:1px 8px}
+.uadd > *:not(summary){margin-top:10px}
+.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ugrid label{display:block;font-size:.85rem;font-weight:500;min-width:0}
+.ugrid label.wide{grid-column:1 / -1}
+.ugrid em{font-style:normal;font-weight:400;color:var(--muted);font-size:.75rem;margin-left:4px}
+.ugrid input{display:block;margin-top:4px;font:inherit;font-size:1rem;width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ugrid input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:420px){.ugrid{grid-template-columns:1fr}}
+.ulist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow-y:auto}
+.ulist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:.9rem}
+.ulist li > div{min-width:0}
+.ulist small{display:block;color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ulist .uh{font-family:"Noto Serif KR",serif;color:var(--accent)}
+.ulist .uempty{color:var(--muted);justify-content:center}
+.udel{flex:none;font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
+.udel.sure{border-color:var(--bad);color:var(--bad)}
 .hjbox{display:grid;gap:8px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .hjbox .qlabel{margin:0}
 .hjwords{display:flex;flex-wrap:wrap;gap:12px}
@@ -165,10 +188,29 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <div class="panel-top" style="align-items:center">
       <div class="seg" role="group" aria-label="카드 묶음">
         <button id="v-deck-all" aria-pressed="true">전체 <span id="v-n-all"></span></button>
-        <button id="v-deck-mine" aria-pressed="false">내가 물어본 단어 <span id="v-n-mine"></span></button>
+        <button id="v-deck-mine" aria-pressed="false">물어본 단어 <span id="v-n-mine"></span></button>
+        <button id="v-deck-added" aria-pressed="false">내가 추가 <span id="v-n-added"></span></button>
       </div>
       <p class="note" id="v-src" style="flex:1 1 200px;margin:0"></p>
     </div>
+    <details class="uadd" id="u-box">
+      <summary>＋ 단어 직접 추가 <span class="n" id="u-count">0</span></summary>
+      <div class="ugrid">
+        <label>단어 <em>필수</em><input id="u-w" type="text" placeholder="예: 반추, 곰살궂다" autocomplete="off"></label>
+        <label>한자 <em>선택</em><input id="u-h" type="text" placeholder="예: 反芻" autocomplete="off"></label>
+        <label class="wide">뜻 <em>필수</em><input id="u-m" type="text" placeholder="짧은 뜻 한 줄" autocomplete="off"></label>
+        <label class="wide">예문 <em>선택</em><input id="u-ex" type="text" placeholder="이 단어를 넣은 문장" autocomplete="off"></label>
+        <label>유의어 <em>쉼표로 구분</em><input id="u-syn" type="text" placeholder="예: 되새김, 회고" autocomplete="off"></label>
+        <label>반의어 <em>쉼표로 구분</em><input id="u-ant" type="text" placeholder="예: 망각" autocomplete="off"></label>
+      </div>
+      <div class="wrow">
+        <button class="btn ghost" id="u-fill" type="button" hidden>Claude로 채우기</button>
+        <button class="btn" id="u-add" type="button">추가하기</button>
+      </div>
+      <p class="msg" id="u-status"></p>
+      <p class="note">추가한 단어는 뜻 고르기 카드가 되어 복습 일정에 들어가고, 문장 짓기 제시어로도 나옵니다. 이 기기 브라우저에 저장됩니다.</p>
+      <ul class="ulist" id="u-list"></ul>
+    </details>
     <div class="boxes" id="v-boxes" aria-label="상자별 카드 수"></div>
     <div class="meta"><span>오늘 복습 대기 <b id="v-due">40</b></span><span>익힌 카드 <b id="v-known">0 / 40</b></span><span>진행 <b id="v-prog">–</b></span></div>
     <div class="qcard" id="v-card"></div>
@@ -485,9 +527,84 @@ const INT = [0, 0, 1, 3, 7, 16];
 const dayNum = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 let VS = lsGet('mem-gym-vocab', {}); if (typeof VS !== 'object' || Array.isArray(VS)) VS = {};
 const V = { queue:[], pos:0, cur:-1, answered:false, right:0, total:0, retried:new Set() };
-const vState = i => VS[i] || { b:0, d:0 };
-V.deck = lsGet('mem-gym-deck', 'all') === 'mine' ? 'mine' : 'all';
-const deckIds = () => VOCAB.map((_, i) => i).filter(i => V.deck === 'all' || VOCAB[i].src === 'q');
+const vState = i => VS[keyOf(i)] || { b:0, d:0 };
+V.deck = ['mine','added'].includes(lsGet('mem-gym-deck', 'all')) ? lsGet('mem-gym-deck', 'all') : 'all';
+const deckIds = () => VOCAB.map((_, i) => i).filter(i => V.deck === 'all' || (V.deck === 'mine' ? VOCAB[i].src === 'q' : VOCAB[i].src === 'u'));
+/* ---------- 내가 직접 추가한 단어 (이 기기 브라우저에 저장) ---------- */
+const BUILTIN = VOCAB.length;
+let USERW = lsGet('mem-gym-userwords', []); if (!Array.isArray(USERW)) USERW = [];
+const keyOf = i => (VOCAB[i] && VOCAB[i].uid) || i;
+const splitList = s => String(s || '').split(/[,，、\n]/).map(x => x.trim()).filter(Boolean);
+const meaningOf = it => it.m || '';
+function pickDistractors(u){
+  const own = (u.d || []).filter(x => x && x !== u.m).slice(0, 3);
+  const pool = shuffle(VOCAB.slice(0, BUILTIN).map(meaningOf).filter(x => x && x !== u.m && !own.includes(x)));
+  return [...own, ...pool].slice(0, 3);
+}
+function hunNote(u){
+  if (!u.h) return '';
+  return [...u.h].map((c, k) => { const r = (u.hun && u.hun[c]) || hjRead(c, [...u.w][k]); return r ? `${c} ${r}` : c; }).join(', ');
+}
+function toCard(u){
+  (u.h ? [...u.h] : []).forEach(c => { if (!HCH[c] && u.hun && u.hun[c]) HCH[c] = u.hun[c]; });
+  return { uid:u.uid, src:'u', c:'내 단어', w: esc(u.h ? `${u.w} ${u.h}` : u.w), q:'뜻으로 알맞은 것은?',
+    o:[u.m, ...pickDistractors(u)].map(esc), a:0, m:esc(u.m),
+    ex: u.ex ? esc(u.ex) : '예문을 아직 넣지 않았습니다. 단어 추가에서 예문을 넣으면 여기에 나옵니다.',
+    n: esc(hunNote(u)), syn:u.syn || [], ant:u.ant || [], rel:u.rel || [] };
+}
+function loadUserCards(){ VOCAB.length = BUILTIN; USERW.forEach(u => VOCAB.push(toCard(u))); }
+loadUserCards();
+function saveUser(){ lsSet('mem-gym-userwords', USERW); loadUserCards(); renderUserList(); vStats(); }
+function renderUserList(){
+  $('#u-count').textContent = USERW.length;
+  $('#u-list').innerHTML = USERW.length ? USERW.slice().reverse().map(u => `<li><div><b>${esc(u.w)}</b>${u.h ? ` <span class="uh">${esc(u.h)}</span>` : ''}<small>${esc(u.m)}</small></div>
+    <button type="button" class="udel" data-del="${esc(u.uid)}">삭제</button></li>`).join('') : '<li class="uempty">아직 추가한 단어가 없습니다.</li>';
+}
+function uStatus(t, kind){ msg($('#u-status'), t, kind); }
+function uClear(){ ['u-w','u-h','u-m','u-ex','u-syn','u-ant'].forEach(id => $('#' + id).value = ''); U.extra = {}; }
+const U = { extra:{}, ctl:null };
+function uAdd(){
+  const w = $('#u-w').value.trim().replace(/\s+/g, ' '), h = $('#u-h').value.replace(/\s/g, ''), m = $('#u-m').value.trim();
+  if (!w) { uStatus('단어를 입력해 주세요.', 'bad'); $('#u-w').focus(); return; }
+  if (!m) { uStatus('뜻을 입력해 주세요.' + (W.sample ? ' Claude로 채우기를 눌러도 됩니다.' : ''), 'bad'); $('#u-m').focus(); return; }
+  if (h && !/^[㐀-鿿豈-﫿]+$/.test(h)) { uStatus('한자 칸에는 한자만 넣어 주세요.', 'bad'); return; }
+  if (h && [...h].length > [...w.replace(/\s/g, '')].length) { uStatus('한자 글자 수가 단어 글자 수보다 많습니다.', 'bad'); return; }
+  if (USERW.some(u => u.w === w && u.m === m) || VOCAB.slice(0, BUILTIN).some(v => v.w.split(' ')[0] === w)) { uStatus(`「${w}」는 이미 카드에 있습니다.`, 'bad'); return; }
+  const u = { uid:'u' + Date.now().toString(36), w, h, m, ex:$('#u-ex').value.trim(), syn:splitList($('#u-syn').value), ant:splitList($('#u-ant').value),
+    rel:U.extra.rel || [], hun:U.extra.hun || {}, d:U.extra.d || [] };
+  USERW.push(u); saveUser(); uClear();
+  uStatus(`「${w}」를 추가했습니다. 새 카드라 오늘 바로 복습에 나옵니다.`, 'good');
+}
+function uDelete(btn){
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = '한 번 더 누르면 삭제'; btn.classList.add('sure'); setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = '삭제'; btn.classList.remove('sure'); } }, 3000); return; }
+  const uid = btn.dataset.del, u = USERW.find(x => x.uid === uid);
+  USERW = USERW.filter(x => x.uid !== uid); delete VS[uid]; lsSet('mem-gym-vocab', VS); saveUser();
+  uStatus(u ? `「${u.w}」를 지웠습니다.` : '', ''); if (V.deck === 'added' && !USERW.length) vSetDeck('all'); else vSession();
+}
+async function uFill(){
+  const s = W.sample, w = $('#u-w').value.trim();
+  if (!s) return;
+  if (!w) { uStatus('먼저 단어를 입력해 주세요.', 'bad'); $('#u-w').focus(); return; }
+  const prompt = `한국어 어휘 학습 카드를 만듭니다. 표제어: """${w}"""${$('#u-m').value.trim() ? `\n사용자가 적은 뜻: """${$('#u-m').value.trim()}"""` : ''}
+표준국어대사전 기준으로 정확하게, 아래 JSON만 출력하세요. 확실하지 않은 항목은 빈 값으로 둡니다.
+{"hanja":"표제어가 한자어면 한자(「하다」 제외, 읽기 글자 수와 같게), 아니면 빈 문자열","hun":{"글자":"훈 음"},"meaning":"짧은 뜻 한 줄","example":"자연스러운 예문 한 문장","syn":["유의어(한자어면 괄호에 한자)"],"ant":["반의어"],"rel":["관련 어휘: 짧은 뜻"],"distractors":["그럴듯하지만 틀린 뜻 3개"]}
+syn·ant·rel은 각각 최대 5개, 없으면 빈 배열.`;
+  U.ctl = new AbortController(); $('#u-fill').disabled = true; uStatus('Claude가 채우는 중입니다…');
+  try {
+    const r = await s.json(prompt, { signal:U.ctl.signal, cache:false, modelTier:'quick' }) || {};
+    const put = (id, v) => { if (v && !$('#' + id).value.trim()) $('#' + id).value = v; };
+    put('u-h', typeof r.hanja === 'string' ? r.hanja.replace(/\s/g, '') : ''); put('u-m', r.meaning); put('u-ex', r.example);
+    put('u-syn', Array.isArray(r.syn) ? r.syn.join(', ') : ''); put('u-ant', Array.isArray(r.ant) ? r.ant.join(', ') : '');
+    U.extra = { hun: r.hun && typeof r.hun === 'object' ? r.hun : {}, rel: Array.isArray(r.rel) ? r.rel.slice(0, 5) : [], d: Array.isArray(r.distractors) ? r.distractors.slice(0, 3) : [] };
+    uStatus('채웠습니다. 내용을 확인하고 고친 뒤 추가하기를 누르세요.', 'good');
+  } catch (e) {
+    const code = e && e.code;
+    if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code)) { $('#u-fill').hidden = true; uStatus('이 화면에서는 Claude로 채우기를 쓸 수 없습니다. 직접 입력해 주세요.'); }
+    else if (code === 'rate_limited') uStatus('요청이 많습니다. 잠시 뒤에 다시 눌러 주세요.', 'bad');
+    else if (code !== 'cancelled') uStatus('채우지 못했습니다. 다시 누르거나 직접 입력해 주세요.', 'bad');
+  } finally { $('#u-fill').disabled = false; U.ctl = null; }
+}
+
 const vDueIds = () => { const t = dayNum(); return deckIds().filter(i => vState(i).d <= t); };
 function vStats(){
   const ids = deckIds(), counts = [0,0,0,0,0,0]; ids.forEach(i => counts[vState(i).b]++);
@@ -497,6 +614,8 @@ function vStats(){
   $('#v-n-mine').textContent = VOCAB.filter(it => it.src === 'q').length;
   $('#v-deck-all').setAttribute('aria-pressed', V.deck === 'all');
   $('#v-deck-mine').setAttribute('aria-pressed', V.deck === 'mine');
+  $('#v-n-added').textContent = USERW.length;
+  $('#v-deck-added').setAttribute('aria-pressed', V.deck === 'added');
   const labels = ['새 카드','상자 1','상자 2','상자 3','상자 4','상자 5'], sub = ['','당일','1일','3일','7일','16일'];
   const max = Math.max(...counts, 1);
   $('#v-boxes').innerHTML = counts.map((c, k) => `<div class="box"><div class="bar"><i style="height:${Math.round(c / max * 100)}%"></i></div><b>${c}</b><span>${labels[k]}${sub[k] ? '<br>' + sub[k] : ''}</span></div>`).join('');
@@ -505,6 +624,7 @@ function vSession(){
   let ids = shuffle(vDueIds()).sort((a, b) => { const ka = vState(a).b === 1 ? -1 : vState(a).b, kb = vState(b).b === 1 ? -1 : vState(b).b; return ka - kb; });
   let early = false;
   if (!ids.length) { ids = deckIds().sort((a, b) => vState(a).d - vState(b).d); early = true; }
+  if (!ids.length) { V.queue = []; $('#v-card').innerHTML = '<div class="done"><span class="qlabel">카드 없음</span><p>이 묶음에는 아직 카드가 없습니다. 위의 「단어 직접 추가」에서 단어를 넣어 보세요.</p></div>'; $('#v-prog').textContent = '–'; msg($('#v-msg'), ''); return; }
   V.queue = ids.slice(0, 10); V.pos = 0; V.right = 0; V.total = V.queue.length; V.retried = new Set();
   msg($('#v-msg'), early ? '오늘 복습할 카드를 모두 끝냈습니다. 다음 복습일이 가까운 카드로 미리 연습합니다.' : '');
   vShow();
@@ -527,11 +647,11 @@ function vAnswer(k){
   const i = V.cur, it = VOCAB[i], ok = k === it.a, t = dayNum(), s = vState(i), card = $('#v-card');
   const again = V.retried.has(i);
   card.querySelectorAll('.opt').forEach(b => { const kk = +b.dataset.k; b.disabled = true; if (kk === it.a) b.classList.add('correct'); else if (kk === k) b.classList.add('wrong'); });
-  if (ok) { if (!again) V.right++; const nb = Math.min(5, Math.max(2, s.b + 1)); VS[i] = { b:nb, d:t + INT[nb] }; }
-  else { VS[i] = { b:1, d:t }; if (!again) { V.retried.add(i); V.queue.push(i); } }
+  if (ok) { if (!again) V.right++; const nb = Math.min(5, Math.max(2, s.b + 1)); VS[keyOf(i)] = { b:nb, d:t + INT[nb] }; }
+  else { VS[keyOf(i)] = { b:1, d:t }; if (!again) { V.retried.add(i); V.queue.push(i); } }
   lsSet('mem-gym-vocab', VS);
   const ex = card.querySelector('.explain'); ex.hidden = false;
-  const verdict = ok ? '정답 · 다음 복습 ' + INT[VS[i].b] + '일 뒤' : (again ? '오답 · 상자 1로 돌아갑니다' : '오답 · 이 세션 끝에 한 번 더 나옵니다');
+  const verdict = ok ? '정답 · 다음 복습 ' + INT[VS[keyOf(i)].b] + '일 뒤' : (again ? '오답 · 상자 1로 돌아갑니다' : '오답 · 이 세션 끝에 한 번 더 나옵니다');
   ex.innerHTML = `<p class="verdict ${ok ? 'good' : 'bad'}">${verdict}</p>${hjHead(it)}<p class="exs">${it.ex}</p>${it.n ? `<p class="note">${it.n}</p>` : ''}${vxHTML(it)}`;
   hjWrap(ex); hjWrap(card.querySelector('.word'));
   if (!ex.querySelector('.hjinfo') && ex.querySelector('.hjt')) ex.querySelector('.verdict').insertAdjacentHTML('afterend', '<p class="hjinfo" aria-live="polite">밑줄 친 한자를 누르면 음과 뜻이 나옵니다</p>');
@@ -550,6 +670,12 @@ $('#v-card').addEventListener('click', e => { const b = e.target.closest('.hj, .
 function vSetDeck(d){ V.deck = d; lsSet('mem-gym-deck', d); vStats(); vSession(); }
 $('#v-deck-all').addEventListener('click', () => vSetDeck('all'));
 $('#v-deck-mine').addEventListener('click', () => vSetDeck('mine'));
+$('#v-deck-added').addEventListener('click', () => vSetDeck('added'));
+$('#u-add').addEventListener('click', uAdd);
+$('#u-fill').addEventListener('click', uFill);
+$('#u-list').addEventListener('click', e => { const b = e.target.closest('.udel'); if (b) uDelete(b); });
+['u-w','u-h','u-m','u-ex','u-syn','u-ant'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); uAdd(); } }));
+renderUserList();
 $('#v-src').textContent = '내 질문 출처: ' + QSOURCE.title + ' · 마지막 반영 ' + QSOURCE.updated;
 
 /* sentence fixing */
@@ -679,7 +805,7 @@ $('#w-save').addEventListener('click', () => {
 (async () => {
   let s = null;
   try { s = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { s = null; }
-  if (s) { W.sample = s; $('#w-ask').hidden = false; $('#w-note').textContent = '첨삭은 내 Claude 사용량을 씁니다. 처음 누를 때 허용할지 묻습니다.'; }
+  if (s) { W.sample = s; $('#w-ask').hidden = false; $('#u-fill').hidden = false; $('#w-note').textContent = '첨삭은 내 Claude 사용량을 씁니다. 처음 누를 때 허용할지 묻습니다.'; }
   else wNoClaude();
 })();
 
