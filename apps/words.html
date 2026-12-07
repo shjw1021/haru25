@@ -95,6 +95,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .colq{font-size:1.5rem;margin:6px 0 2px;text-align:center}
 .colq .blank{color:var(--accent);font-weight:700}
 .cx{margin:4px 0}
+#cf-q{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+.cfh{font-size:.82rem;color:var(--muted);margin:10px 0 6px}
+.cpairs{display:flex;flex-wrap:wrap;gap:6px}
+.cpair{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.cpair b{color:var(--accent)}
+.cfai{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.cfai li{padding:8px 10px;border-radius:10px;background:var(--sunk)}
 .cx b{display:inline-block;font-size:.8rem;color:var(--muted);margin-right:6px}
 .cmiss{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .cmiss li{padding:4px 10px;border-radius:999px;background:var(--sunk);font-size:.9rem}
@@ -242,7 +249,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <div class="panel-top">
       <div>
         <h2>짝 맞추기</h2>
-        <p class="muted">「조치를 취하다」처럼 함께 쓰는 말의 짝을 고릅니다. 한 판에 10문제이고, 틀린 짝은 다음 판에 다시 나옵니다.</p>
+        <p class="muted">「조치를 취하다」처럼 함께 쓰는 말의 짝을 고르고, 단어 하나로 어울리는 짝을 찾아봅니다. 한 판에 10문제이고, 틀린 짝은 다음 판에 다시 나옵니다.</p>
       </div>
       <button class="btn ghost" id="c-restart">새 판</button>
     </div>
@@ -254,6 +261,16 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
       </div>
       <button class="btn ghost" id="c-retry">틀린 짝만 <span id="c-miss">0</span></button>
     </div>
+    <details class="uadd" id="cf-box" open>
+      <summary>🔎 짝 찾기 <span class="n" id="cf-n"></span></summary>
+      <div class="wrow" style="margin-top:8px">
+        <input id="cf-q" type="text" placeholder="예: 조치, 취하다, 비가, 내리다" autocomplete="off" style="flex:1 1 200px">
+        <button class="btn ghost" id="cf-more" type="button" hidden>Claude에게 더 찾기</button>
+      </div>
+      <div id="cf-out"></div>
+      <div id="cf-ai"></div>
+      <p class="note">명사(주어·목적어)를 넣으면 어울리는 서술어를, 서술어를 넣으면 어울리는 주어·목적어를 보여 줍니다. 짝을 누르면 예문이 나옵니다.</p>
+    </details>
     <div class="meta"><span>문제 <b id="c-prog">–</b></span><span>점수 <b id="c-score">0</b></span><span>최고 <b id="c-best">–</b></span></div>
     <div class="qcard" id="c-card"></div>
   </section>
@@ -938,6 +955,68 @@ $('#c-n-s').textContent = COLL.filter(x => x[0] === 's').length;
 $('#c-n-all').textContent = COLL.length;
 cStart(false);
 
+/* collocation finder: 문장 성분 하나를 넣으면 어울리는 짝을 보여 줌 */
+const COLLX = {
+ o:{"결정을":["내리다","미루다","번복하다"],"판단을":["내리다","흐리다","그르치다"],"약속을":["지키다","어기다","잡다","미루다"],"비밀을":["지키다","털어놓다","누설하다"],"기회를":["잡다","놓치다","엿보다","노리다"],"최선을":["다하다"],"역할을":["하다","맡다","수행하다"],"영향을":["미치다","주다","받다","끼치다"],"관심을":["기울이다","끌다","갖다","보이다"],"도움을":["주다","받다","청하다"],"부탁을":["하다","들어주다","거절하다"],"문제를":["풀다","해결하다","제기하다","일으키다"],"갈등을":["빚다","겪다","해소하다","조정하다"],"위기를":["맞다","넘기다","극복하다","모면하다"],"고비를":["넘기다","맞다"],"위험을":["무릅쓰다","감수하다","피하다"],"비용을":["들이다","부담하다","절감하다"],"돈을":["벌다","쓰다","모으다","들이다"],"시간을":["보내다","내다","들이다","허비하다"],"꿈을":["꾸다","이루다","키우다"],"한숨을":["쉬다","내쉬다"],"숨을":["쉬다","고르다","돌리다","거두다"],"잠을":["자다","설치다","청하다"],"마음을":["먹다","쓰다","졸이다","열다"],"용기를":["내다","얻다","잃다"],"고집을":["부리다","꺾다"],"억지를":["부리다","쓰다"],"허세를":["부리다"],"욕심을":["부리다","내다","버리다"],"짜증을":["내다","부리다"],"화를":["내다","풀다","참다"],"웃음을":["짓다","터뜨리다","참다"],"미소를":["짓다","띠다"],"눈물을":["흘리다","글썽이다","머금다"],"표정을":["짓다"],"죄를":["짓다","범하다"],"집을":["짓다"],"밥을":["짓다"],"매듭을":["짓다","풀다"],"농사를":["짓다"],"글을":["쓰다","짓다"],"약을":["먹다","바르다","짓다"],"점수를":["따다","매기다","받다"],"자격을":["갖추다","따다","얻다"],"면허를":["따다","취득하다"],"학위를":["받다","따다","취득하다"],"상을":["받다","타다","주다"],"월급을":["받다","타다"],"빚을":["지다","갚다","내다"],"신세를":["지다"],"은혜를":["입다","갚다","베풀다"],"누명을":["쓰다","벗다"],"오해를":["사다","받다","풀다"],"의심을":["사다","품다","받다"],"인기를":["끌다","얻다","누리다"],"주목을":["받다","끌다"],"비판을":["받다","가하다","제기하다"],"비난을":["받다","퍼붓다","사다"],"반발을":["사다","불러일으키다"],"논란을":["빚다","일으키다","낳다"],"파문을":["일으키다","던지다"],"불만을":["품다","터뜨리다","토로하다"],"의견을":["내다","나누다","모으다","제시하다"],"회의를":["열다","소집하다","주재하다"],"협상을":["벌이다","타결하다"],"계약을":["맺다","체결하다","해지하다","파기하다"],"관계를":["맺다","끊다","유지하다"],"인연을":["맺다","끊다"],"우정을":["쌓다","나누다"],"경험을":["쌓다","하다"],"실력을":["쌓다","기르다","발휘하다"],"능력을":["기르다","발휘하다","인정받다"],"습관을":["들이다","기르다","고치다"],"버릇을":["들이다","고치다"],"규칙을":["지키다","어기다","정하다"],"법을":["지키다","어기다","만들다"],"기록을":["세우다","깨다","남기다"],"신기록을":["세우다","경신하다"],"불을":["붙이다","끄다","지피다"],"시동을":["걸다","끄다"],"전화를":["걸다","받다","끊다"],"말을":["걸다","건네다","꺼내다"],"싸움을":["걸다","벌이다","말리다"],"목숨을":["걸다","잃다","건지다"],"희망을":["걸다","품다","잃다"],"속도를":["내다","늦추다","높이다"],"균형을":["잡다","잃다","맞추다"],"중심을":["잡다","잃다"],"자리를":["잡다","비우다","지키다"],"분위기를":["깨다","바꾸다","살피다"],"땀을":["흘리다","닦다"],"값을":["매기다","치르다","깎다"],"대금을":["치르다","지불하다"],"잔치를":["벌이다","열다"],"행사를":["열다","치르다","개최하다"],"장례를":["치르다"],"곤욕을":["치르다"],"몸살을":["앓다"],"병을":["앓다","고치다"],"수술을":["받다","하다"],"진단을":["받다","내리다"],"처방을":["내리다","받다"],"명령을":["내리다","받다","따르다"],"닻을":["내리다","올리다"],"뿌리를":["내리다","박다"],"막을":["내리다","올리다"],"결단을":["내리다"],"평가를":["내리다","받다"],"정의를":["내리다"]},
+ s:{"눈이":["내리다","쌓이다","녹다"],"천둥이":["치다"],"번개가":["치다"],"파도가":["치다","일다"],"벼락이":["치다","떨어지다"],"노을이":["지다"],"그늘이":["지다"],"얼룩이":["지다"],"주름이":["지다","잡히다"],"장마가":["지다"],"해가":["뜨다","지다","저물다"],"달이":["뜨다","지다","차다"],"별이":["뜨다","빛나다"],"꽃이":["피다","지다"],"열매가":["열리다","맺히다"],"이슬이":["맺히다","내리다"],"땀이":["나다","맺히다","흐르다"],"눈물이":["나다","맺히다","고이다"],"열이":["나다","오르다","내리다"],"화가":["나다","치밀다"],"겁이":["나다"],"샘이":["나다"],"싫증이":["나다"],"신이":["나다"],"탈이":["나다"],"병이":["나다","들다"],"불이":["나다","붙다","꺼지다"],"연기가":["나다","피어오르다"],"냄새가":["나다","풍기다"],"소리가":["나다","울리다"],"돈이":["들다","모이다"],"마음이":["들다","놓이다","쓰이다"],"정이":["들다"],"단풍이":["들다"],"철이":["들다"],"힘이":["들다","빠지다","나다"],"기운이":["나다","빠지다"],"배가":["고프다","부르다"],"목이":["마르다","쉬다","메다"],"숨이":["차다","막히다","가쁘다"],"속이":["상하다","타다","쓰리다","후련하다"],"애가":["타다"],"진땀이":["나다"],"가슴이":["뛰다","벅차다","철렁하다"],"경기가":["풀리다","살아나다","침체되다"],"물가가":["오르다","뛰다","안정되다"],"금리가":["오르다","내리다"],"주가가":["오르다","폭락하다","출렁이다"],"값이":["오르다","내리다","뛰다"],"날씨가":["풀리다","개다","흐리다"],"하늘이":["개다","흐리다"],"분위기가":["무르익다","가라앉다"],"일정이":["잡히다","밀리다"]}
+};
+const PART = /(을|를|이|가|은|는|에게|에|도|의)$/;
+const stemN = s => s.replace(PART, '');
+const CIDX = (() => {
+  const m = [], add = (n, v, k, src) => { if (!m.some(x => x.n === n && x.v === v)) m.push({ n, v, k, src }); };
+  COLL.forEach((it, i) => {
+    add(it[1], it[2], it[0], i);
+    const st = stemN(it[1]);
+    it[5].forEach(a => { const mm = a.match(/^(\S+)\s+(\S+?)(\(.*\))?$/); if (mm && stemN(mm[1]) === st) add(mm[1], mm[2], it[0], i); });
+  });
+  ['o','s'].forEach(k => Object.entries(COLLX[k]).forEach(([n, vs]) => vs.forEach(v => add(n, v, k, -1))));
+  return m;
+})();
+function cFind(q){
+  q = q.trim().replace(/\s+/g, ' ');
+  if (!q) return null;
+  const nq = stemN(q), vq = q.replace(/다$/, '');
+  const byN = CIDX.filter(x => stemN(x.n) === nq || stemN(x.n) === q);
+  const byV = vq.length >= 1 ? CIDX.filter(x => x.v === q || x.v.replace(/다$/, '') === vq || (vq.length >= 2 && x.v.startsWith(vq))) : [];
+  return { byN, byV };
+}
+function cChip(x){ return `<button class="cpair" data-src="${x.src}">${esc(x.n)} <b>${esc(x.v)}</b></button>`; }
+function cRender(){
+  const q = $('#cf-q').value, r = cFind(q), out = $('#cf-out');
+  $('#cf-more').hidden = !(CF.sample && q.trim());
+  if (!r) { out.innerHTML = ''; return; }
+  let h = '';
+  const grp = (arr, k, label) => { const a = arr.filter(x => x.k === k); return a.length ? `<p class="cfh">${label}</p><div class="cpairs">${a.map(cChip).join('')}</div>` : ''; };
+  if (r.byN.length) h += grp(r.byN, 'o', '「' + esc(stemN(q.trim())) + '」을/를 목적어로 쓸 때 어울리는 서술어') + grp(r.byN, 's', '「' + esc(stemN(q.trim())) + '」이/가 주어일 때 어울리는 서술어');
+  if (r.byV.length) h += grp(r.byV, 'o', '이 서술어와 어울리는 목적어') + grp(r.byV, 's', '이 서술어와 어울리는 주어');
+  if (!h) h = `<p class="note">내장 사전(${CIDX.length}쌍)에 아직 없는 말입니다.${CF.sample ? ' 「Claude에게 더 찾기」를 눌러 보세요.' : ' claude.ai의 어휘·문장 훈련장에서는 Claude에게 더 찾아볼 수 있습니다.'}</p>`;
+  out.innerHTML = h;
+}
+const CF = { sample:null, ctl:null };
+async function cMore(){
+  const q = $('#cf-q').value.trim(); if (!q || !CF.sample) return;
+  const box = $('#cf-ai'); box.innerHTML = '<p class="note">Claude가 찾는 중…</p>';
+  if (CF.ctl) CF.ctl.abort(); CF.ctl = new AbortController();
+  const prompt = `한국어 연어(함께 어울려 쓰는 말) 사전 역할입니다. 사용자가 문장 성분 하나를 입력했습니다: """${q}"""
+입력이 명사(조사가 붙었을 수도 있음)면 그 명사를 목적어 또는 주어로 쓸 때 자연스럽게 어울리는 서술어를, 동사·형용사면 그 서술어와 어울리는 주어·목적어 명사를, 부사면 어울리는 서술어를 찾습니다.
+표준국어대사전과 실제 언어 사용에서 확실히 자연스러운 짝만, 많이 쓰는 순서로 최대 12개 고릅니다. 관용구도 넣되 뜻을 적습니다. 어색하거나 확실하지 않은 짝은 넣지 않습니다.
+아래 JSON만 출력하세요.
+{"pairs":[{"phrase":"조치를 취하다","role":"목적어+서술어|주어+서술어|부사+서술어|관용구","note":"뜻이나 쓰임 한 줄(필요할 때만)","ex":"짧은 예문"}],"wrong":["흔히 틀리는 어색한 짝 (있으면, 최대 3개)"]}`;
+  try {
+    const r = await CF.sample.json(prompt, { signal:CF.ctl.signal, cache:false }) || {};
+    const ps = Array.isArray(r.pairs) ? r.pairs : [];
+    box.innerHTML = ps.length ? `<p class="cfh">Claude가 찾은 짝</p><ul class="cfai">${ps.map(p => `<li><b>${esc(p.phrase)}</b> <span class="chip cat">${esc(p.role || '')}</span>${p.note ? `<br><span class="note">${esc(p.note)}</span>` : ''}${p.ex ? `<br><span class="exs">${esc(p.ex)}</span>` : ''}</li>`).join('')}</ul>${Array.isArray(r.wrong) && r.wrong.length ? `<p class="cx"><b>어색한 짝</b> ${r.wrong.map(esc).join(', ')} ✗</p>` : ''}` : '<p class="note">찾은 짝이 없습니다.</p>';
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    box.innerHTML = `<p class="note">${e && e.code === 'not_granted' ? 'Claude 사용이 허용되지 않았습니다.' : e && e.code === 'rate_limited' ? '잠시 후 다시 시도해 주세요.' : '찾지 못했습니다. 잠시 후 다시 시도해 주세요.'}</p>`;
+  } finally { CF.ctl = null; }
+}
+$('#cf-q').addEventListener('input', () => { $('#cf-ai').innerHTML = ''; cRender(); });
+$('#cf-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (CF.sample) cMore(); } });
+$('#cf-more').addEventListener('click', cMore);
+$('#cf-out').addEventListener('click', e => { const b = e.target.closest('.cpair'); if (!b) return; const i = +b.dataset.src; $('#cf-q').value = b.textContent.trim(); $('#cf-ai').innerHTML = i >= 0 ? `<p class="exs">${esc(COLL[i][4])}</p>${COLL[i][6] ? `<p class="note">${esc(COLL[i][6])}</p>` : ''}` : ''; });
+$('#cf-n').textContent = CIDX.length;
+
 /* sentence writing */
 const WPOOL = VOCAB.map((_, i) => i).filter(i => VOCAB[i].m);
 const W = { a:0, b:1, cond:'', ctl:null, sample:null };
@@ -1025,7 +1104,7 @@ $('#w-save').addEventListener('click', () => {
 (async () => {
   let s = null;
   try { s = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { s = null; }
-  if (s) { W.sample = s; $('#w-ask').hidden = false; $('#u-fill').hidden = false; $('#w-note').textContent = '첨삭은 내 Claude 사용량을 씁니다. 처음 누를 때 허용할지 묻습니다.'; }
+  if (s) { W.sample = s; CF.sample = s; $('#w-ask').hidden = false; $('#u-fill').hidden = false; $('#w-note').textContent = '첨삭은 내 Claude 사용량을 씁니다. 처음 누를 때 허용할지 묻습니다.'; }
   else wNoClaude();
 })();
 
