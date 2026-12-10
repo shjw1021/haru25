@@ -18,6 +18,7 @@
     {"name": "기억력 훈련장", "url": "./index.html#memory"},
     {"name": "어휘·문장 훈련장", "url": "./index.html#words"},
     {"name": "한문 훈련장", "url": "./index.html#hanmun"},
-    {"name": "기초 상식 퀴즈", "url": "./index.html#quiz"}
+    {"name": "기초 상식 퀴즈", "url": "./index.html#quiz"},
+    {"name": "시험 던전", "url": "./index.html#dungeon"}
   ]
 }
