@@ -22,8 +22,8 @@
 :root{
   --bg:#c9cfe5; --card:#ffffff; --ink:#111318; --muted:#5f6476; --line:#dcdfe9; --soft:#eef0f6;
   --pill:#121419; --pill-ink:#ffffff; --cta:#fbe08a; --cta-ink:#111318; --seal:#c23a35;
-  --t-memory:#dfe4fb; --t-words:#dff0e6; --t-hanmun:#f8e1de; --t-quiz:#f6ecd2; --t-dungeon:#ebe7fb;
-  --g-memory:#3049c9; --g-words:#2b7a4b; --g-hanmun:#b3332e; --g-quiz:#93701e; --g-dungeon:#6a5fd0;
+  --t-memory:#dfe4fb; --t-words:#dff0e6; --t-hanmun:#f8e1de; --t-quiz:#f6ecd2;
+  --g-memory:#3049c9; --g-words:#2b7a4b; --g-hanmun:#b3332e; --g-quiz:#93701e;
   --sans:"Inter Tight","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --kr:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --serif:"Noto Serif KR","AppleMyungjo","Batang",serif;
@@ -33,8 +33,8 @@
 @media (prefers-color-scheme: dark){:root{
   --bg:#14161d; --card:#1f222b; --ink:#eceef5; --muted:#a3a8b8; --line:#2f3340; --soft:#282c37;
   --pill:#eceef5; --pill-ink:#14161d; --cta:#f2d36f; --cta-ink:#14161d; --seal:#ef7d76;
-  --t-memory:#262c48; --t-words:#203329; --t-hanmun:#3a2423; --t-quiz:#352e1c; --t-dungeon:#2c2846;
-  --g-memory:#9fb0ff; --g-words:#7fd0a1; --g-hanmun:#f19a93; --g-quiz:#e2c069; --g-dungeon:#b4abff;
+  --t-memory:#262c48; --t-words:#203329; --t-hanmun:#3a2423; --t-quiz:#352e1c;
+  --g-memory:#9fb0ff; --g-words:#7fd0a1; --g-hanmun:#f19a93; --g-quiz:#e2c069;
   color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -187,8 +187,7 @@ const APPS = [
   {id:'memory', name:'기억력 훈련장', short:'기억력', g:'憶', file:'apps/memory.html', tags:['숫자 폭','패턴','짝 맞추기','두뇌게임']},
   {id:'words',  name:'어휘·문장 훈련장', short:'어휘', g:'語', file:'apps/words.html', tags:['어휘 카드','단어 추가','다듬기','짓기']},
   {id:'hanmun', name:'한문 훈련장', short:'한문', g:'漢', file:'apps/hanmun.html', tags:['단어 한자','한문','사전','급수']},
-  {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', file:'apps/quiz.html', tags:['과학','역사','지리','경제','지질']},
-  {id:'dungeon', name:'시험 던전', short:'시험', g:'試', file:'apps/dungeon.html', tags:['보스전','학습 노트','오답 도감','간격 복습']}
+  {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', file:'apps/quiz.html', tags:['과학','역사','지리','경제','지질']}
 ];
 /* 월~토: 기본 4개 + 요일별 5번째 항목 / 일요일: 가볍게 3개 */
 const BASE = [['어휘 카드 10장','words',5],['두뇌게임 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5],['한문 퀴즈 한 판','hanmun',5]];
