@@ -11,7 +11,6 @@ GitHub Pages로 배포하며, 휴대폰 브라우저에서 열고 「홈 화면�
 | 어휘·문장 훈련장 | `apps/words.html` | https://claude.ai/artifact/WvrhvwPqRfEuAQbgZGFiX7 |
 | 한문 훈련장 | `apps/hanmun.html` | https://claude.ai/artifact/EAq86u1pb8CuQFGPBZXfXy |
 | 기초 상식 퀴즈 | `apps/quiz.html` | https://claude.ai/artifact/6JstEchmERPYj53wUx4K6T |
-| 시험 던전 | `apps/dungeon.html` (+ `apps/img/`) | https://claude.ai/artifact/SPA3sC4wfucHgCsEY728or |
 
 - `index.html` 앱 셸: 오늘의 학습, 훈련장 목록, 아래 탭
 - `src/` 아티팩트에서 가져온 원본 HTML
