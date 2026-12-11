@@ -263,7 +263,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
         <button class="btn" id="u-add" type="button">추가하기</button>
       </div>
       <p class="msg" id="u-status"></p>
-      <p class="note">단어만 적고 추가하기를 누르면 뜻, 한자, 예문, 유의어·반의어를 자동으로 채워 넣습니다. claude.ai에서는 Claude가, 하루 25분 앱에서는 앱 안의 한자어 사전이 채웁니다. 추가한 단어는 뜻 고르기 카드가 되어 복습 일정에 들어가고, 문장 짓기 제시어로도 나옵니다. 이 기기 브라우저에 저장됩니다.</p>
+      <p class="note">단어만 적고 추가하기를 누르면 뜻, 한자, 예문, 유의어·반의어를 자동으로 채워 넣습니다. claude.ai에서는 Claude가, 하루훈련 앱에서는 앱 안의 한자어 사전이 채웁니다. 추가한 단어는 뜻 고르기 카드가 되어 복습 일정에 들어가고, 문장 짓기 제시어로도 나옵니다. 이 기기 브라우저에 저장됩니다.</p>
       <ul class="ulist" id="u-list"></ul>
     </details>
     <div class="boxes" id="v-boxes" aria-label="상자별 카드 수"></div>
@@ -390,7 +390,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </div>
 
 <script>
-/* 하루 25분 앱: 오늘 한 분량을 기록해 홈의 「오늘의 학습」이 자동으로 체크되게 한다 */
+/* 하루훈련 앱: 오늘 한 분량을 기록해 홈의 「오늘의 학습」이 자동으로 체크되게 한다 */
 function haruProg(k, n){
   try {
     const d = new Date(), key = 'haru25-prog-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

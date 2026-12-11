@@ -1,7 +1,7 @@
 {
-  "name": "하루 25분",
-  "short_name": "하루 25분",
-  "description": "기억력, 어휘·문장, 한문, 기초 상식을 하루 25분씩 훈련하는 학습 앱",
+  "name": "하루훈련",
+  "short_name": "하루훈련",
+  "description": "기억력, 어휘·문장, 한문, 기초 상식을 매일 조금씩 훈련하는 학습 앱",
   "lang": "ko",
   "start_url": "./index.html#home",
   "scope": "./",

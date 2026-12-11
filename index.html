@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>하루 25분</title>
+<title>하루훈련</title>
 <meta name="description" content="기억력, 어휘·문장, 한문, 기초 상식을 매일 조금씩 훈련하는 학습 앱">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="하루 25분">
+<meta name="apple-mobile-web-app-title" content="하루훈련">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -383,7 +383,7 @@ function show(id){
     if (frames[a.id]) frames[a.id].hidden = a.id !== id;
   }
   const now = new Date();
-  $('#where').textContent = id === 'home' ? '하루 25분' : byId(id).name;
+  $('#where').textContent = id === 'home' ? '하루훈련' : byId(id).name;
   $('#tl').innerHTML = id === 'home' ? `<span class="mark">${ILLU.owl}</span>` : BACK;
   $('#tl').setAttribute('aria-label', id === 'home' ? '홈' : '홈으로 돌아가기');
   document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.open === id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
