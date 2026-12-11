@@ -1,4 +1,4 @@
-/* 하루 25분 오프라인 캐시: 페이지는 네트워크 우선(새 콘텐츠를 바로 반영), 끊기면 캐시로 연다. */
+/* 하루훈련 오프라인 캐시: 페이지는 네트워크 우선(새 콘텐츠를 바로 반영), 끊기면 캐시로 연다. */
 const CACHE = 'haru25-2026-12-11';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'version.json',
   'theme.css', 'apps/memory.html', 'apps/words.html', 'apps/hanmun.html', 'apps/quiz.html',
