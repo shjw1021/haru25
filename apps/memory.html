@@ -34,13 +34,13 @@ p{margin:0}
 .muted{color:var(--muted)}
 .head{display:grid;gap:6px}
 
-.records{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.records{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 @media (max-width:480px){.records{grid-template-columns:repeat(2,1fr)}}
 .rec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-width:0}
 .rec span{font-size:.72rem;color:var(--muted);letter-spacing:.04em}
 .rec b{font-family:var(--mono);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
 
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);font-size:.92rem;background:var(--sunk);border-radius:12px;padding:4px;gap:4px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);font-size:.92rem;background:var(--sunk);border-radius:12px;padding:4px;gap:4px}
 .tabs button,.seg button{font:inherit;font-weight:500;border:0;background:transparent;color:var(--muted);padding:9px 6px;border-radius:9px;cursor:pointer}
 .tabs button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
 
@@ -161,13 +161,53 @@ h3.sub{font-family:var(--display);font-weight:400;font-size:1.3rem;margin-top:6p
 .advice ul,.sources ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem}
 .sources{display:grid;gap:8px;font-size:.88rem}
 .sources a{color:var(--accent);text-underline-offset:2px;word-break:break-word}
+.seg.three{grid-template-columns:repeat(3,auto)}
+.panel-top > #nm-count-box{display:inline-flex;flex:0 0 auto}
+#nm-count-box[hidden],.meta[hidden],.btn[hidden]{display:none!important}
+.seg.three button{padding:6px 12px}
+.nm-stage{display:grid;gap:14px;min-height:150px}
+.nm-card{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;background:var(--sunk);border-radius:16px;padding:16px}
+.nm-card svg{width:112px;height:112px;display:block;border-radius:14px;background:var(--surface)}
+.nm-info{display:grid;gap:6px;min-width:0}
+.nm-cue{font-size:.92rem;color:var(--muted)}
+.nm-name{font-family:var(--display);font-size:2rem;line-height:1.15;letter-spacing:.02em;min-height:1.15em}
+.nm-name.hide{color:transparent}
+.nm-hint{font-size:.85rem;background:var(--accent-soft);border-radius:10px;padding:8px 10px}
+.nm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nm-in{font:inherit;font-size:1.05rem;flex:1 1 180px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.nm-in:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nm-in.small{font-size:.92rem}
+.nm-tag{font-size:.75rem;font-weight:600;color:var(--accent);letter-spacing:.04em}
+.nm-big{font-family:var(--mono);font-size:2.2rem;font-weight:600;text-align:center}
+.nm-res{width:100%;border-collapse:collapse;font-size:.9rem}
+.nm-res th,.nm-res td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.nm-res th{font-size:.75rem;color:var(--muted);font-weight:500}
+.nm-res td.c{text-align:center;font-family:var(--mono)}
+.nm-ok{color:var(--good)} .nm-half{color:var(--lit)} .nm-no{color:var(--bad)}
+.nm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nm-sum div{background:var(--sunk);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.nm-sum span{font-size:.72rem;color:var(--muted)} .nm-sum b{font-family:var(--mono);font-size:1.1rem}
+.nm-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.nm-list li{display:flex;gap:10px;align-items:center;background:var(--sunk);border-radius:10px;padding:8px 10px;font-size:.92rem}
+.nm-list li .t{flex:1;min-width:0}
+.nm-list li small{color:var(--muted);display:block}
+.nm-x{font:inherit;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:8px}
+.nm-x:hover{background:var(--surface);color:var(--bad)}
+.nm-form{display:grid;gap:8px;background:var(--sunk);border-radius:14px;padding:14px}
+.nm-why{background:var(--sunk);border-radius:14px;padding:0 16px}
+.nm-why[open]{padding-bottom:14px}
+.nm-why summary{cursor:pointer;font-weight:600;padding:12px 0}
+.nm-why ul{margin:0;padding-left:1.1em;display:grid;gap:8px;font-size:.9rem}
+.nm-tip{font-size:.88rem;margin:10px 0 0;color:var(--muted)}
+@media (max-width:440px){.nm-card{grid-template-columns:84px 1fr;gap:12px;padding:12px}.nm-card svg{width:84px;height:84px}.nm-name{font-size:1.6rem}}
+@media (max-width:480px){.tabs{font-size:.8rem}.tabs button{padding:9px 2px}.records .rec:last-child{grid-column:1/-1}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
   <header class="head">
     <h1>기억력 훈련장</h1>
-    <p class="muted">작업기억을 네 가지 게임으로 훈련합니다. 기록은 이 브라우저에 저장됩니다.</p>
+    <p class="muted">작업기억 게임 네 가지와, 사람·식당 이름을 오래 기억하는 연습을 합니다. 기록은 이 브라우저에 저장됩니다.</p>
   </header>
 
   <section class="records" aria-label="최고 기록">
@@ -175,6 +215,7 @@ h3.sub{font-family:var(--display);font-weight:400;font-size:1.3rem;margin-top:6p
     <div class="rec"><span>패턴 길이</span><b id="r-corsi">–</b></div>
     <div class="rec"><span>카드 최소 횟수</span><b id="r-cards">–</b></div>
     <div class="rec"><span>두뇌게임 단일 / 이중</span><b id="r-nback">– / –</b></div>
+    <div class="rec"><span>이름 기억 (마지막)</span><b id="r-names">–</b></div>
   </section>
 
   <nav class="tabs" id="mtabs" role="tablist">
@@ -182,6 +223,7 @@ h3.sub{font-family:var(--display);font-weight:400;font-size:1.3rem;margin-top:6p
     <button id="tab-corsi" role="tab" aria-selected="false" data-tab="corsi">패턴 순서</button>
     <button id="tab-cards" role="tab" aria-selected="false" data-tab="cards">짝 맞추기</button>
     <button id="tab-nback" role="tab" aria-selected="false" data-tab="nback">두뇌게임</button>
+    <button id="tab-names" role="tab" aria-selected="false" data-tab="names">이름 기억</button>
   </nav>
 
   <!-- DIGIT SPAN -->
@@ -281,6 +323,43 @@ h3.sub{font-family:var(--display);font-weight:400;font-size:1.3rem;margin-top:6p
     <p class="how">예: 2-백에서 위치가 ①→⑤→① 순서로 나오면 세 번째에서 "위치 같음"을 누릅니다. 블록 하나는 20+N번 자극이며, 두 항목 모두 정확도 80% 이상이면 N이 오르고 한 항목이라도 50% 미만이면 내려갑니다. 정확도는 적중 ÷ (적중 + 놓침 + 오반응)입니다. 4주 일정은 Jaeggi(2008) 연구에서 쓴 분량을 따랐습니다. N-백 점수는 확실히 오르지만, 다른 능력으로 얼마나 이어지는지는 아래 연구 정리를 참고하세요.</p>
   </section>
 
+  <!-- NAMES -->
+  <section class="panel" id="p-names" hidden>
+    <div class="panel-top">
+      <div>
+        <h2>이름 기억</h2>
+        <p class="muted">처음 만난 사람과 식당의 이름을 외우고, 시간 간격을 두고 세 번 떠올립니다. 기억에 남는 건 다시 꺼내 본 이름입니다.</p>
+      </div>
+      <button class="btn" id="nm-start">시작</button>
+    </div>
+    <div class="panel-top" style="align-items:center">
+      <div class="seg three" role="group" aria-label="종류">
+        <button id="nm-m-person" aria-pressed="true">사람</button>
+        <button id="nm-m-place" aria-pressed="false">식당</button>
+        <button id="nm-m-mine" aria-pressed="false">내 목록 <span id="nm-due"></span></button>
+      </div>
+      <div class="stepper" role="group" aria-label="외울 개수" id="nm-count-box">
+        <span class="stl">개수</span>
+        <button type="button" id="nm-minus" aria-label="하나 줄이기">−</button>
+        <input id="nm-count" type="number" inputmode="numeric" min="3" max="8" value="5" aria-label="외울 개수">
+        <button type="button" id="nm-plus" aria-label="하나 늘리기">+</button>
+      </div>
+    </div>
+    <div class="meta" id="nm-meta"><span>단계 <b id="nm-phase">대기</b></span><span>진행 <b id="nm-prog">–</b></span><span>최고 <b id="nm-best">–</b></span></div>
+    <div class="nm-stage" id="nm-stage"></div>
+    <p class="msg" id="nm-msg"></p>
+    <details class="nm-why">
+      <summary>왜 이름만 유독 잊을까</summary>
+      <ul>
+        <li><b>이름엔 걸 고리가 없습니다.</b> 「빵집 주인」은 빵·오븐·밀가루 같은 아는 것들에 붙지만, 「박서준」은 소리 하나뿐입니다. 같은 단어도 직업일 때보다 성씨일 때 덜 기억된다는 실험(Baker–baker 역설)이 있습니다.</li>
+        <li><b>이름은 맨 마지막에 꺼내집니다.</b> 얼굴을 알아보고 → 그 사람 정보를 떠올리고 → 마지막에 이름 소리를 찾습니다. 길이 하나뿐이라 잘 끊기고, 혀끝에서 맴도는 경험도 대부분 고유명사입니다.</li>
+        <li><b>사실은 저장된 적이 없는 경우가 많습니다.</b> 소개받는 순간 내 소개를 준비하거나 인상을 살피느라 주의가 비어 있으면, 그 몇 초의 정보는 장기기억으로 넘어가지 않습니다(next-in-line 효과).</li>
+        <li><b>한 번 듣고 다시 꺼내 보지 않습니다.</b> 기억은 떠올릴 때마다 단단해집니다. 들은 직후, 조금 뒤, 더 뒤에 꺼내 보는 것이 가장 효과적입니다(Landauer &amp; Bjork, 1978).</li>
+      </ul>
+      <p class="nm-tip">그래서 이 게임은 ① 이름을 직접 따라 쓰고 ② 이미지 고리를 만들고 ③ 들은 직후·잠시 뒤·방해 과제 뒤에 세 번 꺼내게 합니다. 실제로 사람을 만날 땐 이름을 듣자마자 한 번 되묻고, 대화 중에 한 번 불러 보고, 헤어진 뒤 「내 목록」에 적어 며칠 간격으로 복습하세요.</p>
+    </details>
+  </section>
+
   <!-- EVIDENCE -->
   <section class="evidence" aria-labelledby="ev-title">
     <div class="ev-head">
@@ -371,6 +450,7 @@ function renderRec(){
   $('#r-digit').textContent = (REC.digitF || '–') + ' / ' + (REC.digitB || '–');
   $('#r-corsi').textContent = REC.corsi ? REC.corsi + '칸' : '–';
   $('#r-cards').textContent = REC.cards ? REC.cards + '번' : '–';
+  if ($('#r-names')) $('#r-names').textContent = REC.names ? REC.names + '개' : '–';
   $('#r-nback').textContent = (REC.nbackS ? 'N' + REC.nbackS : '–') + ' / ' + (REC.nbackD ? 'N' + REC.nbackD : '–');
 }
 renderRec();
@@ -378,8 +458,8 @@ renderRec();
 /* tabs */
 document.querySelectorAll('#mtabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('#mtabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  ['digit','corsi','cards','nback'].forEach(t => $('#p-' + t).hidden = t !== b.dataset.tab);
-  run++; dIdle(); cIdle(); nIdle();
+  ['digit','corsi','cards','nback','names'].forEach(t => $('#p-' + t).hidden = t !== b.dataset.tab);
+  run++; dIdle(); cIdle(); nIdle(); if (b.dataset.tab === 'names') nmIdle(); else NM.my++;
 }));
 const activeTab = () => document.querySelector('#mtabs [aria-selected="true"]').dataset.tab;
 const typing = e => !!(e.target.closest && e.target.closest('textarea,input'));
@@ -721,6 +801,271 @@ function nSetMode(m){
 $('#n-single').addEventListener('click', () => nSetMode('single'));
 $('#n-dual').addEventListener('click', () => nSetMode('dual'));
 nLoadLevel();
+
+
+/* ---------- NAMES (이름 기억) ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const NM = { mode:'person', n:5, items:[], steps:[], si:0, res:{}, phase:'idle', my:0 };
+const NM_SUR = ['김','김','김','이','이','이','박','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','홍','전','고','문','양','손','배','백','허','남','심','노','하','곽','성','차','주','우','구','민','나','진','지','엄','채','원','천','방','공','현','함','변','염','여','추','도','소','석','선','설','마','길','연','위','표','명','기','반','왕','금','옥','육','인','맹','제','모','탁','국','어','은','편','용','예','봉','경','사','부','가','복','태','목','형','피','두','감','음','빈','동','온','호','범','좌','팽','승','간','상','시','갈','단','견','당','화','창','옹','순','빙','종','대','범'].slice(0,40);
+const NM_GIVEN = ['서준','하은','민재','지유','도윤','서연','예준','수아','시우','지안','주원','하린','은우','다은','건우','채원','현우','윤서','지호','소율','우진','예린','선우','가은','유준','시은','승민','나연','태윤','하윤','재원','유나','동현','세아','준혁','미소','정훈','혜진','상철','영숙','경민','보람','성호','은영','진수','미경','태호','수빈','한결','다솜','이안','로운','해솔','온유','바다','새봄','나래','슬기','한별','초롱'];
+const NM_JOB = ['치과의사','건축가','바리스타','소방관','번역가','요가 강사','회계사','사진작가','물리학과 대학원생','제빵사','변호사','웹툰 작가','간호사','항공기 정비사','고등학교 수학 교사','플로리스트','기상 예보관','게임 기획자','수의사','도서관 사서','셰프','택배 기사','해양생물학자','성우','피아노 조율사','PD','약사','조경사','데이터 분석가','큐레이터'];
+const NM_DETAIL = ['부산 출신','등산을 좋아함','고양이 세 마리를 키움','마라톤 완주 경험','제주도에서 자람','왼손잡이','캠핑이 취미','쌍둥이 동생이 있음','커피를 못 마심','기타를 침','자전거 출퇴근','강아지 이름이 콩이','대전에서 이사 옴','클라이밍 동호회','매운 음식 마니아','여행 사진을 모음','첼로를 배움','새벽 수영을 다님','LP판 수집','볼링 동호회'];
+const NM_SURIMG = {'김':'김밥 한 줄','이':'하얀 이(치아)','박':'박(바가지)','최':'최고 트로피','정':'정(못 박는 도구)','강':'흐르는 강물','조':'조개','윤':'윤기 나는 머리','장':'장(시장) 바구니','임':'임금님 왕관','한':'한복','오':'오리','서':'서쪽 노을','신':'신발','권':'권투 글러브','황':'황금','안':'안경','송':'송아지','류':'류(柳) 버드나무','홍':'홍시','전':'부침개(전)','고':'고구마','문':'문(門)','양':'양(羊)','손':'손바닥','배':'배(과일)','백':'백(흰색)','허':'허수아비','남':'남쪽 바다','심':'심장','노':'노(배 젓는 노)','하':'하마','곽':'곽(상자)','성':'성(城)','차':'차(茶)','주':'주사위','우':'우산','구':'구슬','민':'민들레','나':'나비'};
+const NM_PLACES = [
+  ['소담면옥','🍜','들기름 막국수','소담(소박하고 담백함) + 면옥(국숫집)'],
+  ['달그락부엌','🍚','가정식 백반','달그락(그릇 소리) + 부엌'],
+  ['오월의 화덕','🍕','장작 화덕 피자','오월 + 화덕(불 굽는 곳)'],
+  ['바다상회','🐟','고등어구이 정식','바다 + 상회(가게)'],
+  ['고래초밥','🍣','오마카세 초밥','고래(큰 물고기) + 초밥'],
+  ['빨간지붕','🍝','토마토 파스타','빨간 지붕 = 토마토 색'],
+  ['연기식당','🥩','숯불 돼지갈비','연기(숯불 연기) + 식당'],
+  ['담쟁이카페','☕','핸드드립 커피','담쟁이(벽을 타는 덩굴)'],
+  ['솥솥','🍲','솥밥','솥 두 개 = 솥밥'],
+  ['한옥국시','🥣','칼국수','한옥 + 국시(경상도 말로 국수)'],
+  ['미도리','🍛','일본식 카레','미도리(일본어로 초록)'],
+  ['북극곰빙수','🍧','팥빙수','북극곰 = 차가운 빙수'],
+  ['구름베이글','🥯','베이글','구름처럼 폭신한 베이글'],
+  ['청춘닭갈비','🍗','춘천 닭갈비','청춘(春) = 춘천'],
+  ['마당쌈밥','🥬','쌈밥 정식','마당 + 쌈밥'],
+  ['동백분식','🍢','떡볶이','동백꽃 = 빨간 떡볶이'],
+  ['로터스','🥟','딤섬','로터스(연꽃)'],
+  ['탄탄','🌶️','탄탄면','탄탄면에서 따온 이름'],
+  ['소금빵공방','🥐','소금빵','소금 + 빵 + 공방(만드는 곳)'],
+  ['반달순대','🌭','순대국밥','반달 모양 순대'],
+  ['파란대문','🍳','브런치','파란 대문 집'],
+  ['곰솥','🍖','곰탕','곰 + 솥 = 곰탕'],
+  ['여름밤포차','🍺','해물 포장마차','여름밤 + 포차'],
+  ['카사블랑카','🌯','모로코 요리','카사블랑카(모로코 도시)'],
+  ['나무그늘','🥗','샐러드','나무 그늘 = 초록 채소'],
+  ['무쇠','🥩','스테이크','무쇠 팬에 굽는 스테이크'],
+  ['별빛쌀국수','🍜','베트남 쌀국수','별빛 + 쌀국수'],
+  ['할매손두부','🫘','순두부찌개','할머니 손 + 두부'],
+  ['토끼정','🥕','당근 라페 샌드위치','토끼 = 당근'],
+  ['은행나무집','🍲','삼계탕','은행나무 = 삼계탕 속 은행']
+];
+const NM_HOOD = ['연남동','망원동','성수동','을지로','종로','신촌','합정','익선동','해방촌','서촌','이태원','건대입구','문래동','혜화','상수동'];
+const NM_SPOT = ['골목 2층','지하 1층','모퉁이 노란 간판','지하철역 3번 출구 앞','시장 안','큰길 건너편','주차장 옆','작은 공원 옆'];
+const nmPick = a => a[Math.floor(Math.random() * a.length)];
+const nmNorm = s => String(s || '').replace(/[\s·.,'"()]/g, '').toLowerCase();
+
+/* 얼굴: 피부·머리 모양·머리색·안경·소품·옷 색을 섞어 그림 */
+function nmFace(f){
+  const skin = ['#F6D7BC','#EDC3A0','#D9A57E','#B9825C'][f.skin];
+  const hair = ['#1E1B1A','#4A3024','#7A5536','#9C9C9C','#B48A62','#3A2E4A'][f.hc];
+  const shirt = ['#2944C9','#C23E37','#1E8657','#F1B42F','#6B4FA0','#2D3644','#E07B39'][f.shirt];
+  let h = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="none"/>`;
+  h += `<path d="M18 100 Q20 76 50 74 Q80 76 82 100Z" fill="${shirt}"/>`;
+  if (f.hs === 2) h += `<path d="M24 50 Q20 86 34 88 L66 88 Q80 86 76 50Z" fill="${hair}"/>`;
+  h += `<rect x="44" y="62" width="12" height="12" fill="${skin}"/>`;
+  h += `<ellipse cx="50" cy="46" rx="22" ry="25" fill="${skin}"/>`;
+  h += `<ellipse cx="28" cy="48" rx="3.5" ry="5" fill="${skin}"/><ellipse cx="72" cy="48" rx="3.5" ry="5" fill="${skin}"/>`;
+  const tops = [
+    `<path d="M27 42 Q26 20 50 19 Q74 20 73 42 Q66 30 50 30 Q34 30 27 42Z" fill="${hair}"/>`,
+    `<path d="M27 44 Q24 18 52 18 Q76 20 73 40 Q60 26 40 34 Q32 36 27 44Z" fill="${hair}"/>`,
+    `<path d="M26 50 Q22 18 50 17 Q78 18 74 50 Q72 30 50 29 Q28 30 26 50Z" fill="${hair}"/>`,
+    `<g fill="${hair}"><circle cx="34" cy="26" r="8"/><circle cx="44" cy="21" r="8"/><circle cx="56" cy="21" r="8"/><circle cx="66" cy="26" r="8"/><circle cx="29" cy="35" r="6"/><circle cx="71" cy="35" r="6"/></g>`,
+    `<path d="M30 34 Q34 24 50 23 Q66 24 70 34 Q60 29 50 29 Q40 29 30 34Z" fill="${hair}" opacity=".85"/>`,
+    `<g fill="${hair}"><path d="M27 42 Q26 20 50 19 Q74 20 73 42 Q66 30 50 30 Q34 30 27 42Z"/><circle cx="50" cy="13" r="8"/></g>`
+  ];
+  h += tops[f.hs];
+  const brow = f.brow ? 'M37 39 L45 37 M55 37 L63 39' : 'M37 38 Q41 36 45 38 M55 38 Q59 36 63 38';
+  h += `<path d="${brow}" stroke="${hair}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  h += `<circle cx="41" cy="46" r="2.6" fill="#1E1B1A"/><circle cx="59" cy="46" r="2.6" fill="#1E1B1A"/>`;
+  if (f.gl === 1) h += `<g stroke="#1E1B1A" stroke-width="1.8" fill="none"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46 L52 46"/></g>`;
+  if (f.gl === 2) h += `<g stroke="#1E1B1A" stroke-width="2" fill="none"><rect x="33" y="41" width="15" height="10" rx="2"/><rect x="52" y="41" width="15" height="10" rx="2"/><path d="M48 45 L52 45"/></g>`;
+  h += `<path d="M50 49 Q48 55 51 56" stroke="#8a6a55" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  h += f.smile ? `<path d="M42 61 Q50 67 58 61" stroke="#8A3B32" stroke-width="2.2" fill="none" stroke-linecap="round"/>` : `<path d="M44 62 L56 62" stroke="#8A3B32" stroke-width="2.2" stroke-linecap="round"/>`;
+  if (f.beard) h += `<path d="M32 56 Q34 74 50 75 Q66 74 68 56 Q62 66 50 66 Q38 66 32 56Z" fill="${hair}" opacity=".8"/>`;
+  if (f.acc === 1) h += `<circle cx="28" cy="55" r="2.2" fill="#F1B42F"/><circle cx="72" cy="55" r="2.2" fill="#F1B42F"/>`;
+  if (f.acc === 2) h += `<path d="M22 30 Q50 4 78 30 L82 33 Q50 24 18 33Z" fill="${shirt}"/>`;
+  if (f.acc === 3) h += `<path d="M28 31 Q50 20 72 31" stroke="#E05A8A" stroke-width="4" fill="none"/>`;
+  if (f.mole) h += `<circle cx="62" cy="57" r="1.4" fill="#5a3b2b"/>`;
+  return h + '</svg>';
+}
+function nmStore(p){
+  const col = ['#F1B42F','#2944C9','#C23E37','#1E8657','#6B4FA0','#E07B39','#2D3644'][p.col];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="30" width="76" height="62" rx="4" fill="${col}" opacity=".18"/><path d="M8 32 L92 32 L86 18 L14 18Z" fill="${col}"/><g fill="#fff" opacity=".6"><rect x="22" y="18" width="8" height="14"/><rect x="46" y="18" width="8" height="14"/><rect x="70" y="18" width="8" height="14"/></g><rect x="20" y="42" width="60" height="16" rx="3" fill="${col}"/><text x="50" y="80" font-size="26" text-anchor="middle" dominant-baseline="middle">${p.emoji}</text></svg>`;
+}
+function nmMake(n){
+  const out = [], used = new Set(), faces = new Set();
+  if (NM.mode === 'person') {
+    while (out.length < n) {
+      const sur = nmPick(NM_SUR.slice(0, 30)), given = nmPick(NM_GIVEN), name = sur + given;
+      if (used.has(name) || [...used].some(u => u.slice(1) === given)) continue;
+      const f = { skin:Math.floor(Math.random()*4), hs:Math.floor(Math.random()*6), hc:Math.floor(Math.random()*6), gl:Math.floor(Math.random()*3), acc:Math.floor(Math.random()*4), shirt:Math.floor(Math.random()*7), brow:Math.random()<.5, smile:Math.random()<.6, beard:Math.random()<.2, mole:Math.random()<.25 };
+      const fk = [f.hs, f.hc, f.gl, f.acc].join('');
+      if (faces.has(fk)) continue;
+      used.add(name); faces.add(fk);
+      const job = nmPick(NM_JOB.filter(j => !out.some(o => o.cue.startsWith(j))));
+      out.push({ name, given, svg:nmFace(f), cue:job + ' · ' + nmPick(NM_DETAIL), hint:NM_SURIMG[sur] ? `「${sur}」 → ${NM_SURIMG[sur]}을(를) ${job}와 함께 떠올려 보세요.` : '' });
+    }
+  } else {
+    const pool = NM_PLACES.slice().sort(() => Math.random() - .5).slice(0, n);
+    pool.forEach((p, i) => out.push({ name:p[0], given:null, svg:nmStore({ emoji:p[1], col:i % 7 }), cue:nmPick(NM_HOOD) + ' ' + nmPick(NM_SPOT) + ' · ' + p[2], hint:'이름 풀이: ' + p[3] }));
+  }
+  return out;
+}
+/* 순서: 외우기와 바로 떠올리기를 엇갈려 배치 → 방해 과제 → 전체 떠올리기 → 방해 과제 → 마지막 떠올리기 (간격이 점점 늘어남) */
+function nmPlan(n){
+  const s = [];
+  for (let i = 0; i < n; i++) { s.push({ t:'study', i }); if (i >= 1) s.push({ t:'test', i:i - 1, r:'t1' }); }
+  s.push({ t:'test', i:n - 1, r:'t1' });
+  s.push({ t:'distract' });
+  [...Array(n).keys()].sort(() => Math.random() - .5).forEach(i => s.push({ t:'test', i, r:'t2' }));
+  s.push({ t:'distract' });
+  [...Array(n).keys()].sort(() => Math.random() - .5).forEach(i => s.push({ t:'test', i, r:'t3' }));
+  return s;
+}
+const NM_RN = { t1:'바로', t2:'잠시 뒤', t3:'마지막' };
+function nmMeta(){
+  const st = NM.steps[NM.si];
+  $('#nm-phase').textContent = NM.phase === 'idle' ? '대기' : NM.phase === 'done' ? '완료' : !st ? '–' : st.t === 'study' ? '외우기' : st.t === 'distract' ? '방해 과제' : '떠올리기 · ' + NM_RN[st.r];
+  $('#nm-prog').textContent = NM.phase === 'play' ? (NM.si + 1) + ' / ' + NM.steps.length : '–';
+  const b = REC.names; $('#nm-best').textContent = b ? b + '개' : '–';
+}
+function nmIdle(){
+  NM.phase = 'idle'; NM.my++;
+  $('#nm-count-box').hidden = NM.mode === 'mine'; $('#nm-start').hidden = NM.mode === 'mine'; $('#nm-meta').hidden = NM.mode === 'mine';
+  if (NM.mode === 'mine') { nmMine(); return; }
+  $('#nm-stage').innerHTML = `<div class="nm-card"><div>${NM.mode === 'person' ? nmFace({skin:1,hs:0,hc:0,gl:1,acc:0,shirt:0,brow:false,smile:true}) : nmStore({emoji:'🍜',col:0})}</div><div class="nm-info"><span class="nm-tag">이렇게 진행돼요</span><p class="nm-cue">① ${NM.mode === 'person' ? '얼굴과 직업' : '가게 모습과 위치·메뉴'}을 먼저 보고, 이름을 직접 따라 씁니다.<br>② 바로 한 번, 방해 과제 뒤에 두 번 더 떠올립니다.</p></div></div>`;
+  msg($('#nm-msg'), `시작을 누르면 ${NM.mode === 'person' ? '사람 ' + NM.n + '명' : '식당 ' + NM.n + '곳'}을 차례로 보여 줍니다.`);
+  nmMeta();
+}
+function nmStart(){
+  NM.my++; NM.items = nmMake(NM.n); NM.steps = nmPlan(NM.n); NM.si = 0; NM.res = {}; NM.phase = 'play'; nmStep();
+}
+function nmNext(){ NM.si++; if (NM.si >= NM.steps.length) nmEnd(); else nmStep(); }
+async function nmStep(){
+  const my = ++NM.my, st = NM.steps[NM.si], stage = $('#nm-stage'); nmMeta(); msg($('#nm-msg'), '');
+  if (st.t === 'study') {
+    const it = NM.items[st.i];
+    stage.innerHTML = `<div class="nm-card">${it.svg}<div class="nm-info"><span class="nm-tag">새로 만남 ${st.i + 1} / ${NM.n}</span><p class="nm-cue">${it.cue}</p><p class="nm-name hide" id="nm-nm">${it.name}</p></div></div>
+      <div class="nm-row"><input class="nm-in" id="nm-copy" placeholder="이름을 그대로 따라 써 보세요" autocomplete="off" disabled><button class="btn" id="nm-ok" disabled>외웠어요</button></div>
+      ${it.hint ? `<p class="nm-hint">💡 ${it.hint}</p>` : ''}`;
+    await sleep(1300); if (my !== NM.my) return;
+    $('#nm-nm').classList.remove('hide'); const inp = $('#nm-copy'); inp.disabled = false; inp.focus({ preventScroll:true });
+    const go = () => { if (nmNorm(inp.value) !== nmNorm(it.name)) { msg($('#nm-msg'), '이름을 정확히 따라 써야 넘어갑니다. 소리 내어 한 번 읽어 보세요.', 'bad'); return; } nmNext(); };
+    inp.addEventListener('input', () => { $('#nm-ok').disabled = nmNorm(inp.value) !== nmNorm(it.name); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
+    $('#nm-ok').onclick = go;
+    msg($('#nm-msg'), '단서를 먼저 보고, 이름을 따라 쓰며 그림 고리를 만들어 보세요.');
+  } else if (st.t === 'distract') {
+    const qs = [...Array(3)].map(() => { const a = 20 + Math.floor(Math.random() * 70), b = 3 + Math.floor(Math.random() * 9); return [a, b, a - b]; });
+    let k = 0;
+    const draw = () => {
+      stage.innerHTML = `<p class="nm-tag">방해 과제 ${k + 1} / 3 · 대화하느라 잠깐 딴 데 정신 팔린 상황</p><p class="nm-big">${qs[k][0]} − ${qs[k][1]} = ?</p><div class="nm-row"><input class="nm-in" id="nm-math" inputmode="numeric" autocomplete="off" placeholder="답"><button class="btn" id="nm-ok">확인</button></div>`;
+      const inp = $('#nm-math'); inp.focus({ preventScroll:true });
+      const go = () => { if (+inp.value !== qs[k][2]) { msg($('#nm-msg'), '다시 계산해 보세요.', 'bad'); return; } msg($('#nm-msg'), ''); k++; if (k < 3) draw(); else nmNext(); };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); }); $('#nm-ok').onclick = go;
+    };
+    draw();
+  } else {
+    const it = NM.items[st.i]; let hint = 0;
+    stage.innerHTML = `<div class="nm-card">${it.svg}<div class="nm-info"><span class="nm-tag">떠올리기 · ${NM_RN[st.r]}</span><p class="nm-cue" id="nm-cue">${NM.mode === 'person' ? '이 사람의 이름은?' : '이 가게 이름은?'}</p><p class="nm-name" id="nm-ans"></p></div></div>
+      <div class="nm-row"><input class="nm-in" id="nm-try" placeholder="이름 입력" autocomplete="off"><button class="btn" id="nm-ok">확인</button></div>
+      <div class="nm-row"><button class="btn ghost" id="nm-h1">단서 보기</button><button class="btn ghost" id="nm-h2">첫 글자</button><button class="btn ghost" id="nm-skip">모르겠어요</button></div>`;
+    const inp = $('#nm-try'); inp.focus({ preventScroll:true });
+    $('#nm-h1').onclick = () => { hint = Math.max(hint, 1); $('#nm-cue').textContent = it.cue; $('#nm-h1').disabled = true; inp.focus(); };
+    $('#nm-h2').onclick = () => { hint = 2; inp.placeholder = it.name[0] + '○'.repeat(it.name.length - 1); $('#nm-h2').disabled = true; inp.focus(); };
+    const finish = score => {
+      NM.res[st.i] = NM.res[st.i] || {}; NM.res[st.i][st.r] = score;
+      $('#nm-ans').textContent = it.name; inp.disabled = true;
+      stage.querySelectorAll('.nm-row button').forEach(b => b.disabled = true);
+      msg($('#nm-msg'), score === 1 ? '정답!' : score > 0 ? (hint ? '힌트를 보고 맞혔어요.' : '이름만 맞혔어요. 성까지 함께 기억해 보세요.') : '정답은 「' + it.name + '」 입니다. 다음에 다시 나옵니다.', score === 1 ? 'good' : score > 0 ? '' : 'bad');
+      setTimeout(() => { if (my === NM.my) nmNext(); }, score === 1 ? 900 : 1900);
+    };
+    const go = () => {
+      const v = nmNorm(inp.value); if (!v) return;
+      if (v === nmNorm(it.name)) finish(hint ? .5 : 1);
+      else if (it.given && v === nmNorm(it.given)) finish(.5);
+      else finish(0);
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
+    $('#nm-ok').onclick = go; $('#nm-skip').onclick = () => finish(0);
+  }
+}
+function nmEnd(){
+  NM.phase = 'done'; NM.my++;
+  const sum = r => NM.items.reduce((s, _, i) => s + ((NM.res[i] || {})[r] || 0), 0);
+  const fin = sum('t3'), pct = Math.round(fin / NM.n * 100);
+  const full = NM.items.filter((_, i) => (NM.res[i] || {}).t3 === 1).length;
+  if (bestMax('names', full)) {}
+  const mark = v => v === 1 ? '<span class="nm-ok">○</span>' : v > 0 ? '<span class="nm-half">△</span>' : '<span class="nm-no">✕</span>';
+  $('#nm-stage').innerHTML = `<div class="nm-sum"><div><span>바로</span><b>${sum('t1')} / ${NM.n}</b></div><div><span>잠시 뒤</span><b>${sum('t2')} / ${NM.n}</b></div><div><span>마지막</span><b>${fin} / ${NM.n}</b></div></div>
+    <table class="nm-res"><thead><tr><th>이름</th><th>단서</th><th class="c">바로</th><th class="c">뒤</th><th class="c">끝</th></tr></thead><tbody>${NM.items.map((it, i) => { const r = NM.res[i] || {}; return `<tr><td><b>${it.name}</b></td><td style="color:var(--muted);font-size:.82rem">${it.cue}</td><td class="c">${mark(r.t1)}</td><td class="c">${mark(r.t2)}</td><td class="c">${mark(r.t3)}</td></tr>`; }).join('')}</tbody></table>
+    <div class="nm-row"><button class="btn" id="nm-again">한 판 더</button></div>`;
+  $('#nm-again').onclick = nmStart;
+  msg($('#nm-msg'), `마지막 떠올리기 ${pct}%. ${pct >= 80 ? '좋아요. 개수를 하나 늘려 보세요.' : '틀린 이름은 고리를 바꿔 다시 만들어 보세요.'} ○ 정답, △ 힌트·이름만, ✕ 못 떠올림.`, pct >= 80 ? 'good' : '');
+  nmMeta();
+}
+
+/* 내 목록: 실제로 만난 사람·가게를 간격 반복으로 복습 */
+const NM_INT = [0, 1, 3, 7, 16, 35];
+let NM_MINE = [];
+try { NM_MINE = JSON.parse(localStorage.getItem('mem-gym-names') || '[]') || []; } catch (e) { NM_MINE = []; }
+const nmSave = () => { try { localStorage.setItem('mem-gym-names', JSON.stringify(NM_MINE)); } catch (e) {} nmDue(); };
+const nmDay = (d = 0) => { const t = new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate() + d); return t.getTime(); };
+function nmDue(){ const n = NM_MINE.filter(x => x.due <= Date.now()).length; $('#nm-due').textContent = n ? '· ' + n : ''; return n; }
+function nmMine(){
+  const due = NM_MINE.filter(x => x.due <= Date.now());
+  $('#nm-stage').innerHTML = `
+    <div class="nm-form"><span class="nm-tag">새로 만난 사람·가게 적어 두기</span>
+      <input class="nm-in" id="nm-a-name" placeholder="이름 (예: 정다은 / 소담면옥)" autocomplete="off">
+      <input class="nm-in small" id="nm-a-cue" placeholder="단서: 어디서, 어떤 사람·곳인지 (예: 학회 포스터 세션, 해양지질 박사과정, 단발)" autocomplete="off">
+      <input class="nm-in small" id="nm-a-hook" placeholder="연결 고리 (선택, 예: 다은 → 다 은(銀)색 귀걸이)" autocomplete="off">
+      <div class="nm-row"><button class="btn" id="nm-a-add">추가</button></div></div>
+    <div class="nm-row"><button class="btn" id="nm-rev" ${due.length ? '' : 'disabled'}>오늘 복습 ${due.length}개</button><span class="muted" style="font-size:.85rem">들은 날 → 1일 → 3일 → 7일 → 16일 → 35일 뒤에 다시 묻습니다.</span></div>
+    <ul class="nm-list">${NM_MINE.length ? NM_MINE.slice().sort((a, b) => a.due - b.due).map(x => `<li><div class="t"><b>${esc(x.name)}</b><small>${esc(x.cue)}${x.hook ? ' · 고리: ' + esc(x.hook) : ''}</small></div><small>${x.due <= Date.now() ? '오늘' : Math.round((x.due - nmDay()) / 864e5) + '일 뒤'}</small><button class="nm-x" data-id="${x.id}" aria-label="삭제">✕</button></li>`).join('') : '<li><div class="t"><small>아직 없습니다. 오늘 만난 사람이나 가 본 식당을 적어 보세요.</small></div></li>'}</ul>`;
+  const add = () => {
+    const name = $('#nm-a-name').value.trim(), cue = $('#nm-a-cue').value.trim();
+    if (!name || !cue) { msg($('#nm-msg'), '이름과 단서를 모두 적어 주세요. 단서가 있어야 떠올리는 연습을 할 수 있습니다.', 'bad'); return; }
+    NM_MINE.push({ id:Date.now().toString(36), name, cue, hook:$('#nm-a-hook').value.trim(), box:0, due:Date.now() }); nmSave(); nmMine();
+    msg($('#nm-msg'), '추가했습니다. 오늘 한 번 복습하면 기억이 훨씬 오래갑니다.', 'good');
+  };
+  $('#nm-a-add').onclick = add;
+  ['#nm-a-name','#nm-a-cue','#nm-a-hook'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); }));
+  $('#nm-rev').onclick = () => nmReview(due.map(x => x.id));
+  $('#nm-stage').querySelectorAll('.nm-x').forEach(b => b.onclick = () => { NM_MINE = NM_MINE.filter(x => x.id !== b.dataset.id); nmSave(); nmMine(); });
+}
+function nmReview(ids){
+  const my = ++NM.my; let q = ids.slice().sort(() => Math.random() - .5), ok = 0, total = q.length;
+  const again = [];
+  const ask = () => {
+    if (my !== NM.my) return;
+    if (!q.length) { if (again.length) { q = again.splice(0); } else { nmMine(); msg($('#nm-msg'), `복습 끝: ${total}개 중 ${ok}개를 처음에 바로 떠올렸습니다.`, 'good'); return; } }
+    const x = NM_MINE.find(y => y.id === q[0]); if (!x) { q.shift(); ask(); return; }
+    $('#nm-stage').innerHTML = `<div class="nm-card" style="grid-template-columns:1fr"><div class="nm-info"><span class="nm-tag">내 목록 복습 · 남은 ${q.length}개</span><p class="nm-cue" style="font-size:1.05rem;color:var(--ink)">${esc(x.cue)}</p><p class="nm-name" id="nm-ans"></p></div></div>
+      <div class="nm-row"><input class="nm-in" id="nm-try" placeholder="이름 입력" autocomplete="off"><button class="btn" id="nm-ok">확인</button><button class="btn ghost" id="nm-skip">모르겠어요</button></div>`;
+    const inp = $('#nm-try'); inp.focus({ preventScroll:true });
+    const done = good => {
+      const first = !x._tried; x._tried = true;
+      $('#nm-ans').textContent = x.name; inp.disabled = true;
+      if (good) { if (first) { ok++; x.box = Math.min(x.box + 1, NM_INT.length - 1); } x.due = nmDay(NM_INT[x.box] || 1); }
+      else { x.box = 1; x.due = nmDay(1); again.push(x.id); }
+      msg($('#nm-msg'), good ? '정답!' : `정답은 「${x.name}」${x.hook ? ' · 고리: ' + x.hook : ''}. 이번 복습 끝에 한 번 더 묻습니다.`, good ? 'good' : 'bad');
+      q.shift(); nmSave();
+      setTimeout(ask, good ? 900 : 2200);
+    };
+    const go = () => { if (!inp.value.trim()) return; done(nmNorm(inp.value) === nmNorm(x.name)); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
+    $('#nm-ok').onclick = go; $('#nm-skip').onclick = () => done(false);
+  };
+  NM_MINE.forEach(x => delete x._tried);
+  ask();
+}
+function nmSetMode(m){
+  NM.mode = m;
+  [['person','nm-m-person'],['place','nm-m-place'],['mine','nm-m-mine']].forEach(([k, id]) => $('#' + id).setAttribute('aria-pressed', k === m));
+  msg($('#nm-msg'), ''); nmIdle();
+}
+function nmSetN(v){ v = Math.round(+v); if (!(v >= 3)) v = 3; if (v > 8) v = 8; NM.n = v; $('#nm-count').value = v; try { localStorage.setItem('mem-gym-names-n', v); } catch (e) {} if (NM.phase !== 'play') nmIdle(); }
+try { const v = +localStorage.getItem('mem-gym-names-n'); if (v >= 3 && v <= 8) NM.n = v; } catch (e) {}
+$('#nm-count').value = NM.n;
+$('#nm-minus').onclick = () => nmSetN(NM.n - 1); $('#nm-plus').onclick = () => nmSetN(NM.n + 1);
+$('#nm-count').addEventListener('change', e => nmSetN(e.target.value));
+$('#nm-m-person').onclick = () => nmSetMode('person'); $('#nm-m-place').onclick = () => nmSetMode('place'); $('#nm-m-mine').onclick = () => nmSetMode('mine');
+$('#nm-start').onclick = nmStart;
+nmDue();
 
 dIdle(); cIdle(); kNew(); nIdle();
 </script>
