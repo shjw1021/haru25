@@ -1,5 +1,9 @@
 # 하루훈련
 
+### 👉 [앱 열기: shjw1021.github.io/haru25](https://shjw1021.github.io/haru25/)
+
+<img src="icons/icon-192.png" width="96" alt="하루훈련 아이콘">
+
 기억력, 어휘·문장, 한문, 기초 상식을 매일 조금씩 훈련하는 설치형 웹앱(PWA)입니다.
 GitHub Pages로 배포하며, 휴대폰 브라우저에서 열고 「홈 화면에 추가」하면 앱처럼 실행됩니다. 한 번 열면 오프라인에서도 열립니다.
 
