@@ -389,7 +389,19 @@ function show(id){
   document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.open === id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   if (id === 'home') renderToday();
 }
-function route(){ show((location.hash || '#home').slice(1)); }
+/* #next: 오늘 아직 안 한 첫 항목의 훈련장으로 바로 연다 (홈 화면 바로가기·위젯용) */
+function nextTarget(){
+  autoSync();
+  const now = new Date(), items = todayItems(now.getDay()), done = store.get('haru25-done-' + dkey(now), []);
+  const k = items.findIndex((_, i) => !done.includes(i));
+  if (k < 0) return 'home';
+  return items[k][1] === 'review' ? reviewTarget() : items[k][1];
+}
+function route(){
+  const h = (location.hash || '#home').slice(1);
+  if (h === 'next') { const t = nextTarget(); history.replaceState(null, '', '#' + t); show(t); if (t === 'home') toast(`${CHECK} 오늘 학습은 모두 끝났어요!`); return; }
+  show(h);
+}
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-done]');
   if (c){ toggleDone(+c.dataset.done); return; }
