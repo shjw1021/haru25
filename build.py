@@ -26,7 +26,24 @@ SKELETON_HEAD = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
 SKELETON_TAIL = '\n</body></html>\n'
 
 
-def convert(html: str) -> str:
+# 각 훈련장 맨 위에 붙이는 일러스트 머리말 (앱 전용). 색은 theme.css 의 [data-app] 이 정한다.
+HERO = {
+    "memory": ("기억력 훈련장", "머리를 말랑하게", "숫자 · 패턴 · 짝 · 두뇌게임 · 이름"),
+    "words":  ("어휘·문장 훈련장", "말과 글을 또렷하게", "어휘 · 짝 맞추기 · 한자 쓰기 · 말하기"),
+    "hanmun": ("한문 훈련장", "한 글자씩 뜻을 새기며", "단어 한자 · 한문 · 사전 · 급수"),
+    "quiz":   ("기초 상식 퀴즈", "넓고 얕게, 매일 조금씩", "과학 · 역사 · 경제 · 내 질문"),
+}
+ILLU = json.loads((ROOT / 'icons' / 'illu.json').read_text(encoding='utf-8'))
+
+
+def hero(app_id: str) -> str:
+    name, title, sub = HERO[app_id]
+    return (f'<div class="app-hero" role="banner" aria-label="{name}"><div class="t"><p class="k">{name}</p>'
+            f'<h1>{title}</h1><p class="s">{sub}</p></div><span class="art" aria-hidden="true">{ILLU[app_id]}</span>'
+            '<i class="b1"></i><i class="b2"></i></div>')
+
+
+def convert(html: str, app_id: str = '') -> str:
     html = html.strip()
     if not html.lower().startswith('<!doctype'):
         html = SKELETON_HEAD + html + SKELETON_TAIL
@@ -38,9 +55,14 @@ def convert(html: str) -> str:
         i = html.lower().rfind('</body>')
         tag = '<link rel="stylesheet" href="../theme.css">'
         html = html[:i] + tag + html[i:] if i >= 0 else html + tag
-    for app_id, url in APPS.items():
+    if app_id and 'class="app-hero"' not in html:
+        html = re.sub(r'<html\b', f'<html data-app="{app_id}"', html, count=1)
+        m = re.search(r'<body[^>]*>', html)
+        if m:
+            html = html[:m.end()] + hero(app_id) + html[m.end():]
+    for _id, url in APPS.items():
         html = re.sub(r'href="' + re.escape(url) + r'"(\s+target="_blank")?(\s+rel="noopener")?',
-                      f'href="../index.html#{app_id}" target="_top"', html)
+                      f'href="../index.html#{_id}" target="_top"', html)
     return html
 
 
@@ -52,7 +74,7 @@ def main():
         if not src.exists():
             print(f'건너뜀: {src.name} 없음')
             continue
-        (ROOT / 'apps' / f'{app_id}.html').write_text(convert(src.read_text(encoding='utf-8')), encoding='utf-8')
+        (ROOT / 'apps' / f'{app_id}.html').write_text(convert(src.read_text(encoding='utf-8'), app_id), encoding='utf-8')
         built.append(app_id)
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d')
     (ROOT / 'version.json').write_text(json.dumps({'updated': today, 'apps': built}, ensure_ascii=False) + '\n', encoding='utf-8')
