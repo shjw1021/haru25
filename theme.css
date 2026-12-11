@@ -50,5 +50,5 @@ input[type="text"], input[type="search"], input[type="number"], textarea, .searc
 .wrap > header, .how, #v-src{display:none!important}
 html body{padding-top:10px!important}
 .panel-top > div > p.muted{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-#ltabs button{flex:1 1 40%!important}
+#ltabs button{flex:1 1 30%!important}
 #mtabs button{flex:1 1 30%!important}

@@ -1,5 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}.tag.rv{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
+.srsnote{margin:10px 0 6px;font-size:.85rem;color:var(--muted)}
+.srsline{font-size:.88rem;color:var(--muted);margin:4px 0 12px}
+</style></head><body>
 <title>한문 훈련장</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -384,6 +387,49 @@ const GRADE={"一":"8급","二":"8급","三":"8급","四":"8급","五":"8급","�
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const N=10;
+
+/* ===== 간격 반복 복습: 맞히면 1→3→7→16→35일 뒤, 틀리면 이번 판에서 3문제 뒤 한 번 더 + 내일 다시 ===== */
+function srsMake(storeKey, dueKey){
+  const INT = [0, 1, 3, 7, 16, 35];
+  let db = {}; try { db = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch (e) { db = {}; }
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return Math.round(d.getTime() / 864e5); };
+  const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(db)); } catch (e) {} };
+  const mix = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
+  const S = {
+    INT,
+    isDue: k => !!db[k] && db[k].d <= today(),
+    isNew: k => !db[k],
+    left: k => db[k] ? db[k].d - today() : null,
+    /* 답을 기록하고 다음 복습까지 남은 날 수를 돌려준다 */
+    rec(k, ok){
+      const r = db[k] || { b:0, d:0, n:0 };
+      r.b = ok ? Math.min(r.b + 1, INT.length - 1) : 0;
+      r.d = today() + (ok ? INT[r.b] : 1); r.n++; db[k] = r; save(); S.publish();
+      return ok ? INT[r.b] : 1;
+    },
+    count(pool, kf){ let due = 0, fresh = 0; pool.forEach(x => { const k = kf(x); if (S.isDue(k)) due++; else if (S.isNew(k)) fresh++; }); return { due, fresh }; },
+    /* 복습할 문제를 먼저(최대 n-3개), 나머지는 새 문제로 채운다. 아직 때가 안 된 문제는 마지막에만 쓴다 */
+    pick(pool, kf, n, orderFresh){
+      const due = mix(pool.filter(x => S.isDue(kf(x)))).sort((a, b) => db[kf(a)].d - db[kf(b)].d);
+      let fresh = mix(pool.filter(x => S.isNew(kf(x)))); if (orderFresh) fresh = orderFresh(fresh);
+      const later = pool.filter(x => !S.isNew(kf(x)) && !S.isDue(kf(x))).sort((a, b) => db[kf(a)].d - db[kf(b)].d);
+      const nRev = Math.min(due.length, fresh.length ? Math.max(n - 3, 1) : n);
+      let out = due.slice(0, nRev).map(x => ({ x, rev:true }));
+      out = out.concat(fresh.slice(0, n - out.length).map(x => ({ x, rev:false })));
+      if (out.length < n) out = out.concat(due.slice(nRev, nRev + n - out.length).map(x => ({ x, rev:true })));
+      if (out.length < n) out = out.concat(later.slice(0, n - out.length).map(x => ({ x, rev:false, early:true })));
+      return mix(out);
+    },
+    allDue(){ const t = today(); return Object.values(db).filter(r => r.d <= t).length; },
+    publish(){ if (dueKey) try { localStorage.setItem(dueKey, String(S.allDue())); } catch (e) {} }
+  };
+  S.publish();
+  return S;
+}
+const srsDays = d => d <= 0 ? '오늘' : d === 1 ? '내일' : d + '일 뒤';
+const HS=srsMake('hanmun-srs','haru25-due-hanmun');
+const wkey=x=>'w|'+x.h+'|'+x.w, hkey=x=>'h|'+x.q, gkey=x=>'g|'+x[0];
+const srsLine=(pool,kf)=>{const c=HS.count(pool,kf);return `<p class="srsline">🔁 오늘 복습 <b>${c.due}</b>개 · 새 문제 <b>${c.fresh}</b>개 — 복습할 문제부터 먼저 나옵니다. 맞히면 1→3→7→16→35일 간격으로, 틀리면 다음 날 다시 나와요.</p>`};
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -418,6 +464,7 @@ function wordStart(){
     <div class="label">문제 유형</div>
     <div class="chips" role="group" aria-label="유형">${Object.entries(MODES).map(([k,v])=>`<button class="chip" id="mode-${k}" aria-pressed="${k===mode}" data-mode="${k}">${v}</button>`).join('')}</div>
     <p class="lead">한자 단어를 보고 읽기 고르기, 뜻과 읽기를 보고 한자 고르기, 글자 하나의 훈음 고르기를 10문제씩 풉니다. 답을 고르면 글자마다 훈과 음이 나옵니다.</p>
+    ${srsLine(p,wkey)}
     <button class="btn" id="go">시작하기</button>`;
   app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;wordStart()});
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;wordStart()});
@@ -437,7 +484,7 @@ function makeQ(x,m){
 function wordBegin(){
   kind='word';
   const p=pool();if(!p.length)return;
-  round=shuffle(p).slice(0,N).map(x=>makeQ(x,mode==='mix'?['read','write','char'][Math.floor(Math.random()*3)]:mode));
+  round=HS.pick(p,wkey,N).map(({x,rev})=>({...makeQ(x,mode==='mix'?['read','write','char'][Math.floor(Math.random()*3)]:mode),rev,key:wkey(x)}));
   i=0;log=[];ask();
 }
 
@@ -447,8 +494,9 @@ function hanmunStart(){
   app.innerHTML=`
     <div class="label">한문 퀴즈</div>
     <p class="lead">《논어》 구절, 뜻에 따라 음이 바뀌는 한자, 부수, 고사성어를 다룹니다. 기초 상식 퀴즈의 한문 분야 ${HANMUN.length}문제를 옮겨 왔습니다.</p>
+    ${srsLine(HANMUN,hkey)}
     <button class="btn" id="go">시작하기</button>`;
-  $('#go').onclick=()=>{round=shuffle(HANMUN).slice(0,N).map(x=>({hm:x,tag:'한문',q:x.q,a:x.a,opts:shuffle([x.a,...x.o])}));i=0;log=[];ask()};
+  $('#go').onclick=()=>{round=HS.pick(HANMUN,hkey,N).map(({x,rev})=>({hm:x,tag:'한문',q:x.q,a:x.a,opts:shuffle([x.a,...x.o]),rev,key:hkey(x)}));i=0;log=[];ask()};
   showBest();
 }
 
@@ -456,7 +504,7 @@ function hanmunStart(){
 function ask(){
   picked=null;const x=round[i];
   app.innerHTML=`
-    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span class="tag">${esc(x.tag)}</span></div>
+    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span>${x.again?'<span class="tag rv">다시</span> ':x.rev?'<span class="tag rv">복습</span> ':''}<span class="tag">${esc(x.tag)}</span></span></div>
     <div class="bar"><i style="width:${i/round.length*100}%"></i></div>
     ${x.big?`<div class="glyph">${esc(x.big)}${x.bigSub?`<small>${esc(x.bigSub)}</small>`:''}</div>`:''}
     <p class="question">${esc(x.q)}${x.sub?`<br><span class="lead">${esc(x.sub)}</span>`:''}</p>
@@ -476,7 +524,10 @@ function familyHTML(x){
 function choose(k){
   if(picked!==null)return;picked=k;
   const x=round[i],ok=x.opts[k]===x.a;
-  log.push({q:x.x?`${x.x.h}(${x.x.w})`:(x.big?`${x.big} — ${x.q}`:x.q),a:x.a,mine:x.opts[k],ok});
+  let days=null;
+  if(!x.again){log.push({q:x.x?`${x.x.h}(${x.x.w})`:(x.big?`${x.big} — ${x.q}`:x.q),a:x.a,mine:x.opts[k],ok});if(x.key)days=HS.rec(x.key,ok);
+    if(!ok)round.splice(Math.min(i+4,round.length),0,{...x,again:true,rev:false,opts:shuffle(x.opts)});}
+  const sched=x.again?(ok?'다시 풀어 맞혔어요. 내일 한 번 더 나옵니다.':'내일 다시 나옵니다.'):days==null?'':`다음 복습: ${srsDays(days)}${ok?'':' · 이번 판 3문제 뒤에 한 번 더 나옵니다'}`;
   app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(x.opts[j]===x.a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   const last=i===round.length-1;
   let body;
@@ -484,7 +535,7 @@ function choose(k){
   else if(x.ge){body=`<p>${esc(x.ge)}</p>`}
   else{const w=x.x;body=`<p><b>${esc(w.h)}</b> ${esc(w.w)} — ${esc(w.m)}</p>${hunHTML(w)}${familyHTML(w)}`}
   $('#fb').innerHTML=`
-    <div class="explain ${ok?'':'no'}"><b class="v">${ok?'정답!':'아쉬워요. 정답은 '+esc(x.a)}</b>${body}</div>
+    ${sched?`<p class="srsnote">🔁 ${sched}</p>`:''}<div class="explain ${ok?'':'no'}"><b class="v">${ok?'정답!':'아쉬워요. 정답은 '+esc(x.a)}</b>${body}</div>
     <div class="row" style="margin-top:14px"><button class="btn" id="next">${last?'결과 보기':'다음 문제'}</button></div>`;
   const n=$('#next');n.onclick=()=>{last?finish():(i++,ask())};n.focus({preventScroll:true});
 }
@@ -558,6 +609,7 @@ function gradeShow(){
     <p class="lead">${lead}</p>
     <div class="gtools"><span>${ghide?'칸을 누르면 훈음이 보입니다.':'훈음을 가리고 외웠는지 확인해 보세요.'}</span><button class="switch" id="ghide" aria-pressed="${ghide}">훈음 가리기</button></div>
     <div class="ggrid${ghide?' ghide':''}">${list.map(([c,hh])=>`<button class="gcell${prev&&prev.has(c)?' old':''}" tabindex="${ghide?0:-1}" aria-label="${esc(c+' '+hh)}"><span class="c">${c}</span><span class="h">${esc(hh)}</span></button>`).join('')}</div>
+    ${srsLine(list,gkey)}
     <button class="btn" id="gq">${grade} 한자 퀴즈 풀기</button>`;
   app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{setKey=b.dataset.set;gradeShow()});
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;gradeShow()});
@@ -569,14 +621,14 @@ function gradeShow(){
 function gradeBegin(){
   kind='grade';
   const list=gList();
-  round=shuffle(list).slice(0,N).map(([c,hh,gg])=>{
+  round=HS.pick(list,gkey,N).map(({x:[c,hh,gg],rev})=>({...((c,hh,gg)=>{
     const others=shuffle(list.filter(x=>x[0]!==c&&x[1]!==hh)).slice(0,3);
     const from=setKey==='mine'?firstGrade(c):gg;
     const ge=c+'('+hh+')'+(from&&from!==grade?', '+from+'에서 처음 나오는 한자입니다.':'');
     const tag=(setKey==='mine'?'내 표 ':'어문회 ')+grade;
     if(Math.random()<.5)return {tag,big:c,q:'이 한자의 훈(뜻)과 음(소리)은?',a:hh,opts:shuffle([hh,...others.map(x=>x[1])]),ge};
     return {tag,q:`「${hh}」에 해당하는 한자는?`,a:c,opts:shuffle([c,...others.map(x=>x[0])]),bigOpts:true,ge};
-  });
+  })(c,hh,gg),rev,key:'g|'+c}));
   i=0;log=[];ask();
 }
 

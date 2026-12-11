@@ -1005,7 +1005,7 @@ let NM_MINE = [];
 try { NM_MINE = JSON.parse(localStorage.getItem('mem-gym-names') || '[]') || []; } catch (e) { NM_MINE = []; }
 const nmSave = () => { try { localStorage.setItem('mem-gym-names', JSON.stringify(NM_MINE)); } catch (e) {} nmDue(); };
 const nmDay = (d = 0) => { const t = new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate() + d); return t.getTime(); };
-function nmDue(){ const n = NM_MINE.filter(x => x.due <= Date.now()).length; $('#nm-due').textContent = n ? '· ' + n : ''; return n; }
+function nmDue(){ const n = NM_MINE.filter(x => x.due <= Date.now()).length; try { localStorage.setItem('haru25-due-names', String(n)); } catch (e) {} $('#nm-due').textContent = n ? '· ' + n : ''; return n; }
 function nmMine(){
   const due = NM_MINE.filter(x => x.due <= Date.now());
   $('#nm-stage').innerHTML = `
