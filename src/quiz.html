@@ -71,6 +71,9 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,6vw,2.5rem);l
 .question{font-family:var(--serif);font-size:1.3rem;font-weight:500;line-height:1.55;margin:0;text-wrap:balance}
 
 .opts{display:grid;gap:8px}
+.tag.rv{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
+.srsnote{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.srsline{font-size:.88rem;color:var(--muted);margin:4px 0 12px}
 .question.def{font-size:1.05rem;line-height:1.7;text-wrap:pretty;padding:12px 14px;border-left:3px solid var(--line)}
 .srcnote{font-size:.8rem;color:var(--muted);margin:8px 0 0}
 .opt{font:inherit;text-align:left;display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--ink);cursor:pointer;min-width:0}
@@ -505,6 +508,49 @@ function moreHTML(X,isEcon){
 }
 const CATS=["전체","내 질문",...new Set(BANK.filter(x=>x.c!=="내 질문").map(x=>x.c))];
 const N=10;
+
+/* ===== 간격 반복 복습: 맞히면 1→3→7→16→35일 뒤, 틀리면 이번 판에서 3문제 뒤 한 번 더 + 내일 다시 ===== */
+function srsMake(storeKey, dueKey){
+  const INT = [0, 1, 3, 7, 16, 35];
+  let db = {}; try { db = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch (e) { db = {}; }
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return Math.round(d.getTime() / 864e5); };
+  const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(db)); } catch (e) {} };
+  const mix = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
+  const S = {
+    INT,
+    isDue: k => !!db[k] && db[k].d <= today(),
+    isNew: k => !db[k],
+    left: k => db[k] ? db[k].d - today() : null,
+    /* 답을 기록하고 다음 복습까지 남은 날 수를 돌려준다 */
+    rec(k, ok){
+      const r = db[k] || { b:0, d:0, n:0 };
+      r.b = ok ? Math.min(r.b + 1, INT.length - 1) : 0;
+      r.d = today() + (ok ? INT[r.b] : 1); r.n++; db[k] = r; save(); S.publish();
+      return ok ? INT[r.b] : 1;
+    },
+    count(pool, kf){ let due = 0, fresh = 0; pool.forEach(x => { const k = kf(x); if (S.isDue(k)) due++; else if (S.isNew(k)) fresh++; }); return { due, fresh }; },
+    /* 복습할 문제를 먼저(최대 n-3개), 나머지는 새 문제로 채운다. 아직 때가 안 된 문제는 마지막에만 쓴다 */
+    pick(pool, kf, n, orderFresh){
+      const due = mix(pool.filter(x => S.isDue(kf(x)))).sort((a, b) => db[kf(a)].d - db[kf(b)].d);
+      let fresh = mix(pool.filter(x => S.isNew(kf(x)))); if (orderFresh) fresh = orderFresh(fresh);
+      const later = pool.filter(x => !S.isNew(kf(x)) && !S.isDue(kf(x))).sort((a, b) => db[kf(a)].d - db[kf(b)].d);
+      const nRev = Math.min(due.length, fresh.length ? Math.max(n - 3, 1) : n);
+      let out = due.slice(0, nRev).map(x => ({ x, rev:true }));
+      out = out.concat(fresh.slice(0, n - out.length).map(x => ({ x, rev:false })));
+      if (out.length < n) out = out.concat(due.slice(nRev, nRev + n - out.length).map(x => ({ x, rev:true })));
+      if (out.length < n) out = out.concat(later.slice(0, n - out.length).map(x => ({ x, rev:false, early:true })));
+      return mix(out);
+    },
+    allDue(){ const t = today(); return Object.values(db).filter(r => r.d <= t).length; },
+    publish(){ if (dueKey) try { localStorage.setItem(dueKey, String(S.allDue())); } catch (e) {} }
+  };
+  S.publish();
+  return S;
+}
+const srsDays = d => d <= 0 ? '오늘' : d === 1 ? '내일' : d + '일 뒤';
+const QS=srsMake("quiz-srs","haru25-due-quiz");
+const qkey=x=>x.c+"|"+String(x.q||x.def||"").slice(0,60)+"|"+x.a;
+const poolOf=()=>cat==="전체"?BANK:BANK.filter(x=>x.c===cat&&(cat!=="경제"||sub==="전체"||x.src===sub));
 let cat="전체",round=[],i=0,picked=null,log=[];
 const app=document.getElementById("app");
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
@@ -522,6 +568,7 @@ function start(){
     </div>
     ${cat==="경제"?`<div class="label">경제 문제 출처</div><div class="chips" role="group" aria-label="출처">${SUBS.map(s=>{const n=BANK.filter(x=>x.c==="경제"&&(s==="전체"||x.src===s)).length;return `<button class="chip sub" aria-pressed="${s===sub}" data-s="${esc(s)}">${esc(s)} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
     <p class="lead">${cat==="경제"?"한국은행 700선과 TESAT 100선은 설명을 읽고 용어를 고르는 문제예요. 답한 뒤 해설 전문과 연관 용어가 나옵니다. ":""}${cat==="내 질문"?"이 세션에서 물어본 내용으로 만든 문제예요.":`총 ${BANK.length}문제가 준비되어 있어요. 고른 분야에서 무작위로 출제합니다.`}${MINE.length?"":" '내 질문' 분야는 질문을 하면 채워집니다."}</p>
+    ${(()=>{const c=QS.count(poolOf(),qkey);return `<p class="srsline">🔁 오늘 복습 <b>${c.due}</b>개 · 새 문제 <b>${c.fresh}</b>개 — 복습할 문제부터 먼저 나옵니다. 맞히면 1→3→7→16→35일 간격으로, 틀리면 다음 날 다시 나와요.</p>`})()}
     <button class="btn" id="go">시작하기</button>`;
   app.querySelectorAll(".chip:not(.sub)").forEach(b=>b.onclick=()=>{cat=b.dataset.c;start()});
   app.querySelectorAll(".chip.sub").forEach(b=>b.onclick=()=>{sub=b.dataset.s;start()});
@@ -529,25 +576,17 @@ function start(){
   showBest();
 }
 function begin(){
-  let picks;
-  if(cat==="전체"){
-    // 분야마다 고르게 섞어 출제 (경제 용어가 많아도 한쪽으로 쏠리지 않게)
-    const g={};BANK.forEach(x=>(g[x.c]=g[x.c]||[]).push(x));
-    const groups=shuffle(Object.values(g)).map(a=>shuffle(a));picks=[];
-    for(let r=0;picks.length<N&&r<50;r++)for(const a of groups){if(picks.length<N&&a[r])picks.push(a[r])}
-    picks=shuffle(picks);
-  }else{
-    const pool=BANK.filter(x=>x.c===cat&&(cat!=="경제"||sub==="전체"||x.src===sub));
-    if(!pool.length)return;
-    picks=shuffle(pool).slice(0,N);
-  }
-  round=picks.map(x=>({...x,opts:shuffle([x.a,...(x.o||econOpts(x))])}));
+  const pool=poolOf();if(!pool.length)return;
+  // 전체: 새 문제는 분야마다 고르게 섞어 출제 (경제 용어가 많아도 한쪽으로 쏠리지 않게)
+  const balance=cat!=="전체"?null:fresh=>{const g={};fresh.forEach(x=>(g[x.c]=g[x.c]||[]).push(x));const groups=shuffle(Object.values(g)),out=[];for(let r=0;out.length<fresh.length&&r<2000;r++)for(const a of groups){if(a[r])out.push(a[r])}return out};
+  const picks=QS.pick(pool,qkey,N,balance);
+  round=picks.map(({x,rev})=>({...x,rev,opts:shuffle([x.a,...(x.o||econOpts(x))])}));
   i=0;log=[];ask();
 }
 function ask(){
   picked=null;const x=round[i];
   app.innerHTML=`
-    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span class="tag">${esc(x.c)}</span></div>
+    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span>${x.again?'<span class="tag rv">다시</span> ':x.rev?'<span class="tag rv">복습</span> ':''}<span class="tag">${esc(x.c)}</span></span></div>
     <div class="bar"><i style="width:${i/round.length*100}%"></i></div>
     ${x.big?`<div class="glyph">${esc(x.big)}</div>`:""}${x.def?`<p class="label" style="margin:0">이 설명에 맞는 용어는?</p><p class="question def">${esc(x.def)}</p>`:`<p class="question">${esc(x.q)}</p>`}
     <div class="opts${x.bigOpts?" big":""}">${x.opts.map((o,k)=>`<button class="opt" id="opt-${k}" data-k="${k}"><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join("")}</div>
@@ -557,11 +596,14 @@ function ask(){
 function choose(k){
   if(picked!==null)return;picked=k;
   const x=round[i],ok=x.opts[k]===x.a;
-  log.push({q:x.q||x.def,a:x.a,mine:x.opts[k],ok});
+  let days=null;
+  if(!x.again){log.push({q:x.q||x.def,a:x.a,mine:x.opts[k],ok});days=QS.rec(qkey(x),ok);
+    if(!ok)round.splice(Math.min(i+4,round.length),0,{...x,again:true,rev:false,opts:shuffle(x.opts)});}
   app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;
     if(x.opts[j]===x.a)b.classList.add("right");else if(j===k)b.classList.add("wrong")});
   const last=i===round.length-1;
-  document.getElementById("fb").innerHTML=`
+  const sched=days==null?(ok?"다시 풀어 맞혔어요. 내일 한 번 더 나옵니다.":"내일 다시 나옵니다."):`다음 복습: ${srsDays(days)}${ok?"":" · 이번 판 3문제 뒤에 한 번 더 나옵니다"}`;
+  document.getElementById("fb").innerHTML=`<p class="srsnote">🔁 ${sched}</p>`+`
     <div class="explain ${ok?"":"no"}"><b>${ok?"정답!":"아쉬워요. 정답은 "+esc(x.a)}</b><p>${esc(x.e||x.d)}</p>${x.def?`<p class="srcnote">출처: ${esc(x.src==="TESAT 100선"?"TESAT 시사상식 용어 100선":"한국은행 경제금융용어 700선")}</p>`:""}</div>${moreHTML(EXTRA[x.a]||(x.rel&&x.rel.length?{s:x.rel}:null),x.def)}
     <div class="row" style="margin-top:14px"><button class="btn" id="next">${last?"결과 보기":"다음 문제"}</button></div>`;
   const n=document.getElementById("next");n.onclick=()=>{last?finish():(i++,ask())};n.focus();
