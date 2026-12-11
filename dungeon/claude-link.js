@@ -4,19 +4,19 @@
 (function(){
   const CHAT = "__CHAT__", ART = "__ART__";
   const css = `
-  #cl-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;width:52px;height:52px;border-radius:50%;border:0;
-    background:linear-gradient(135deg,#8e85e0,#b3a9f2);color:#fff;font-size:22px;box-shadow:0 6px 18px rgba(90,80,180,.32);cursor:pointer}
+  #cl-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;width:52px;height:52px;border-radius:50%;border:2.5px solid #2b2547;
+    background:#ffd166;color:#2b2547;font-size:22px;box-shadow:3px 3px 0 #2b2547;cursor:pointer}
   #cl-sheet{position:fixed;inset:0;z-index:9999;background:rgba(40,36,70,.28);display:none;align-items:flex-end;justify-content:center}
   #cl-sheet.on{display:flex}
-  #cl-card{width:min(520px,100%);background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  #cl-card{width:min(520px,100%);background:#fffdf8;border:2.5px solid #2b2547;border-bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
     font:14px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#2b2840;box-shadow:0 -8px 30px rgba(60,50,140,.18)}
   #cl-card h3{margin:0 0 4px;font-size:17px}#cl-card p{margin:0 0 12px;color:#77738c;font-size:13px;line-height:1.5}
   .cl-row{display:flex;flex-direction:column;gap:8px}
-  .cl-btn{display:flex;align-items:center;gap:10px;text-decoration:none;color:#2b2840;border:1px solid #e6e2f5;border-radius:14px;padding:12px 14px;background:#faf9ff;font-weight:600;cursor:pointer;font-size:14px;text-align:left}
+  .cl-btn{display:flex;align-items:center;gap:10px;text-decoration:none;color:#2b2547;border:2px solid #2b2547;border-radius:14px;padding:12px 14px;background:#fff9ef;box-shadow:2px 2px 0 #2b2547;font-weight:600;cursor:pointer;font-size:14px;text-align:left}
   .cl-btn small{display:block;font-weight:400;color:#8a86a0;font-size:12px;margin-top:2px}
   .cl-btn:hover{background:#f1eefc}
   #cl-req{width:100%;box-sizing:border-box;min-height:70px;border:1px solid #e6e2f5;border-radius:12px;padding:10px;font:inherit;margin:6px 0}
-  .askbtn{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid #d9d3f6;background:#f5f2ff;color:#5b51b8;cursor:pointer;margin:6px 6px 0 0}
+  .askbtn{font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:2px solid #2b2547;background:#ece4ff;color:#2b2547;box-shadow:2px 2px 0 #2b2547;cursor:pointer;margin:6px 6px 0 0}
   #cl-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#2b2840;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:10000;opacity:0;transition:opacity .2s;pointer-events:none}
   #cl-toast.on{opacity:.92}`;
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
