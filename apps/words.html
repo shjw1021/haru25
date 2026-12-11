@@ -312,6 +312,103 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </div>
 
 <script>
+/* ===== 떠올려 보기: 유의어·반의어·관련 내용을 읽기 전에 직접 떠올려 입력 ===== */
+const drEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const drKey = s => String(s || '').replace(/\(.*?\)|（.*?）/g, '').replace(/[\s·・,.~「」『』"'’‘]/g, '').replace(/(하다|되다|이다)$/, '').toLowerCase();
+const drKeys = s => { const k = new Set([drKey(s)]); const m = String(s).match(/\(([^)]*)\)/); if (m) m[1].split(/[,，/]/).forEach(x => { const y = drKey(x); if (y) k.add(y); }); String(s).split('/').forEach(x => { const y = drKey(x); if (y) k.add(y); }); k.delete(''); return k; };
+const DR_LABELWORDS = /(상황|참고|원문|비교|예시|예문|반대|공통|차이|자주|구별|짝|정리|출처|뜻|기원|유래)/;
+function drSplitRel(t){
+  const m = String(t).match(/^([^:：]{1,16})[:：]\s*(.+)$/);
+  if (!m) return null;
+  const a = m[1].trim(), b = m[2].trim();
+  if (DR_LABELWORDS.test(a) || a.split(' ').length > 3 || !drKey(a)) return null;
+  return [a, b];
+}
+function drMask(s){ const k = String(s).replace(/\(.*?\)/g, '').trim(); return [...k].map(c => /\s/.test(c) ? ' ' : '○').join(''); }
+/* groups: [{label, items, kind:'words'|'rel'}] */
+function drillHTML(groups){
+  groups = groups.filter(g => g.items && g.items.length);
+  if (!groups.length) return '';
+  let h = '<div class="dr"><p class="dr-top">읽기 전에 먼저 떠올려 보세요. 입력해서 맞히면 칸이 열립니다.</p>';
+  groups.forEach((g, gi) => {
+    if (g.kind === 'words') {
+      h += `<div class="dr-g" data-items="${drEsc(JSON.stringify(g.items))}"><p class="dr-h">${drEsc(g.label)} <span class="dr-c">0 / ${g.items.length}</span></p>
+        <div class="dr-slots">${g.items.map((w, i) => `<span class="dr-slot" data-i="${i}">${drMask(w)}</span>`).join('')}</div>
+        <div class="dr-row"><input class="dr-in" placeholder="떠오르는 ${drEsc(g.label)} 입력 후 Enter" autocomplete="off" enterkeyhint="done"><button type="button" class="dr-b dr-ok">확인</button></div>
+        <div class="dr-row"><button type="button" class="dr-b dr-hint">첫 글자 힌트</button><button type="button" class="dr-b dr-show">정답 보기</button><span class="dr-m"></span></div></div>`;
+    } else {
+      const rows = g.items.map(t => { const sp = drSplitRel(t); return sp ? { t, a:sp[0], b:sp[1] } : { t }; });
+      h += `<div class="dr-g dr-rel"><p class="dr-h">${drEsc(g.label)}</p>${rows.map(r => r.a
+        ? `<div class="dr-cz" data-a="${drEsc(r.a)}"><div class="dr-q">${drEsc(r.b)}</div><div class="dr-row"><input class="dr-in" placeholder="${drMask(r.a)}  이 뜻의 말은?" autocomplete="off" enterkeyhint="done"><button type="button" class="dr-b dr-ok">확인</button><button type="button" class="dr-b dr-show">보기</button></div><p class="dr-ans" hidden></p></div>`
+        : `<div class="dr-pk"><button type="button" class="dr-b dr-peek">떠올려 보고 열기</button><p class="dr-ans" hidden>${drEsc(r.t)}</p></div>`).join('')}</div>`;
+    }
+  });
+  return h + '</div>';
+}
+function drCheckWords(g, v){
+  const items = JSON.parse(g.dataset.items), k = drKey(v), m = g.querySelector('.dr-m');
+  if (!k) return;
+  let hit = -1;
+  items.forEach((w, i) => { const s = g.querySelector(`.dr-slot[data-i="${i}"]`); if (hit < 0 && !s.classList.contains('on') && drKeys(w).has(k)) hit = i; });
+  if (hit >= 0) {
+    const s = g.querySelector(`.dr-slot[data-i="${hit}"]`); s.textContent = items[hit]; s.classList.add('on'); m.textContent = '맞혔어요!'; m.className = 'dr-m good';
+  } else if (items.some((w, i) => drKeys(w).has(k))) { m.textContent = '이미 찾은 말이에요.'; m.className = 'dr-m'; }
+  else { m.textContent = `「${v}」는 목록에 없어요. 다른 말도 떠올려 보세요.`; m.className = 'dr-m bad'; }
+  const n = g.querySelectorAll('.dr-slot.on').length;
+  g.querySelector('.dr-c').textContent = n + ' / ' + items.length + (n === items.length ? ' · 완성!' : '');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.dr-b'); if (!b) return;
+  e.preventDefault();
+  const cz = b.closest('.dr-cz'), pk = b.closest('.dr-pk'), g = b.closest('.dr-g');
+  if (pk) { pk.querySelector('.dr-ans').hidden = false; b.remove(); return; }
+  if (cz) {
+    const inp = cz.querySelector('.dr-in'), ans = cz.querySelector('.dr-ans'), a = cz.dataset.a;
+    if (b.classList.contains('dr-show')) { ans.hidden = false; ans.textContent = '정답: ' + a; ans.className = 'dr-ans'; inp.disabled = true; cz.querySelectorAll('.dr-b').forEach(x => x.disabled = true); return; }
+    if (!inp.value.trim()) return;
+    const ok = drKeys(a).has(drKey(inp.value));
+    ans.hidden = false; ans.textContent = ok ? '정답! ' + a : '다시 생각해 보세요.'; ans.className = 'dr-ans ' + (ok ? 'good' : 'bad');
+    if (ok) { inp.disabled = true; cz.classList.add('done'); cz.querySelectorAll('.dr-b').forEach(x => x.disabled = true); }
+    return;
+  }
+  if (g) {
+    const items = JSON.parse(g.dataset.items), inp = g.querySelector('.dr-in');
+    if (b.classList.contains('dr-ok')) { drCheckWords(g, inp.value.trim()); inp.value = ''; inp.focus(); }
+    else if (b.classList.contains('dr-hint')) { g.querySelectorAll('.dr-slot:not(.on)').forEach(s => { const w = items[+s.dataset.i]; s.textContent = w[0] + drMask(w).slice(1); }); b.disabled = true; inp.focus(); }
+    else if (b.classList.contains('dr-show')) { g.querySelectorAll('.dr-slot:not(.on)').forEach(s => { s.textContent = items[+s.dataset.i]; s.classList.add('shown'); }); b.disabled = true; }
+  }
+});
+document.addEventListener('keydown', e => {
+  const inp = e.target.closest && e.target.closest('.dr-in'); if (!inp || e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault(); e.stopPropagation();
+  const row = inp.closest('.dr-cz') || inp.closest('.dr-g'); const ok = row.querySelector('.dr-ok'); if (ok) ok.click();
+}, true);
+(() => { const st = document.createElement('style'); st.textContent = `
+.dr{display:grid;gap:12px;margin-top:4px;text-align:left}
+.dr-top{margin:0;font-size:.82rem;color:var(--muted)}
+.dr-g{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--sunk,rgba(127,127,127,.1))}
+.dr-h{margin:0;font-size:.8rem;font-weight:600;letter-spacing:.03em;color:var(--muted)}
+.dr-c{font-weight:500;margin-left:4px;color:var(--accent)}
+.dr-slots{display:flex;flex-wrap:wrap;gap:6px}
+.dr-slot{padding:4px 10px;border-radius:999px;border:1px dashed var(--line);font-size:.92rem;letter-spacing:.06em;color:var(--muted)}
+.dr-slot.on{border-style:solid;border-color:var(--good,#1E8657);color:var(--good,#1E8657);letter-spacing:0;font-weight:600}
+.dr-slot.shown{border-style:solid;color:var(--ink);letter-spacing:0}
+.dr-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dr-in{font:inherit;font-size:.95rem;flex:1 1 150px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface,var(--bg,#fff));color:var(--ink)}
+.dr-in:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dr-b{font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface,var(--bg,#fff));color:var(--ink);cursor:pointer}
+.dr-b.dr-ok{background:var(--accent);color:var(--on-accent,var(--accent-ink,#fff));border-color:var(--accent)}
+.dr-b:disabled{opacity:.45;cursor:default}
+.dr-m{font-size:.82rem;color:var(--muted)} .dr-m.good,.dr-ans.good{color:var(--good,#1E8657)} .dr-m.bad,.dr-ans.bad{color:var(--bad,#C23E37)}
+.dr-cz{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.dr-rel .dr-cz:first-of-type{border-top:0;padding-top:0}
+.dr-q{font-size:.9rem}
+.dr-cz.done .dr-q{color:var(--muted)}
+.dr-ans{margin:0;font-size:.88rem;font-weight:600}
+.dr-pk{display:grid;gap:6px;justify-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.dr-pk .dr-ans{font-weight:400}
+`; document.head.appendChild(st); })();
+
 const $ = s => document.querySelector(s);
 function msg(el, text, kind){ el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 const typing = e => !!(e.target.closest && e.target.closest('textarea,input'));
@@ -457,12 +554,8 @@ const VX = {
 };
 const vxOf = it => ({ s: it.syn || it.s2 || (VX[it.w] && VX[it.w].s) || [], n: it.ant || (VX[it.w] && VX[it.w].n) || [], r: it.rel || (VX[it.w] && VX[it.w].r) || [] });
 function vxHTML(it){
-  const x = vxOf(it), chips = (a, cls) => `<div class="vxw">${a.map(w => `<span class="${cls}">${esc(w)}</span>`).join('')}</div>`;
-  let h = '';
-  if (x.s.length) h += `<div><p class="qlabel">유의어</p>${chips(x.s, 'vw')}</div>`;
-  if (x.n.length) h += `<div><p class="qlabel">반의어 · 대비어</p>${chips(x.n, 'vw ant')}</div>`;
-  if (x.r.length) h += `<div><p class="qlabel">관련 어휘</p><ul class="vxr">${x.r.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
-  return h ? `<div class="vx">${h}</div>` : '';
+  const x = vxOf(it);
+  return drillHTML([{ label:'유의어', items:x.s, kind:'words' }, { label:'반의어 · 대비어', items:x.n, kind:'words' }, { label:'관련 어휘', items:x.r, kind:'rel' }]);
 }
 /* 카드에 나오는 한자의 훈음. 음이 여럿이면 | 로 나눈다. 새 카드에 없는 한자가 나오면 여기에 더한다. */
 const HCH = {'持':'가질 지','率':'비율 률|거느릴 솔','經':'지날 경|글 경','營':'경영할 영','權':'권세 권','法':'법 법','投':'던질 투','資':'재물 자','株':'그루 주',
