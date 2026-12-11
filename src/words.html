@@ -390,6 +390,21 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </div>
 
 <script>
+/* 하루 25분 앱: 오늘 한 분량을 기록해 홈의 「오늘의 학습」이 자동으로 체크되게 한다 */
+function haruProg(k, n){
+  try {
+    const d = new Date(), key = 'haru25-prog-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const o = JSON.parse(localStorage.getItem(key) || '{}') || {}; o[k] = (o[k] || 0) + (n || 1); localStorage.setItem(key, JSON.stringify(o));
+  } catch (e) {}
+}
+/* Enter: 답을 고른 뒤에는 「다음」으로 넘어간다 */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,button')) return;
+  const nx = ['#next', '#v-next', '#f-next', '#c-next'].map(s => document.querySelector(s)).find(b => b && !b.disabled && b.offsetParent !== null);
+  if (nx) { e.preventDefault(); nx.click(); }
+});
+
 /* ===== 떠올려 보기: 유의어·반의어·관련 내용을 읽기 전에 직접 떠올려 입력 ===== */
 const drEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const drKey = s => String(s || '').replace(/\(.*?\)|（.*?）/g, '').replace(/[\s·・,.~「」『』"'’‘]/g, '').replace(/(하다|되다|이다)$/, '').toLowerCase();
@@ -412,7 +427,7 @@ function drillHTML(groups){
     if (g.kind === 'words') {
       h += `<div class="dr-g" data-items="${drEsc(JSON.stringify(g.items))}"><p class="dr-h">${drEsc(g.label)} <span class="dr-c">0 / ${g.items.length}</span></p>
         <div class="dr-slots">${g.items.map((w, i) => `<span class="dr-slot" data-i="${i}">${drMask(w)}</span>`).join('')}</div>
-        <div class="dr-row"><input class="dr-in" placeholder="떠오르는 ${drEsc(g.label)} 입력 후 Enter" autocomplete="off" enterkeyhint="done"><button type="button" class="dr-b dr-ok">확인</button></div>
+        <div class="dr-row"><input class="dr-in" placeholder="떠오르는 ${drEsc(g.label)} 입력 · 빈칸에서 Enter는 정답 채우기" autocomplete="off" enterkeyhint="done"><button type="button" class="dr-b dr-ok">확인</button></div>
         <div class="dr-row"><button type="button" class="dr-b dr-hint">첫 글자 힌트</button><button type="button" class="dr-b dr-show">정답 보기</button><span class="dr-m"></span></div></div>`;
     } else {
       const rows = g.items.map(t => { const sp = drSplitRel(t); return sp ? { t, a:sp[0], b:sp[1] } : { t }; });
@@ -459,7 +474,15 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   const inp = e.target.closest && e.target.closest('.dr-in'); if (!inp || e.key !== 'Enter' || e.isComposing) return;
   e.preventDefault(); e.stopPropagation();
-  const row = inp.closest('.dr-cz') || inp.closest('.dr-g'); const ok = row.querySelector('.dr-ok'); if (ok) ok.click();
+  const row = inp.closest('.dr-cz') || inp.closest('.dr-g');
+  if (!inp.value.trim()) {
+    /* 빈칸에서 Enter: 정답을 하나씩 자동으로 채워 보여 준다 */
+    if (row.classList.contains('dr-cz')) { inp.value = row.dataset.a; const sh = row.querySelector('.dr-show'); if (sh) sh.click(); return; }
+    const items = JSON.parse(row.dataset.items), s = row.querySelector('.dr-slot:not(.on):not(.shown)');
+    if (s) { s.textContent = items[+s.dataset.i]; s.classList.add('shown'); const m = row.querySelector('.dr-m'); if (m) { m.textContent = '정답을 채웠어요. 소리 내어 한 번 읽어 보세요.'; m.className = 'dr-m'; } }
+    return;
+  }
+  const ok = row.querySelector('.dr-ok'); if (ok) ok.click();
 }, true);
 (() => { const st = document.createElement('style'); st.textContent = `
 .dr{display:grid;gap:12px;margin-top:4px;text-align:left}
@@ -983,6 +1006,7 @@ function vAnswer(k){
   if (V.answered) return; V.answered = true;
   const i = V.cur, it = VOCAB[i], ok = k === it.a, t = dayNum(), s = vState(i), card = $('#v-card');
   const again = V.retried.has(i);
+  if (!again) { haruProg('words'); if (it.src === 'q') haruProg('wordsMine'); if (s.b > 0 && s.d <= t) haruProg('rev'); }
   card.querySelectorAll('.opt').forEach(b => { const kk = +b.dataset.k; b.disabled = true; if (kk === it.a) b.classList.add('correct'); else if (kk === k) b.classList.add('wrong'); });
   if (ok) { if (!again) V.right++; const nb = Math.min(5, Math.max(2, s.b + 1)); VS[keyOf(i)] = { b:nb, d:t + INT[nb] }; }
   else { VS[keyOf(i)] = { b:1, d:t }; if (!again) { V.retried.add(i); V.queue.push(i); } }
@@ -1049,6 +1073,7 @@ function fAnswer(k){
   fMeta();
 }
 function fEnd(){
+  haruProg('fix');
   const rec = F.score > FBEST; if (rec) { FBEST = F.score; lsSet('mem-gym-fixbest', FBEST); }
   fMeta(); $('#f-prog').textContent = '완료';
   $('#f-card').innerHTML = `<div class="done"><span class="qlabel">한 바퀴 완료</span><b class="big">${F.score} / ${FIX.length}</b><p>${rec ? '최고 기록입니다. ' : ''}틀린 유형은 내 글에서도 자주 나오는 습관일 가능성이 큽니다.</p></div>`;
@@ -1208,6 +1233,7 @@ function wHist(){
   $('#w-history').innerHTML = WHIST.map(h => `<li><span class="sc">${h.s ? h.s + '점' : '–'}</span><div>${esc(h.t)}<small>${esc((h.w || []).join(' · '))}</small></div></li>`).join('');
 }
 function wSave(text, score){
+  haruProg('write');
   WHIST.unshift({ t:text, s:score || 0, w:[VOCAB[W.a].w, VOCAB[W.b].w] });
   WHIST = WHIST.slice(0, 8); lsSet('mem-gym-writes', WHIST); wHist();
 }
