@@ -1,0 +1,20 @@
+{
+  "name": "시험 던전",
+  "short_name": "시험 던전",
+  "description": "강의 파일별 보스전 · 학습 노트 · 오답 도감 · 실생활 판단 · 간격 복습",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4fd",
+  "theme_color": "#ebe7fb",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Claude 채팅방", "url": "https://claude.ai/code/session_01Mxqcg6yCZKdJ7tbWg5WnDz"}
+  ]
+}
