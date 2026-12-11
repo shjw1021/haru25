@@ -96,6 +96,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .colq{font-size:1.5rem;margin:6px 0 2px;text-align:center}
 .colq .blank{color:var(--accent);font-weight:700}
 .cx{margin:4px 0}
+.sp-mode{display:grid!important;grid-template-columns:1fr 1fr}
+.sp-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:.82rem}
+.sp-flow span{background:var(--sunk);border-radius:999px;padding:4px 10px;font-weight:600}
+.sp-flow i{font-style:normal;color:var(--muted)}
+.sp-flow em{font-style:normal;color:var(--muted);margin-left:auto}
 .sp-sit{background:var(--sunk);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
 .sp-sit .cat{justify-self:start}
 .sp-sit b{font-size:1.08rem;line-height:1.45}
@@ -391,32 +396,30 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <div class="panel-top">
       <div>
         <h2>두괄식 말하기</h2>
-        <p class="muted">실생활 상황을 하나 받고, 결론부터 말해 녹음합니다. 말한 내용을 글로 받아 구조를 점검하고 첨삭을 받습니다.</p>
+        <p class="muted">결론부터 말하고 첨삭받기</p>
       </div>
       <button class="btn ghost" id="sp-new" type="button">다른 상황</button>
     </div>
+    <div class="seg sp-mode" role="group" aria-label="연습 종류">
+      <button type="button" data-m="life" aria-pressed="true">💬 실생활 대화</button>
+      <button type="button" data-m="acad" aria-pressed="false">🎓 학술</button>
+    </div>
     <div class="sp-sit" id="sp-sit"></div>
-    <details class="sp-guide"><summary>두괄식 말하기 순서 (PREP)</summary>
-      <ol><li><b>결론</b> — 첫 문장에 하고 싶은 말을 한 문장으로. 「결론부터 말씀드리면 ~입니다.」</li>
-      <li><b>이유</b> — 「왜냐하면 ~이기 때문입니다.」 이유는 1~2개만.</li>
-      <li><b>예시·근거</b> — 숫자, 경험, 구체적인 사례 하나.</li>
-      <li><b>결론 다시</b> — 「그래서 ~하겠습니다 / ~해 주시면 좋겠습니다.」</li></ol>
-      <p class="note">30~60초 안에 끝내는 것이 목표입니다. 「어, 음, 그, 약간, 뭔가」 같은 군말을 줄이고, 끝을 흐리지 말고 맺습니다.</p>
-    </details>
+    <p class="sp-flow" id="sp-flow"></p>
     <div class="sp-rec">
       <button class="sp-mic" id="sp-mic" type="button" aria-pressed="false"><span class="dot"></span><span id="sp-mic-t">녹음 시작</span></button>
       <span class="sp-time" id="sp-time">0:00</span>
       <audio id="sp-audio" controls hidden></audio>
     </div>
     <p class="note" id="sp-how"></p>
-    <textarea id="sp-text" rows="5" placeholder="녹음하면 말한 내용이 여기에 글로 적힙니다. 마이크를 쓸 수 없으면 직접 적어도 됩니다."></textarea>
+    <textarea id="sp-text" rows="4" placeholder="말한 내용이 여기 적혀요 (직접 입력도 돼요)"></textarea>
     <div class="wrow">
-      <button class="btn" id="sp-check" type="button">첨삭 받기</button>
-      <button class="btn ghost" id="sp-claude" type="button">Claude 채팅에서 첨삭</button>
+      <button class="btn" id="sp-check" type="button">첨삭</button>
+      <button class="btn ghost" id="sp-claude" type="button">Claude 채팅</button>
       <button class="btn ghost" id="sp-clear" type="button">지우기</button>
     </div>
     <div id="sp-out" aria-live="polite"></div>
-    <details class="sp-hist"><summary>지난 연습 <span id="sp-n"></span></summary><ul id="sp-list"></ul></details>
+    <details class="sp-hist"><summary>기록 <span id="sp-n"></span></summary><ul id="sp-list"></ul></details>
   </section>
 
   <section class="panel" id="lp-write" hidden>
@@ -1571,36 +1574,46 @@ function exList(it){
 
 
 /* ---------- 두괄식 말하기 ---------- */
+/* [모드, 분류, 상황, 한 줄 설명]  life: 실생활 대화, acad: 학술 */
 const SP_SIT = [
-  ['연구실','교수님께 실험 결과가 늦어진다고 보고하기','지도교수님 방에 잠깐 들렀어요. 이번 주 금요일까지 드리기로 한 분석 결과가 다음 주 화요일로 늦어질 것 같습니다.'],
-  ['연구실','랩 미팅에서 새 방법을 제안하기','지금 쓰는 모델 대신 다른 방법을 써 보자고 제안하려 합니다. 선배들이 왜 바꿔야 하는지 묻습니다.'],
-  ['연구실','학회 발표 마지막 질문에 답하기','청중이 「그래서 이 연구의 가장 중요한 결과가 뭔가요?」라고 물었습니다.'],
-  ['면접','대학원 면접: 지원 동기 말하기','「왜 우리 연구실에 지원했나요?」라는 질문을 받았습니다. 1분 안에 답하세요.'],
-  ['면접','면접: 나의 강점 하나 말하기','「본인의 가장 큰 강점은 무엇인가요?」 사례를 하나 넣어 답하세요.'],
-  ['면접','면접: 실패 경험과 배운 점','「실패했던 경험과 거기서 배운 점을 말해 주세요.」'],
-  ['회사','팀장님께 업무 우선순위 조정 요청하기','급한 일이 두 개 겹쳤습니다. 둘 중 하나의 마감을 미뤄 달라고 요청해야 합니다.'],
-  ['회사','회의에서 반대 의견 내기','팀이 결정하려는 안에 문제가 있다고 생각합니다. 정중하지만 분명하게 반대 의견을 말하세요.'],
-  ['회사','동료에게 실수를 알리기','공유 문서에서 내가 숫자를 잘못 넣은 것을 발견했습니다. 동료에게 알리고 해결책을 말하세요.'],
-  ['일상','친구에게 약속 시간을 바꾸자고 말하기','토요일 저녁 약속인데, 일이 생겨 일요일 점심으로 바꾸고 싶습니다.'],
-  ['일상','가게에 환불 요청하기','산 지 사흘 된 이어폰 한쪽이 들리지 않습니다. 매장 직원에게 환불을 요청하세요.'],
-  ['일상','집주인에게 수리를 요청하기','보일러가 이틀째 작동하지 않습니다. 집주인에게 전화로 수리를 요청하세요.'],
-  ['일상','가족에게 여행지를 설득하기','이번 가족 여행지로 강릉을 가자고 설득하려 합니다.'],
-  ['일상','친구의 부탁을 거절하기','친구가 이번 주말 이사를 도와 달라고 합니다. 이미 일정이 있어 거절해야 합니다.'],
-  ['추천','좋아하는 카페를 한 곳 추천하기','처음 가 보는 친구에게 내가 좋아하는 카페를 추천하세요. 왜 좋은지 이유를 넣으세요.'],
-  ['추천','최근 읽은 책이나 본 영상 소개하기','동기에게 최근 인상 깊었던 책이나 영상을 소개하세요.'],
-  ['설명','내 연구를 전공이 다른 친구에게 설명하기','「너 요즘 연구실에서 뭐 해?」 전공이 다른 친구가 묻습니다. 쉬운 말로 결론부터 설명하세요.'],
-  ['설명','CCS(이산화탄소 지중저장)가 왜 필요한지 설명하기','가족 모임에서 「그게 왜 필요한데?」라는 질문을 받았습니다.'],
-  ['의견','하루 25분 공부 습관의 장점 말하기','「매일 조금씩 하는 공부가 정말 효과가 있어?」라는 질문에 답하세요.'],
-  ['의견','재택근무 찬반 중 하나를 골라 말하기','재택근무에 찬성 또는 반대 입장을 하나 정하고 이유를 말하세요.']
+  ['life','연구실','교수님께 결과가 늦어진다고 보고','금요일 약속한 분석이 화요일로 늦어집니다.'],
+  ['life','면접','지원 동기 말하기','「왜 우리 연구실에 지원했나요?」'],
+  ['life','면접','나의 강점 하나','「본인의 가장 큰 강점은?」 사례 하나 넣기'],
+  ['life','면접','실패 경험과 배운 점','「실패했던 경험을 말해 주세요.」'],
+  ['life','회사','마감 조정 요청','급한 일 두 개가 겹쳐 하나를 미뤄야 합니다.'],
+  ['life','회의','반대 의견 내기','정중하지만 분명하게 반대하세요.'],
+  ['life','동료','내 실수 알리기','공유 문서에 숫자를 잘못 넣었습니다.'],
+  ['life','친구','약속 바꾸기','토요일 저녁 → 일요일 점심으로'],
+  ['life','가게','환불 요청','산 지 사흘 된 이어폰 한쪽이 안 들립니다.'],
+  ['life','집','수리 요청','보일러가 이틀째 안 됩니다. 집주인에게 전화로.'],
+  ['life','가족','여행지 설득','이번 가족 여행은 강릉으로'],
+  ['life','친구','부탁 거절','주말 이사를 도와 달라는데 일정이 있습니다.'],
+  ['life','추천','좋아하는 카페 추천','처음 가 보는 친구에게, 이유와 함께'],
+  ['life','설명','내 연구를 쉽게 설명','「너 요즘 연구실에서 뭐 해?」'],
+  ['life','의견','재택근무 찬반','입장 하나를 고르고 이유 말하기'],
+  ['acad','학회','발표 핵심 결과 30초 요약','「이 연구의 가장 중요한 결과는?」'],
+  ['acad','학회','질의응답: 방법의 한계','「그 방법이 다른 지역에도 통하나요?」'],
+  ['acad','랩 미팅','새 방법 제안','지금 모델 대신 다른 방법을 쓰자고 제안합니다.'],
+  ['acad','랩 미팅','이번 주 진행 보고','한 일, 결과, 막힌 점, 다음 계획'],
+  ['acad','면담','연구 계획 설명','교수님께 다음 학기 연구 계획을 말씀드립니다.'],
+  ['acad','논문','초록을 말로 요약','내 연구(또는 읽은 논문)를 1분 초록으로'],
+  ['acad','해석','그래프 해석하기','결과 그래프에서 무엇이 보이는지 설명하세요.'],
+  ['acad','리뷰','심사 의견에 답하기','「표본이 적다」는 지적에 답하세요.'],
+  ['acad','면접','대학원 면접: 관심 연구 주제','「앞으로 어떤 연구를 하고 싶나요?」'],
+  ['acad','세미나','질문하기','발표를 듣고 핵심을 찌르는 질문 하나'],
+  ['acad','설명','CCS가 왜 필요한지','비전공자 청중에게 근거와 함께']
 ];
-const SP = { sit:null, rec:null, mr:null, chunks:[], t0:0, timer:0, dict:null, sample:null, interim:'', base:'', on:false };
+const SP = { mode:lsGet('mem-gym-speak-mode', 'life'), sit:null, rec:null, mr:null, chunks:[], t0:0, timer:0, dict:null, sample:null, interim:'', base:'', on:false };
 let SPH = lsGet('mem-gym-speak', []);
 const SP_FILL = ['어','음','그','저','약간','뭔가','이제','막','좀','그냥','아무튼','일단','사실'];
+const SP_FLOW = { life:['결론','이유','예시','결론 다시'], acad:['핵심 결과','근거·데이터','해석·한계','의의'] };
 function spNew(){
-  const s = SP_SIT[Math.floor(Math.random() * SP_SIT.length)]; SP.sit = s;
-  $('#sp-sit').innerHTML = `<span class="chip cat">${s[0]}</span><b>${esc(s[1])}</b><p>${esc(s[2])}</p><input id="sp-own" placeholder="또는 내 상황 직접 적기 (예: 동아리 회장에게 회비 인상 반대하기)" autocomplete="off">`;
+  const pool = SP_SIT.filter(x => x[0] === SP.mode), s = pool[Math.floor(Math.random() * pool.length)]; SP.sit = s;
+  $('#sp-sit').innerHTML = `<span class="chip cat">${s[1]}</span><b>${esc(s[2])}</b><p>${esc(s[3])}</p><input id="sp-own" placeholder="내 상황 직접 적기" autocomplete="off">`;
+  $('#sp-flow').innerHTML = SP_FLOW[SP.mode].map((t, i) => `<span>${i + 1} ${t}</span>`).join('<i>→</i>') + '<em>30~60초</em>';
+  document.querySelectorAll('.sp-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === SP.mode));
 }
-const spSitText = () => { const own = ($('#sp-own') || {}).value; return own && own.trim() ? own.trim() : SP.sit[1] + ' — ' + SP.sit[2]; };
+const spSitText = () => { const own = ($('#sp-own') || {}).value; return own && own.trim() ? own.trim() : SP.sit[2] + ' — ' + SP.sit[3]; };
 function spTick(){ const s = Math.floor((Date.now() - SP.t0) / 1000); $('#sp-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function spSet(on){
   SP.on = on; $('#sp-mic').setAttribute('aria-pressed', on); $('#sp-mic-t').textContent = on ? '녹음 끝내기' : '다시 녹음';
@@ -1636,7 +1649,7 @@ function spMic(){
     spSet(true); spAudioStart(); return;
   }
   spSet(true); spAudioStart();
-  $('#sp-how').textContent = '이 브라우저는 받아쓰기를 지원하지 않습니다. 녹음해 들어 보고, 말한 내용을 아래에 적어 주세요.';
+  $('#sp-how').textContent = '받아쓰기가 안 돼요. 녹음 후 직접 적어 주세요.';
 }
 async function spStop(){
   spSet(false);
@@ -1647,7 +1660,9 @@ async function spStop(){
 }
 /* 앱 안에서도 되는 기본 점검: 첫 문장 결론, 이유·예시, 마무리, 군말, 속도 */
 function spLocal(text){
-  const sents = text.split(/(?<=[.!?。]|[다요죠까네])\s+/).map(s => s.trim()).filter(Boolean);
+  let sents = text.split(/(?<=[.!?。])\s+/).map(s => s.trim()).filter(Boolean);
+  /* 받아쓰기는 마침표가 없을 때가 많아 문장 끝 어미로 나눈다 */
+  if (sents.length < 2) sents = text.split(/(?<=(?:니다|어요|아요|에요|해요|죠|까요|래요|네요|거든요|는데요))\s+/).map(s => s.trim()).filter(Boolean);
   const unfill = t => t.replace(new RegExp('(^|\\s)(' + SP_FILL.join('|') + ')(?=\\s|,|$)', 'g'), ' ').replace(/\s+/g, ' ').trim();
   const first = unfill(sents[0] || ''), last = unfill(sents[sents.length - 1] || '');
   const fills = []; SP_FILL.forEach(f => { const m = text.match(new RegExp('(^|\\s)' + f + '(?=\\s|,|$)', 'g')); if (m) fills.push([f, m.length]); });
@@ -1659,46 +1674,64 @@ function spLocal(text){
   const reason = /(왜냐하면|이유는|때문|첫째|둘째|덕분|그래서)/.test(text);
   const example = /(예를 들어|예컨대|실제로|지난|경우|\d)/.test(text);
   const wrap = sents.length >= 3 && /(그래서|따라서|결국|정리하면|다시 말해|그러니|요약하면|겠습니다|주세요|부탁)/.test(last);
+  const acad = SP.mode === 'acad';
+  const data = /(\d|퍼센트|%|배|증가|감소|유의|상관|데이터|결과|측정|표본|그래프)/.test(text);
+  const hedge = /(한계|가능성|로 보입니다|추정|다만|범위|조건|후속)/.test(text);
+  const formal = (text.match(/(습니다|입니다|됩니다)/g) || []).length >= Math.max(1, Math.floor(sents.length / 2));
+  if (acad) {
+    const ac = [
+      [concl, '첫 문장에 핵심 결과', concl ? '첫 문장에 핵심이 있어요.' : '「핵심 결과는 ~입니다」로 시작하세요.'],
+      [data, '근거·수치', data ? '데이터·근거를 들었어요.' : '수치나 데이터를 하나 넣으세요.'],
+      [hedge, '해석·한계', hedge ? '한계나 범위를 짚었어요.' : '「다만 ~한 한계가 있습니다」를 덧붙이세요.'],
+      [wrap, '의의로 마무리', wrap ? '의의로 맺었어요.' : '「따라서 ~에 기여합니다」로 맺으세요.'],
+      [formal, '격식체', formal ? '「~습니다」체로 말했어요.' : '「~습니다」체로 말하세요.'],
+      [nFill <= 2, '군말 2개 이하', nFill ? '군말 ' + nFill + '번: ' + fills.map(([f, n]) => `「${f}」 ${n}`).join(', ') : '군말이 없어요.'],
+      [!secs || (spm >= 220 && spm <= 360), '속도', secs ? `분당 ${spm}음절 · ${secs}초` + (spm > 360 ? ' · 조금 빨라요' : spm < 220 ? ' · 조금 느려요' : '') : '녹음하면 잽니다.']
+    ];
+    const score = Math.round(ac.reduce((s, [ok], i) => s + (ok ? [30, 20, 10, 10, 10, 10, 10][i] : 0), 0));
+    return { sents, checks:ac, score, fills };
+  }
   const checks = [
-    [concl, '첫 문장에 결론', concl ? '첫 문장만 들어도 무슨 말인지 알 수 있어요.' : bgStart ? '배경 설명으로 시작했어요. 하고 싶은 말을 첫 문장으로 올리세요.' : reasonFirst ? '이유부터 말하고 결론을 뒤로 미뤘어요(미괄식).' : '첫 문장을 「~입니다 / ~해 주시면 좋겠습니다」처럼 짧고 분명하게 끝내 보세요.'],
-    [reason, '이유가 있음', reason ? '이유를 들었어요.' : '「왜냐하면 ~이기 때문입니다」로 이유를 하나 넣으세요.'],
-    [example, '예시·근거가 있음', example ? '구체적인 근거가 있어요.' : '숫자, 날짜, 경험 같은 구체적인 예를 하나 넣으세요.'],
-    [wrap, '결론으로 마무리', wrap ? '마지막에 결론을 다시 짚었어요.' : '「그래서 ~하겠습니다」로 결론을 한 번 더 말하며 끝내세요.'],
+    [concl, '첫 문장에 결론', concl ? '첫 문장에 결론이 있어요.' : bgStart ? '배경부터 말했어요. 결론을 앞으로.' : reasonFirst ? '이유부터 말했어요(미괄식).' : '첫 문장을 짧고 분명하게 맺으세요.'],
+    [reason, '이유가 있음', reason ? '이유를 들었어요.' : '「왜냐하면 ~」을 넣으세요.'],
+    [example, '예시·근거가 있음', example ? '구체적인 예가 있어요.' : '숫자·경험 예시를 하나 넣으세요.'],
+    [wrap, '결론으로 마무리', wrap ? '결론으로 맺었어요.' : '「그래서 ~하겠습니다」로 맺으세요.'],
     [nFill <= 2, '군말 2개 이하', nFill ? '군말 ' + nFill + '번: ' + fills.map(([f, n]) => `「${f}」 ${n}`).join(', ') : '군말이 없어요.'],
-    [!secs || (spm >= 220 && spm <= 380), '말하기 속도', secs ? `1분에 약 ${spm}음절 (${secs}초). ` + (spm > 380 ? '조금 빨라요. 결론 문장은 천천히.' : spm < 220 ? '조금 느려요. 문장을 짧게 끊어 보세요.' : '알맞은 속도예요.') : '녹음하면 속도도 잽니다.']
+    [!secs || (spm >= 220 && spm <= 380), '속도', secs ? `분당 ${spm}음절 · ${secs}초` + (spm > 380 ? ' · 조금 빨라요' : spm < 220 ? ' · 조금 느려요' : '') : '녹음하면 잽니다.']
   ];
   const score = Math.round(checks.reduce((s, [ok], i) => s + (ok ? [35, 15, 15, 15, 10, 10][i] : 0), 0));
   return { sents, checks, score, fills };
 }
 function spLocalHTML(text, L){
   let hl = esc(text); L.fills.forEach(([f]) => { hl = hl.replace(new RegExp('(^|\\s)(' + f + ')(?=\\s|,|$)', 'g'), '$1<span class="sp-filler">$2</span>'); });
-  return `<div class="sp-card"><div class="sp-score"><b>${L.score}</b><span>/ 100 · 구조 점검</span></div>
+  return `<div class="sp-card"><div class="sp-score"><b>${L.score}</b><span>/ 100</span></div>
     <ul class="sp-checks">${L.checks.map(([ok, t, d]) => `<li><span class="${ok ? 'o' : 'x'}">${ok ? '○' : '✕'}</span><span><b>${t}</b> — ${esc(d)}</span></li>`).join('')}</ul>
-    <h4>문장 나눠 보기 (파란 줄이 첫 문장)</h4><div class="sp-sent">${L.sents.map((s, i) => `<span class="${i ? '' : 's1'}">${i + 1}. ${esc(s)}</span>`).join('')}</div>
+    <h4>문장별</h4><div class="sp-sent">${L.sents.map((s, i) => `<span class="${i ? '' : 's1'}">${i + 1}. ${esc(s)}</span>`).join('')}</div>
     ${L.fills.length ? `<h4>군말 표시</h4><p>${hl}</p>` : ''}</div>`;
 }
 function spPrompt(text){
-  return `두괄식(결론 먼저) 말하기 연습을 첨삭해 주세요.
+  const acad = SP.mode === 'acad';
+  return `${acad ? '학술 발표·토론 상황의 두괄식(핵심 결과 먼저) 말하기를 첨삭해 주세요. 기준: 핵심 결과 → 근거·데이터 → 해석·한계 → 의의, 용어의 정확성, 격식체.' : '실생활 대화의 두괄식(결론 먼저) 말하기를 첨삭해 주세요. 기준: 결론 → 이유 → 예시 → 결론 다시, 상대에게 정중하고 자연스러운 말투.'}
 상황: ${spSitText()}
 내가 말한 내용(음성 받아쓰기라 오타가 있을 수 있음): """${text}"""
 ${SP.secs ? `말한 시간: ${SP.secs}초` : ''}
-1) 100점 만점 점수와 한 줄 총평 2) 결론이 첫 문장에 있는지, 이유·예시·결론 재강조(PREP)가 있는지 각각 짚기 3) 잘한 점 2개, 고칠 점 2~3개 4) 같은 내용을 두괄식으로 다시 쓴 모범 답안(소리 내어 30~45초 분량) 5) 이 상황에서 바로 쓸 수 있는 첫 문장 3가지.`;
+짧고 간결하게: 1) 점수(100점)와 한 줄 총평 2) 구조 4단계 각각 있는지 3) 잘한 점 2개, 고칠 점 2~3개(각 한 줄) 4) 두괄식 모범 답안(30~45초 분량) 5) 바로 쓰는 첫 문장 3개.`;
 }
 async function spAI(text){
-  const box = $('#sp-ai'); box.innerHTML = '<p class="note">Claude가 첨삭하는 중…</p>';
+  const box = $('#sp-ai'); box.innerHTML = '<p class="note">Claude 첨삭 중…</p>';
   const prompt = spPrompt(text) + `
 아래 JSON만 출력하세요. {"score":0-100,"summary":"한 줄 총평","structure":{"conclusion_first":true,"reason":true,"example":true,"restate":true},"good":["잘한 점"],"fix":["고칠 점"],"rewrite":"두괄식 모범 답안","openers":["첫 문장 1","첫 문장 2","첫 문장 3"]}`;
   try {
     const r = await SP.sample.json(prompt, { cache:false }) || {};
-    const st = r.structure || {}, lab = { conclusion_first:'결론 먼저', reason:'이유', example:'예시·근거', restate:'결론 재강조' };
-    box.innerHTML = `<div class="sp-card"><div class="sp-score"><b>${esc(r.score)}</b><span>/ 100 · Claude 첨삭</span></div><p>${esc(r.summary || '')}</p>
+    const st = r.structure || {}, lab = SP.mode === 'acad' ? { conclusion_first:'핵심 결과 먼저', reason:'근거·데이터', example:'해석·한계', restate:'의의로 마무리' } : { conclusion_first:'결론 먼저', reason:'이유', example:'예시', restate:'결론 다시' };
+    box.innerHTML = `<div class="sp-card"><div class="sp-score"><b>${esc(r.score)}</b><span>/ 100 · Claude</span></div><p>${esc(r.summary || '')}</p>
       <ul class="sp-checks">${Object.keys(lab).map(k => `<li><span class="${st[k] ? 'o' : 'x'}">${st[k] ? '○' : '✕'}</span><span>${lab[k]}</span></li>`).join('')}</ul>
       ${(r.good || []).length ? `<h4>잘한 점</h4><ul>${r.good.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${(r.fix || []).length ? `<h4>고칠 점</h4><ul>${r.fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${r.rewrite ? `<h4>두괄식으로 다시 말하면</h4><p>${esc(r.rewrite)}</p>` : ''}
-      ${(r.openers || []).length ? `<h4>바로 쓰는 첫 문장</h4><ul>${r.openers.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      <div class="wrow"><button class="btn ghost" type="button" id="sp-again">모범 답안 보고 다시 말하기</button></div></div>`;
-    const ag = $('#sp-again'); if (ag) ag.onclick = () => { $('#sp-mic').scrollIntoView({ behavior:'smooth', block:'center' }); $('#sp-how').textContent = '모범 답안을 한 번 소리 내어 읽고, 내 말로 다시 녹음해 보세요.'; };
+      ${r.rewrite ? `<h4>모범 답안</h4><p>${esc(r.rewrite)}</p>` : ''}
+      ${(r.openers || []).length ? `<h4>첫 문장 예시</h4><ul>${r.openers.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <div class="wrow"><button class="btn ghost" type="button" id="sp-again">다시 말하기</button></div></div>`;
+    const ag = $('#sp-again'); if (ag) ag.onclick = () => { $('#sp-mic').scrollIntoView({ behavior:'smooth', block:'center' }); $('#sp-how').textContent = '모범 답안을 읽고 내 말로 다시 녹음해 보세요.'; };
     if (SPH[0]) { SPH[0].ai = r.score; lsSet('mem-gym-speak', SPH); spHist(); }
   } catch (e) {
     box.innerHTML = `<p class="note">${e && e.code === 'not_granted' ? 'Claude 사용이 허용되지 않았습니다.' : e && e.code === 'rate_limited' ? '잠시 후 다시 시도해 주세요.' : 'Claude 첨삭을 받지 못했습니다. 「Claude 채팅에서 첨삭」을 이용해 보세요.'}</p>`;
@@ -1709,16 +1742,17 @@ function spCheck(){
   if (text.length < 10) { $('#sp-out').innerHTML = '<p class="note">먼저 녹음하거나 말할 내용을 적어 주세요.</p>'; return; }
   const L = spLocal(text);
   $('#sp-out').innerHTML = spLocalHTML(text, L) + '<div id="sp-ai"></div>';
-  SPH.unshift({ d:new Date().toISOString().slice(0, 10), sit:spSitText().slice(0, 60), t:text.slice(0, 300), s:L.score, secs:SP.secs || 0 }); SPH = SPH.slice(0, 20); lsSet('mem-gym-speak', SPH); spHist();
+  SPH.unshift({ m:SP.mode, d:new Date().toISOString().slice(0, 10), sit:spSitText().slice(0, 60), t:text.slice(0, 300), s:L.score, secs:SP.secs || 0 }); SPH = SPH.slice(0, 20); lsSet('mem-gym-speak', SPH); spHist();
   if (typeof haruProg === 'function') haruProg('speak');
   if (SP.sample) spAI(text);
-  else $('#sp-ai').innerHTML = '<p class="note">더 자세한 첨삭과 모범 답안은 「Claude 채팅에서 첨삭」을 누르세요. 내용이 담긴 채로 Claude 채팅이 열립니다.</p>';
+  else $('#sp-ai').innerHTML = '<p class="note">모범 답안은 「Claude 채팅」에서 받아 보세요.</p>';
 }
 function spHist(){
   $('#sp-n').textContent = SPH.length ? SPH.length + '회' : '';
-  $('#sp-list').innerHTML = SPH.map(h => `<li><b>${h.s}점${h.ai != null ? ' · Claude ' + esc(h.ai) + '점' : ''}</b> ${esc(h.sit)}<small>${h.d}${h.secs ? ' · ' + h.secs + '초' : ''} — ${esc(h.t.slice(0, 80))}…</small></li>`).join('') || '<li><small>아직 연습 기록이 없습니다.</small></li>';
+  $('#sp-list').innerHTML = SPH.map(h => `<li><b>${h.m === 'acad' ? '🎓' : '💬'} ${h.s}점${h.ai != null ? ' · Claude ' + esc(h.ai) + '점' : ''}</b> ${esc(h.sit)}<small>${h.d}${h.secs ? ' · ' + h.secs + '초' : ''} — ${esc(h.t.slice(0, 80))}…</small></li>`).join('') || '<li><small>아직 연습 기록이 없습니다.</small></li>';
 }
 $('#sp-new').addEventListener('click', () => { spNew(); $('#sp-out').innerHTML = ''; });
+document.querySelectorAll('.sp-mode button').forEach(b => b.addEventListener('click', () => { SP.mode = b.dataset.m; lsSet('mem-gym-speak-mode', SP.mode); spNew(); $('#sp-out').innerHTML = ''; }));
 $('#sp-mic').addEventListener('click', spMic);
 $('#sp-check').addEventListener('click', spCheck);
 $('#sp-clear').addEventListener('click', () => { $('#sp-text').value = ''; $('#sp-out').innerHTML = ''; $('#sp-audio').hidden = true; $('#sp-time').textContent = '0:00'; SP.secs = 0; $('#sp-mic-t').textContent = '녹음 시작'; });
@@ -1735,7 +1769,7 @@ spNew(); spHist();
     d.onFinal(({ text }) => { SP.base += ' ' + text; SP.interim = ''; spShowText(); });
     d.onState(({ state }) => { if (state === 'idle' && SP.on) spStop(); });
   }
-  $('#sp-how').textContent = d ? '녹음을 누르면 Claude 받아쓰기로 말한 내용이 적힙니다. 처음 한 번 허용을 묻습니다.' : (window.SpeechRecognition || window.webkitSpeechRecognition) ? '녹음을 누르면 말한 내용이 글로 적히고, 끝나면 내 목소리를 다시 들어 볼 수 있습니다.' : '이 브라우저는 받아쓰기를 지원하지 않아 녹음만 됩니다. 말한 내용은 직접 적어 주세요.';
+  $('#sp-how').textContent = d || window.SpeechRecognition || window.webkitSpeechRecognition ? '' : '이 브라우저는 받아쓰기가 안 돼요. 녹음 후 직접 적어 주세요.';
 })();
 
 vStats(); vSession(); fStart(); wNew(); wHist();

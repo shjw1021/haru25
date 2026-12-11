@@ -2,6 +2,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding:0}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}.tag.rv{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
 .srsnote{margin:10px 0 6px;font-size:.85rem;color:var(--muted)}
 .srsline{font-size:.88rem;color:var(--muted);margin:4px 0 12px}
+.srsline span{font-size:.78rem;opacity:.8;margin-left:4px}
 </style></head><body>
 <title>한문 훈련장</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -453,7 +454,7 @@ function srsMake(storeKey, dueKey){
 const srsDays = d => d <= 0 ? '오늘' : d === 1 ? '내일' : d + '일 뒤';
 const HS=srsMake('hanmun-srs','haru25-due-hanmun');
 const wkey=x=>'w|'+x.h+'|'+x.w, hkey=x=>'h|'+x.q, gkey=x=>'g|'+x[0];
-const srsLine=(pool,kf)=>{const c=HS.count(pool,kf);return `<p class="srsline">🔁 오늘 복습 <b>${c.due}</b>개 · 새 문제 <b>${c.fresh}</b>개 — 복습할 문제부터 먼저 나옵니다. 맞히면 1→3→7→16→35일 간격으로, 틀리면 다음 날 다시 나와요.</p>`};
+const srsLine=(pool,kf)=>{const c=HS.count(pool,kf);return `<p class="srsline">🔁 복습 <b>${c.due}</b> · 새 문제 <b>${c.fresh}</b> <span>복습부터 나와요</span></p>`};
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -487,7 +488,7 @@ function wordStart(){
     <div class="chips" role="group" aria-label="출처">${Object.entries(SRCS).map(([k,v])=>`<button class="chip" id="src-${k}" aria-pressed="${k===src}" data-src="${k}">${v} <span class="n">${k==='all'?WORDS.length:WORDS.filter(x=>srcKey(x.src)===k).length}</span></button>`).join('')}</div>
     <div class="label">문제 유형</div>
     <div class="chips" role="group" aria-label="유형">${Object.entries(MODES).map(([k,v])=>`<button class="chip" id="mode-${k}" aria-pressed="${k===mode}" data-mode="${k}">${v}</button>`).join('')}</div>
-    <p class="lead">한자 단어를 보고 읽기 고르기, 뜻과 읽기를 보고 한자 고르기, 글자 하나의 훈음 고르기를 10문제씩 풉니다. 답을 고르면 글자마다 훈과 음이 나옵니다.</p>
+    <p class="lead">읽기 · 한자 · 훈음 고르기, 한 판 10문제</p>
     ${srsLine(p,wkey)}
     <button class="btn" id="go">시작하기</button>`;
   app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;wordStart()});
@@ -517,7 +518,7 @@ function hanmunStart(){
   kind='hanmun';
   app.innerHTML=`
     <div class="label">한문 퀴즈</div>
-    <p class="lead">《논어》 구절, 뜻에 따라 음이 바뀌는 한자, 부수, 고사성어를 다룹니다. 기초 상식 퀴즈의 한문 분야 ${HANMUN.length}문제를 옮겨 왔습니다.</p>
+    <p class="lead">논어 · 다음자 · 부수 · 고사성어 ${HANMUN.length}문제</p>
     ${srsLine(HANMUN,hkey)}
     <button class="btn" id="go">시작하기</button>`;
   $('#go').onclick=()=>{round=HS.pick(HANMUN,hkey,N).map(({x,rev})=>({hm:x,tag:'한문',q:x.q,a:x.a,opts:shuffle([x.a,...x.o]),rev,key:hkey(x)}));i=0;log=[];ask()};
