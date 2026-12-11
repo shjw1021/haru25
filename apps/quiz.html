@@ -74,6 +74,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,6vw,2.5rem);l
 .tag.rv{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
 .srsnote{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
 .srsline{font-size:.88rem;color:var(--muted);margin:4px 0 12px}
+.srsline span{font-size:.78rem;opacity:.8;margin-left:4px}
 .question.def{font-size:1.05rem;line-height:1.7;text-wrap:pretty;padding:12px 14px;border-left:3px solid var(--line)}
 .srcnote{font-size:.8rem;color:var(--muted);margin:8px 0 0}
 .opt{font:inherit;text-align:left;display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--ink);cursor:pointer;min-width:0}
@@ -591,8 +592,8 @@ function start(){
       ${CATS.map(c=>{const n=c==="전체"?BANK.length:BANK.filter(x=>x.c===c).length;return `<button class="chip" id="chip-${c}" aria-pressed="${c===cat}" data-c="${esc(c)}"${n?"":" disabled"}>${esc(c)} <span class="n">${n}</span></button>`}).join("")}
     </div>
     ${cat==="경제"?`<div class="label">경제 문제 출처</div><div class="chips" role="group" aria-label="출처">${SUBS.map(s=>{const n=BANK.filter(x=>x.c==="경제"&&(s==="전체"||x.src===s)).length;return `<button class="chip sub" aria-pressed="${s===sub}" data-s="${esc(s)}">${esc(s)} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
-    <p class="lead">${cat==="경제"?"한국은행 700선과 TESAT 100선은 설명을 읽고 용어를 고르는 문제예요. 답한 뒤 해설 전문과 연관 용어가 나옵니다. ":""}${cat==="내 질문"?"이 세션에서 물어본 내용으로 만든 문제예요.":`총 ${BANK.length}문제가 준비되어 있어요. 고른 분야에서 무작위로 출제합니다.`}${MINE.length?"":" '내 질문' 분야는 질문을 하면 채워집니다."}</p>
-    ${(()=>{const c=QS.count(poolOf(),qkey);return `<p class="srsline">🔁 오늘 복습 <b>${c.due}</b>개 · 새 문제 <b>${c.fresh}</b>개 — 복습할 문제부터 먼저 나옵니다. 맞히면 1→3→7→16→35일 간격으로, 틀리면 다음 날 다시 나와요.</p>`})()}
+    <p class="lead">${cat==="경제"?"설명을 읽고 용어 고르기":cat==="내 질문"?"내가 물어본 내용으로 만든 문제":`${cat==="전체"?BANK.length:BANK.filter(x=>x.c===cat).length}문제 · 한 판 10문제`}</p>
+    ${(()=>{const c=QS.count(poolOf(),qkey);return `<p class="srsline">🔁 복습 <b>${c.due}</b> · 새 문제 <b>${c.fresh}</b> <span>복습부터 나와요</span></p>`})()}
     <button class="btn" id="go">시작하기</button>`;
   app.querySelectorAll(".chip:not(.sub)").forEach(b=>b.onclick=()=>{cat=b.dataset.c;start()});
   app.querySelectorAll(".chip.sub").forEach(b=>b.onclick=()=>{sub=b.dataset.s;start()});
