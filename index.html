@@ -154,6 +154,11 @@ nav.tabs button[aria-current="page"] .i svg{filter:none;opacity:1;transform:scal
 nav.tabs button[aria-current="page"]{color:var(--accent)}
 nav.tabs button[aria-current="page"] .i{background:var(--accent-soft)}
 
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:9;display:flex;align-items:center;gap:10px;
+  background:var(--ink);color:var(--card);border-radius:14px;padding:11px 16px;font-size:.9rem;font-weight:600;box-shadow:0 10px 30px rgb(0 0 0 / .2);transition:transform .3s ease;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;color:var(--good);flex:none}
+.toast .seal{width:28px;height:28px;font-size:.85rem;background:transparent}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ring .seal{animation:none}.ring .fgc{transition:none}.tile:hover{transform:none}}
 </style>
@@ -189,6 +194,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   </section>
 </main>
 <nav class="tabs" id="tabs" aria-label="화면"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const APPS = [
@@ -198,12 +204,14 @@ const APPS = [
   {id:'quiz',   name:'기초 상식 퀴즈', short:'상식', g:'識', file:'apps/quiz.html', tags:['과학','역사','지리','경제','지질']}
 ];
 /* 월~토: 기본 4개 + 요일별 5번째 항목 / 일요일: 가볍게 3개 */
-const BASE = [['어휘 카드 10장','words',5],['두뇌게임 4블록','memory',10],['기초 상식 퀴즈 한 판','quiz',5],['한문 퀴즈 한 판','hanmun',5]];
+/* [제목, 훈련장, 분, 자동 체크 조건(오늘 한 분량)] — 각 훈련장이 haru25-prog-날짜 에 분량을 기록한다 */
+const BASE = [['어휘 카드 10장','words',5,{words:10}],['두뇌게임 4블록','memory',10,{nback:4}],['기초 상식 퀴즈 한 판','quiz',5,{quiz:1}],['한문 퀴즈 한 판','hanmun',5,{hanmun:1}]];
 const FIFTH = {
-  1:['문장 다듬기 한 바퀴','words',5], 2:['숫자 폭 순방향·역방향 한 판씩','memory',5], 3:['문장 짓기 2문장','words',5],
-  4:['단어 한자 퀴즈 한 판','hanmun',5], 5:['패턴 순서 + 짝 맞추기','memory',5], 6:['내가 물어본 단어 10장 + 상식 「내 질문」','words',5]
+  1:['문장 다듬기 한 바퀴','words',5,{fix:1}], 2:['숫자 폭 순방향·역방향 한 판씩','memory',5,{digitF:1,digitB:1}], 3:['문장 짓기 2문장','words',5,{write:2}],
+  4:['단어 한자 퀴즈 한 판','hanmun',5,{hjword:1}], 5:['패턴 순서 + 짝 맞추기','memory',5,{corsi:1,cards:1}], 6:['내가 물어본 단어 10장 + 상식 「내 질문」','words',5,{wordsMine:10,quizMine:1}]
 };
-const SUNDAY = [['복습 대기분 먼저','review',10],['숫자 폭 순방향 한 판','memory',5],['주간 점검: 기록 비교','quiz',5]];
+const REVIEW = { rev:10 };
+const SUNDAY = [['복습 대기분 먼저','review',10,REVIEW],['숫자 폭 순방향 한 판','memory',5,{digitF:1}],['주간 점검: 상식 퀴즈 한 판으로 기록 비교','quiz',5,{quiz:1}]];
 /* 귀여운 일러스트 아이콘 (64×64). 얼굴: 점 눈 + 웃는 입 + 볼터치 */
 const FACE = (x = 32, y = 36, k = 1, eye = '#2b2d3a') => `<g transform="translate(${x} ${y}) scale(${k})"><circle cx="-6" cy="0" r="2.4" fill="${eye}"/><circle cx="6" cy="0" r="2.4" fill="${eye}"/><circle cx="-5.2" cy="-.9" r=".8" fill="#fff"/><circle cx="6.8" cy="-.9" r=".8" fill="#fff"/><path d="M-3.2 4.2 Q0 7.2 3.2 4.2" fill="none" stroke="${eye}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="-10.5" cy="4" rx="3" ry="1.9" fill="#ff8fa8" opacity=".55"/><ellipse cx="10.5" cy="4" rx="3" ry="1.9" fill="#ff8fa8" opacity=".55"/></g>`;
 const ILLU = {
@@ -235,7 +243,38 @@ const store = {
 };
 const pad = n => String(n).padStart(2, '0');
 const dkey = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
-const todayItems = d => d === 0 ? SUNDAY : [['복습 대기분 먼저','review',5], ...BASE, FIFTH[d]];
+const todayItems = d => d === 0 ? SUNDAY : [['복습 대기분 먼저','review',5,REVIEW], ...BASE, FIFTH[d]];
+const progOf = key => store.get('haru25-prog-' + key, {});
+/* 한 항목의 분량을 채웠는지: 복습은 대기분이 0이 되거나 10개를 풀면 끝 */
+function itemDone(it, prog){
+  const [, id, , req] = it; if (!req) return false;
+  if (id === 'review' && dueNow().reduce((s, x) => s + x[2], 0) === 0) return true;
+  return Object.entries(req).every(([k, n]) => (prog[k] || 0) >= n);
+}
+function itemProgress(it, prog){
+  const req = it[3]; if (!req) return '';
+  const need = Object.values(req).reduce((s, n) => s + n, 0), have = Object.entries(req).reduce((s, [k, n]) => s + Math.min(prog[k] || 0, n), 0);
+  return need > 1 && have < need ? ` · ${have}/${need}` : '';
+}
+/* 분량을 채운 항목은 자동 체크, 모두 끝나면 출석 도장. 사용자가 직접 푼 체크는 다시 자동으로 켜지 않는다 */
+function autoSync(){
+  const now = new Date(), key = dkey(now), items = todayItems(now.getDay()), prog = progOf(key);
+  let done = store.get('haru25-done-' + key, []); const off = store.get('haru25-off-' + key, []), fresh = [];
+  items.forEach((it, k) => { if (!done.includes(k) && !off.includes(k) && itemDone(it, prog)) { done.push(k); fresh.push(it[0]); } });
+  if (fresh.length) store.set('haru25-done-' + key, done);
+  const stamps = store.get('haru25-stamps', {}), had = !!stamps[key];
+  if (done.length >= items.length) stamps[key] = 1; else delete stamps[key];
+  store.set('haru25-stamps', stamps);
+  return { fresh, stamped: !had && !!stamps[key] };
+}
+let toastT = 0;
+function toast(html){ const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+function syncAndNotify(){
+  const r = autoSync();
+  if (r.stamped) toast('<span class="seal">出</span> 오늘 학습 완료! 출석 도장을 찍었어요');
+  else if (r.fresh.length) toast(`${CHECK} ${r.fresh.join(', ')} 완료!`);
+  if (!$('#home').hidden) renderToday();
+}
 /* 각 훈련장이 저장해 둔 오늘 복습할 개수 (간격 반복: 1→3→7→16→35일) */
 const DUE = [['words','어휘','haru25-due-words'],['quiz','상식','haru25-due-quiz'],['hanmun','한문','haru25-due-hanmun'],['memory','이름','haru25-due-names']];
 const srsDue = k => { const t = new Date(); t.setHours(0, 0, 0, 0); const day = Math.round(t.getTime() / 864e5); return Object.values(store.get(k, {})).filter(r => r && r.d <= day).length; };
@@ -273,14 +312,15 @@ function renderHero(){
   $('#go-wrap').innerHTML = `<button class="go" type="button" data-open="${target}"><span>${next ? '이어서 하기' : '시작하기'} · ${t}<small>${id === 'review' ? reviewSub() : byId(id).name}</small></span>${ARROW}</button>`;
 }
 function renderToday(){
-  const now = new Date(), d = now.getDay(), key = dkey(now);
+  autoSync();
+  const now = new Date(), d = now.getDay(), key = dkey(now), prog = progOf(key);
   const items = todayItems(d);
   const done = store.get('haru25-done-' + key, []);
   const total = items.reduce((s, x) => s + x[2], 0);
-  $('#today-sub').textContent = `${items.length}개 · ${total}분`;
+  $('#today-sub').textContent = `${items.length}개 · ${total}분 · 다 하면 자동 체크`;
   $('#sec-today').innerHTML = `<ol class="tasks">${items.map(([t, id, m], k) => {
     const target = id === 'review' ? reviewTarget() : id, isDone = done.includes(k);
-    const sub = id === 'review' ? reviewSub() : byId(id).short + ' · ' + m + '분';
+    const sub = (id === 'review' ? reviewSub() : byId(id).short + ' · ' + m + '분') + (isDone ? '' : itemProgress(items[k], prog));
     return `<li class="${isDone ? 'done' : ''}">
       <button class="chk" type="button" data-done="${k}" aria-pressed="${isDone}" aria-label="${t} 완료 표시">${isDone ? CHECK : ''}</button>
       <button class="txt" type="button" data-open="${target}"><b>${t}${id === 'review' && !isDone && dueNow().some(x => x[2]) ? '<span class="badge">먼저</span>' : ''}</b><small>${sub}</small></button>
@@ -290,7 +330,9 @@ function renderToday(){
 function toggleDone(k){
   const now = new Date(), key = dkey(now), items = todayItems(now.getDay());
   let done = store.get('haru25-done-' + key, []);
-  done = done.includes(k) ? done.filter(x => x !== k) : [...done, k];
+  let off = store.get('haru25-off-' + key, []);
+  if (done.includes(k)) { done = done.filter(x => x !== k); off = [...new Set([...off, k])]; } else { done = [...done, k]; off = off.filter(x => x !== k); }
+  store.set('haru25-off-' + key, off);
   store.set('haru25-done-' + key, done);
   const stamps = store.get('haru25-stamps', {});
   if (done.length >= items.length) stamps[key] = 1; else delete stamps[key];
@@ -357,6 +399,8 @@ document.addEventListener('click', e => {
   if (b && !b.disabled){ const id = b.dataset.open; if (location.hash.slice(1) === id) show(id); else location.hash = id; }
 });
 window.addEventListener('hashchange', route);
+/* 훈련장(iframe)이 분량을 기록하면 바로 체크하고 알려 준다 */
+window.addEventListener('storage', e => { if (e.key && (e.key.startsWith('haru25-prog-') || e.key.endsWith('-srs') || e.key.startsWith('haru25-due') || e.key === 'mem-gym-vocab' || e.key === 'mem-gym-names')) syncAndNotify(); });
 /* 앱 안의 페이지가 다른 훈련장으로 가는 링크를 누르면 탭을 바꾼다 */
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.open) location.hash = e.data.open; });
 /* 날짜가 바뀐 뒤 다시 열면 오늘 기준으로 새로 그린다 */

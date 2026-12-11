@@ -150,6 +150,21 @@ footer a{color:var(--accent)}
 </div>
 
 <script>
+/* 하루 25분 앱: 오늘 한 분량을 기록해 홈의 「오늘의 학습」이 자동으로 체크되게 한다 */
+function haruProg(k, n){
+  try {
+    const d = new Date(), key = 'haru25-prog-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const o = JSON.parse(localStorage.getItem(key) || '{}') || {}; o[k] = (o[k] || 0) + (n || 1); localStorage.setItem(key, JSON.stringify(o));
+  } catch (e) {}
+}
+/* Enter: 답을 고른 뒤에는 「다음」으로 넘어간다 */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,button')) return;
+  const nx = ['#next', '#v-next', '#f-next', '#c-next'].map(s => document.querySelector(s)).find(b => b && !b.disabled && b.offsetParent !== null);
+  if (nx) { e.preventDefault(); nx.click(); }
+});
+
 /* ===== 떠올려 보기: 유의어·반의어·관련 내용을 읽기 전에 직접 떠올려 입력 ===== */
 const drEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const drKey = s => String(s || '').replace(/\(.*?\)|（.*?）/g, '').replace(/[\s·・,.~「」『』"'’‘]/g, '').replace(/(하다|되다|이다)$/, '').toLowerCase();
@@ -172,7 +187,7 @@ function drillHTML(groups){
     if (g.kind === 'words') {
       h += `<div class="dr-g" data-items="${drEsc(JSON.stringify(g.items))}"><p class="dr-h">${drEsc(g.label)} <span class="dr-c">0 / ${g.items.length}</span></p>
         <div class="dr-slots">${g.items.map((w, i) => `<span class="dr-slot" data-i="${i}">${drMask(w)}</span>`).join('')}</div>
-        <div class="dr-row"><input class="dr-in" placeholder="떠오르는 ${drEsc(g.label)} 입력 후 Enter" autocomplete="off" enterkeyhint="done"><button type="button" class="dr-b dr-ok">확인</button></div>
+        <div class="dr-row"><input class="dr-in" placeholder="떠오르는 ${drEsc(g.label)} 입력 · 빈칸에서 Enter는 정답 채우기" autocomplete="off" enterkeyhint="done"><button type="button" class="dr-b dr-ok">확인</button></div>
         <div class="dr-row"><button type="button" class="dr-b dr-hint">첫 글자 힌트</button><button type="button" class="dr-b dr-show">정답 보기</button><span class="dr-m"></span></div></div>`;
     } else {
       const rows = g.items.map(t => { const sp = drSplitRel(t); return sp ? { t, a:sp[0], b:sp[1] } : { t }; });
@@ -219,7 +234,15 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   const inp = e.target.closest && e.target.closest('.dr-in'); if (!inp || e.key !== 'Enter' || e.isComposing) return;
   e.preventDefault(); e.stopPropagation();
-  const row = inp.closest('.dr-cz') || inp.closest('.dr-g'); const ok = row.querySelector('.dr-ok'); if (ok) ok.click();
+  const row = inp.closest('.dr-cz') || inp.closest('.dr-g');
+  if (!inp.value.trim()) {
+    /* 빈칸에서 Enter: 정답을 하나씩 자동으로 채워 보여 준다 */
+    if (row.classList.contains('dr-cz')) { inp.value = row.dataset.a; const sh = row.querySelector('.dr-show'); if (sh) sh.click(); return; }
+    const items = JSON.parse(row.dataset.items), s = row.querySelector('.dr-slot:not(.on):not(.shown)');
+    if (s) { s.textContent = items[+s.dataset.i]; s.classList.add('shown'); const m = row.querySelector('.dr-m'); if (m) { m.textContent = '정답을 채웠어요. 소리 내어 한 번 읽어 보세요.'; m.className = 'dr-m'; } }
+    return;
+  }
+  const ok = row.querySelector('.dr-ok'); if (ok) ok.click();
 }, true);
 (() => { const st = document.createElement('style'); st.textContent = `
 .dr{display:grid;gap:12px;margin-top:4px;text-align:left}
@@ -523,6 +546,7 @@ function srsMake(storeKey, dueKey){
     left: k => db[k] ? db[k].d - today() : null,
     /* 답을 기록하고 다음 복습까지 남은 날 수를 돌려준다 */
     rec(k, ok){
+      if (S.isDue(k)) haruProg('rev');
       const r = db[k] || { b:0, d:0, n:0 };
       r.b = ok ? Math.min(r.b + 1, INT.length - 1) : 0;
       r.d = today() + (ok ? INT[r.b] : 1); r.n++; db[k] = r; save(); S.publish();
@@ -609,6 +633,7 @@ function choose(k){
   const n=document.getElementById("next");n.onclick=()=>{last?finish():(i++,ask())};n.focus();
 }
 function finish(){
+  haruProg('quiz'); if(cat==="내 질문")haruProg('quizMine');
   const right=log.filter(l=>l.ok).length,pts=Math.round(right/log.length*100);
   const b=getBest(),isNew=b[cat]==null||pts>b[cat];if(isNew){b[cat]=pts;setBest(b)}
   const msg=pts===100?"만점입니다!":pts>=80?"상식이 탄탄하네요.":pts>=50?"절반은 넘겼어요. 한 판 더?":"해설을 읽고 다시 도전해 보세요.";
