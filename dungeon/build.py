@@ -21,7 +21,7 @@ SCRUB = [
 HEAD = ('<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#fff3c9">'
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-title" content="시험 던전"><title>시험 던전</title>'
-        '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">')
+        '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/favicon-64.png" sizes="64x64"><link rel="icon" href="icons/icon-192.png" sizes="192x192">')
 
 
 def scrub(s):
