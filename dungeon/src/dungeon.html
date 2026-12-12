@@ -520,6 +520,59 @@ input,textarea,select{border:2px solid var(--ink)!important;border-radius:12px!i
 .tsrow{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;font-size:13.5px;font-weight:700}
 .tsbar{height:14px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}.tsbar i{display:block;height:100%}
 .tweak{display:flex;flex-direction:column;gap:8px}.tweak .qbtn b{font-size:15px;overflow-wrap:anywhere;word-break:break-all}.tweak .qbtn{width:100%}.tweak .qi{font-size:12px;font-weight:800}
+
+/* ══ 파스텔 톤 ══ */
+:root{--ink:#5f5883;--fg:#3e3860;--muted:#8a84a6;--paper:#fdf9ff;
+  --sky:#c4e3fb;--mint:#c3efdd;--sun:#ffe7a6;--coral:#ffcabe;--pink:#ffd2e6;--grape:#ddd2fb;--lime:#ddf2bd;--teal:#bfe9ef;--orange:#ffd9b8;
+  --sh:3px 3px 0 #ddd4f6;--sh-sm:2px 2px 0 #e3dbf8;--soft:rgba(95,88,131,.45)}
+body{background-color:#fdf9ff;background-image:radial-gradient(rgba(150,135,200,.10) 1.2px,transparent 1.3px),radial-gradient(circle at 8% 0%,#ffe9f4 0,transparent 40%),radial-gradient(circle at 100% 12%,#e6f4ff 0,transparent 42%),radial-gradient(circle at 50% 110%,#eafaf0 0,transparent 46%)}
+.player,.panel,.rangebar,.tabs{border:2px solid var(--soft)!important;box-shadow:4px 4px 0 #e4dcf8!important}
+.player{background:linear-gradient(135deg,#fff6dc,#ffeef5 55%,#ecf6ff)!important}
+.btn,.qbtn,.boss,.qcard,.drill,.tintro,.tscore,.imp,.oxb{border-color:var(--soft)!important}
+.btn,.qbtn,.qcard,.drill,.tintro,.tscore,.imp,.oxb{box-shadow:3px 3px 0 #ddd4f6!important}
+.btn:hover:not([disabled]),.qbtn:hover{box-shadow:4px 4px 0 #d3c8f3!important}
+.chip,.seg button,.opt,.tab .ti,.tab[aria-selected="true"],.synctoggle,.drop,.chipbtn,.deepbtn,.conf button,.clue,.exp,.tfb,.drdone,.item,.mon,.stat,.note,.rcard,.nitem,.loot,.dump,.lifeitem,.scene,.mywhy,.lv,.bar,.tbar,.rprog,.tsbar,.tbar2 i,.tstep,.drtag,.drdots i,.tag,.qmeta span,.opt .k,input,textarea,select{border-color:var(--soft)!important}
+.btn{background:var(--coral)!important}.btn.ghost{background:#fff!important}
+.seg button[aria-pressed="true"]{background:var(--sun)!important}
+.tab[aria-selected="true"]{box-shadow:2px 2px 0 #e3dbf8!important}
+.lv{background:var(--sun)}
+.bar>i{background:repeating-linear-gradient(-45deg,#ffe7a6 0 8px,#ffd77a 8px 16px)}
+.bar.hp>i{background:repeating-linear-gradient(-45deg,#ffc9d3 0 8px,#ffa9ba 8px 16px)}
+.tbar>i{background:repeating-linear-gradient(-45deg,#c3efdd 0 8px,#9fe2c9 8px 16px)}
+.opt.right{background:#e3f8ee!important;box-shadow:inset 0 0 0 2px #9fe2c9,var(--sh-sm)!important}.opt.wrong{background:#ffeef1!important}
+.exp{border-left-color:#9fe2c9!important}.exp.bad{border-left-color:#ffb3c1!important}
+.t1{--tc:#eaf5ff}.t2{--tc:#ffe9e3}.t3{--tc:#fff6d8}.t4{--tc:#e7f9f1}.t5{--tc:#ffedf6}.t6{--tc:#fff0dc}.t7{--tc:#f2edff}.t8{--tc:#e6f8ea}.t9{--tc:#fff5cc}.t10{--tc:#e6f4ff}
+.chips .chip:nth-child(1){background:#fff6d8}.chips .chip:nth-child(2){background:#ffece6}.chips .chip:nth-child(3){background:#eaf5ff}.chips .chip:nth-child(4){background:#e7f9f1}
+.oxb.o{background:#eaf5ff;color:#4b88c4}.oxb.x{background:#ffeef1;color:#d9667f}
+.combo{color:#ff9f8a;-webkit-text-stroke:1px var(--soft)}.float{color:#ffd77a;-webkit-text-stroke:1px var(--soft)}
+.monsterbox svg{filter:drop-shadow(3px 4px 0 rgba(160,145,210,.25))}
+.herohead h2{background:linear-gradient(transparent 60%,#ffe3dc 60%)}
+.imp-ans{background:linear-gradient(transparent 55%,#ffe7a6 55%)}
+.rbody strong{background:linear-gradient(transparent 58%,#fff0b8 58%)}
+.drop.right{background:#c3efdd!important}.drop.wrong{background:#ffdbe2!important}
+
+/* ══ 보스: 간결한 아이콘 타일 ══ */
+.bosses.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.boss.tile{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:10px 6px 8px!important;text-align:center;min-height:0!important;border-radius:16px!important;border-width:2px!important;box-shadow:2px 2px 0 #e3dbf8!important;background:color-mix(in srgb,var(--cc,#ddd2fb) 45%,#fff)!important}
+.boss.tile:hover{transform:translateY(-2px)!important;box-shadow:3px 4px 0 #d3c8f3!important}
+.boss.tile .mav{width:46px!important;height:46px!important;border-radius:50%!important;border:0!important;background:#fff!important;display:grid;place-items:center;margin-bottom:3px}
+.boss.tile .tlab{font-weight:800;font-size:13.5px;color:var(--fg);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boss.tile .ttop{font-size:11px;color:var(--muted);line-height:1.25;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.boss.tile .tnum{font-size:10.5px;color:var(--muted)}
+.boss.tile.cleared{background:repeating-linear-gradient(135deg,#eefaf4 0 8px,#f7fdfa 8px 16px)!important}
+.boss.tile.cleared .mav{background:#e3f8ee!important}
+.rdot{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--soft)}.rdot.m{background:#c4e3fb}.rdot.f{background:#ffc6ba}
+.boss.tile .rdot{position:absolute;top:7px;left:7px}
+.tok{position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;background:#bfeedc;border:1.5px solid var(--soft);font-size:11px;font-weight:800;display:grid;place-items:center;color:#2f7d62}
+.tok.s{position:static;display:inline-grid}
+.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;font-weight:700;color:var(--fg)}.legend span{display:inline-flex;align-items:center;gap:5px}
+@media (max-width:420px){.bosses.tiles{grid-template-columns:repeat(3,1fr)}}
+
+.bosses.tiles{grid-template-columns:repeat(auto-fill,minmax(min(96px,100%),1fr))}.boss.tile{min-width:0!important;width:auto!important}
+@media (max-width:480px){.bosses.tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.seg button[data-c="F_ESS4137"]{--cc:#bfe0fb}.seg button[data-c="F_WS"]{--cc:#c3efdd}.seg button[data-c="F_FM"]{--cc:#bfe9ef}.seg button[data-c="F_FG"]{--cc:#ffd9b8}.seg button[data-c="F_SD"]{--cc:#ffd2e5}.seg button[data-c="F_ETC"]{--cc:#ddd2fb}
+.seg button[data-c^="F_"]{background:color-mix(in srgb,var(--cc) 40%,#fff)!important}.seg button[data-c^="F_"][aria-pressed="true"]{background:var(--cc)!important}
+.qbtn.go{background:color-mix(in srgb,var(--cc) 55%,#fff)}
 </style>
 
 <div class="wrap">
@@ -948,26 +1001,26 @@ const findLecture=(code,lec)=>{const hit=l=>l.alias?l.alias.includes(code+"|"+le
 const bossRec=l=>(l.alias||[l.course+"|"+l.lec]).map(k=>S.bosses[k]).filter(Boolean).sort((a,b)=>(b.wins||0)-(a.wins||0))[0];
 
 /* ---------- monster art (procedural) ---------- */
-const HUES=["#ff8f7a","#6fd3b1","#ff9ec7","#ffd166","#7cc4f5","#b39cf2","#b8e07a"];
+const HUES=["#ffc6ba","#bfeedc","#ffd2e6","#ffe7a6","#c4e3fb","#dcd1fc","#d9f1b6"];
 const INK="#2b2547";
 function monster(seed,{size=100,mood="ok",boss=false,color}={}){
   const h=hash(String(seed)),c=color||HUES[h%7],c2=HUES[((h>>3)%7+(color?2:1))%7];
   const w=boss?44:38+(h>>5)%8, bump=(h>>9)%3, eyes=1+((h>>12)%3), horn=(h>>15)%3;
   let body;
-  if(bump===0) body=`<ellipse cx="50" cy="58" rx="${w}" ry="${w-6}" fill="${c}" stroke="#2b2547" stroke-width="3.2" stroke-linejoin="round"/>`;
-  else if(bump===1) body=`<path d="M${50-w} 90 Q${50-w} ${22} 50 ${20} Q${50+w} ${22} ${50+w} 90 Z" fill="${c}" stroke="#2b2547" stroke-width="3.2" stroke-linejoin="round"/>`;
-  else body=`<rect x="${50-w}" y="26" width="${w*2}" height="64" rx="22" fill="${c}" stroke="#2b2547" stroke-width="3.2" stroke-linejoin="round"/>`;
+  if(bump===0) body=`<ellipse cx="50" cy="58" rx="${w}" ry="${w-6}" fill="${c}" stroke="#6b6390" stroke-width="3.2" stroke-linejoin="round"/>`;
+  else if(bump===1) body=`<path d="M${50-w} 90 Q${50-w} ${22} 50 ${20} Q${50+w} ${22} ${50+w} 90 Z" fill="${c}" stroke="#6b6390" stroke-width="3.2" stroke-linejoin="round"/>`;
+  else body=`<rect x="${50-w}" y="26" width="${w*2}" height="64" rx="22" fill="${c}" stroke="#6b6390" stroke-width="3.2" stroke-linejoin="round"/>`;
   let horns="";
-  if(horn===1||boss) horns=`<path d="M32 30 L26 8 L42 26Z M68 30 L74 8 L58 26Z" fill="${c2}" stroke="#2b2547" stroke-width="3" stroke-linejoin="round"/>`;
-  else if(horn===2) horns=`<line x1="50" y1="22" x2="50" y2="32" stroke="#2b2547" stroke-width="3"/><circle cx="50" cy="16" r="6.5" fill="${c2}" stroke="#2b2547" stroke-width="3"/>`;
+  if(horn===1||boss) horns=`<path d="M32 30 L26 8 L42 26Z M68 30 L74 8 L58 26Z" fill="${c2}" stroke="#6b6390" stroke-width="3" stroke-linejoin="round"/>`;
+  else if(horn===2) horns=`<line x1="50" y1="22" x2="50" y2="32" stroke="#6b6390" stroke-width="3"/><circle cx="50" cy="16" r="6.5" fill="${c2}" stroke="#6b6390" stroke-width="3"/>`;
   let eye="";const ys=48;
   const xs=eyes===1?[50]:eyes===2?[38,62]:[32,50,68];
-  for(const x of xs){eye+=`<circle cx="${x}" cy="${ys}" r="8.5" fill="#fff" stroke="#2b2547" stroke-width="2.6"/>`+
-    (mood==="ko"?`<path d="M${x-4} ${ys-4} l8 8 M${x+4} ${ys-4} l-8 8" stroke="var(--fg)" stroke-width="2.4"/>`:`<circle cx="${x+1}" cy="${ys+1}" r="4" fill="#2b2547"/><circle cx="${x+2.4}" cy="${ys-.6}" r="1.3" fill="#fff"/>`)}
+  for(const x of xs){eye+=`<circle cx="${x}" cy="${ys}" r="8.5" fill="#fff" stroke="#6b6390" stroke-width="2.6"/>`+
+    (mood==="ko"?`<path d="M${x-4} ${ys-4} l8 8 M${x+4} ${ys-4} l-8 8" stroke="var(--fg)" stroke-width="2.4"/>`:`<circle cx="${x+1}" cy="${ys+1}" r="4" fill="#6b6390"/><circle cx="${x+2.4}" cy="${ys-.6}" r="1.3" fill="#fff"/>`)}
   const mouth=mood==="ko"?`<path d="M40 72 Q50 66 60 72" stroke="var(--fg)" stroke-width="3" fill="none"/>`:
     mood==="hit"?`<ellipse cx="50" cy="72" rx="7" ry="5" fill="var(--fg)"/>`:
     `<path d="M38 68 Q50 ${78+(h%5)} 62 68" stroke="var(--fg)" stroke-width="3" fill="none"/>`+((h>>18)%2?`<path d="M44 69 l3 5 l3-5 M53 69 l3 5 l3-5" fill="var(--surface)"/>`:"");
-  const cheek=mood==="ko"?"":`<ellipse cx="${xs.length===1?34:24}" cy="62" rx="5" ry="3" fill="#ff6f91" opacity=".35"/><ellipse cx="${xs.length===1?66:76}" cy="62" rx="5" ry="3" fill="#ff6f91" opacity=".35"/>`;
+  const cheek=mood==="ko"?"":`<ellipse cx="${xs.length===1?34:24}" cy="62" rx="5" ry="3" fill="#ff6f91" opacity=".45"/><ellipse cx="${xs.length===1?66:76}" cy="62" rx="5" ry="3" fill="#ff6f91" opacity=".45"/>`;
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible">${horns}${body}${cheek}${eye}${mouth}</svg>`;
 }
 const BOSS_KIND=["골렘","드래곤","리치","히드라","가고일","슬라임 킹","미노타우로스","크라켄"];
@@ -1701,7 +1754,7 @@ function fixCourse(allowAll){const v=visCourses();if(ui.course==="ALL"?!allowAll
 function bindCourse(id,rerender){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{ui.course=b.dataset.c;saveUI();rerender()})}
 
 /* Dungeon */
-const CCOL={ESS4137:"#7cc4f5",WS:"#6fd3b1",FM:"#5ec9d6",FG:"#ffad66",SD:"#ff9ec7",ETC:"#b39cf2"};
+const CCOL={ESS4137:"#bfe0fb",WS:"#c3efdd",FM:"#bfe9ef",FG:"#ffd9b8",SD:"#ffd2e5",ETC:"#ddd2fb"};
 const cc=code=>CCOL[baseOf(code)]||"#b39cf2";
 const HP_BY={"하":6,"중":8,"상":10,"혼합":8};
 function viewDungeon(){
@@ -1715,10 +1768,11 @@ function viewDungeon(){
   <div class="row" style="justify-content:space-between"><div><div class="label">과목</div>${courseSeg("cseg")}</div>
   <div><div class="label">난이도</div><div class="seg" id="lseg">${["하","중","상","혼합"].map(l=>`<button data-l="${l}" aria-pressed="${ui.lvl===l}">${l}</button>`).join("")}</div></div></div>
   <div class="row"><span class="chip">처치 <b>${cleared}</b> / ${lecs.length}</span></div>
-  <div class="bosses">${lecs.map(l=>{const rec=bossRec(l);const nm=bossName(l.course,l.lec,l.title);const m=/^(.*?)(\.[A-Za-z0-9]{1,4})?$/.exec(nm);const sub=String(l.title||"").replace(/^📁\s*/,"");return `<button class="boss ${rec?.wins?"cleared":""}" data-lec="${esc(l.lec)}" data-course="${esc(l.course)}" style="--cc:${cc(l.course)}">
-    <span class="mav">${monster(l.course+l.lec,{size:46,boss:true,mood:rec?.wins?"ko":"ok"})}</span>
-    <span class="binfo"><span class="bn">${esc(m[1]||nm)}${m[2]?`<span class="ext">${esc(m[2])}</span>`:""}</span>${sub&&qNorm(sub)!==qNorm(nm)?`<span class="bs">${esc(sub)}</span>`:""}
-    <span class="bmeta">${ui.range==="all"?`<span class="tag ${rangeOf(l.course)==="final"?"t-final":"t-mid"}">${rangeOf(l.course)==="final"?"기말":"중간"}</span>`:""}<span>${l.qs.length}문제</span>${rec?.wins?`<span class="tag t-win">✓ ${rec.wins}</span>`:""}</span></span></button>`}).join("")||`<p class="muted">이 과목의 문제가 아직 없습니다.</p>`}</div>`;
+  ${ui.range==="all"?`<div class="legend"><span><i class="rdot m"></i>중간</span><span><i class="rdot f"></i>기말</span><span><b class="tok s">✓</b>처치</span><span class="muted">타일을 누르면 노트 → 전투</span></div>`:""}<div class="bosses tiles">${lecs.map(l=>{const rec=bossRec(l);const nm=bossName(l.course,l.lec,l.title);const m=/^(.*?)(\.[A-Za-z0-9]{1,4})?$/.exec(nm);const sub=String(l.title||"").replace(/^📁\s*/,"");const lm=/lecture_(\d+)/i.exec(nm)||/^FM(\d+)/.exec(nm)||/Class\s?(\d+(?:_\d)?)/i.exec(nm);const short=(String(l.lec).length<=8?String(l.lec):lm?(/^FM/.test(nm)?"FM":/Class/i.test(nm)?"C":"L")+lm[1].replace("_","-"):(m[1]||nm).slice(0,9)+"…").replace(/^Lab(\d)/,"Lab $1");const topic=sub&&qNorm(sub)!==qNorm(nm)?sub:(m[1]||nm);const fin=rangeOf(l.course)==="final";
+    return `<button class="boss tile ${rec?.wins?"cleared":""}" data-lec="${esc(l.lec)}" data-course="${esc(l.course)}" style="--cc:${cc(l.course)}" title="${esc(nm)}${sub?" · "+esc(sub):""}">
+    ${ui.range==="all"?`<span class="rdot ${fin?"f":"m"}" title="${fin?"기말":"중간"}"></span>`:""}${rec?.wins?`<span class="tok">✓</span>`:""}
+    <span class="mav">${monster(l.course+l.lec,{size:38,boss:true,mood:rec?.wins?"ko":"ok"})}</span>
+    <span class="tlab">${esc(short)}</span><span class="ttop">${esc(topic)}</span><span class="tnum">${l.qs.length}문제</span></button>`}).join("")||`<p class="muted">이 과목의 문제가 아직 없습니다.</p>`}</div>`;
   bindCourse("cseg",viewDungeon);
   document.querySelectorAll("#lseg button").forEach(b=>b.onclick=()=>{ui.lvl=b.dataset.l;saveUI();viewDungeon()});
   document.querySelectorAll(".boss").forEach(b=>b.onclick=()=>showPrep(b.dataset.course,b.dataset.lec,"boss"));
