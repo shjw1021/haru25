@@ -580,6 +580,10 @@ body{background-color:#fdf9ff;background-image:radial-gradient(rgba(150,135,200,
 .bgh small{font-family:inherit;font-size:12px;color:var(--muted);background:#fff;border:1.5px solid var(--soft);border-radius:999px;padding:1px 8px}
 .bgh::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--gc) 0 8px,transparent 8px 14px)}
 .bgroup .boss.tile{background:color-mix(in srgb,var(--gc) 50%,#fff)!important}
+
+.lifewrap{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:4px}.lifewrap .lifelist{max-height:none}
+.bgroup .notelist,.bgroup .dex{margin:0}
+select optgroup{font-weight:800;color:#5f5883}
 </style>
 
 <div class="wrap">
@@ -905,9 +909,9 @@ function viewNotes(){
   $("#stage").innerHTML=`<div><h2>학습 노트</h2><p class="muted">퀴즈 전에 읽는 파일별 노트</p></div>
   <div><div class="label">과목</div>${courseSeg("nseg")}</div>
   ${my?`<details class="mynote"><summary>✍ 내 수업 필기 (26-2 수업 문서)</summary><article class="note">${mdHTML(my)}</article></details>`:""}
-  <div class="notelist">${lecs.map(l=>{const n=noteFor(l.course,l.lec,l.title),src=srcFile(l.course,l.lec,l.title);return `<button class="nitem" data-course="${esc(l.course)}" data-lec="${esc(l.lec)}">
+  ${lecs.length?groupSections(lecs,asL,l=>{const n=noteFor(l.course,l.lec,l.title),src=srcFile(l.course,l.lec,l.title);return `<button class="nitem" data-course="${esc(l.course)}" data-lec="${esc(l.lec)}">
     <span class="nicon">${n?"📖":"📄"}</span><span><span class="nn">${esc(src.name)}</span><br><span class="bs">${esc(l.title||l.lec)}</span></span>
-    <span class="badge ${n?"":"ghost"}">${n?(n.src==="doc"?"노트 있음":"AI 노트"):"노트 만들기"}</span></button>`}).join("")||`<p class="muted">이 과목의 강의가 아직 없습니다.</p>`}</div>`;
+    <span class="badge ${n?"":"ghost"}">${n?(n.src==="doc"?"노트 있음":"AI 노트"):"노트 만들기"}</span></button>`},"notelist"):`<p class="muted">이 과목의 강의가 아직 없습니다.</p>`}`;
   bindCourse("nseg",viewNotes);
   document.querySelectorAll(".nitem").forEach(b=>b.onclick=()=>showPrep(b.dataset.course,b.dataset.lec,"notes"));
 }
@@ -1549,7 +1553,7 @@ function viewLife(){
   $("#stage").innerHTML=`<div><h2>실생활 판단</h2><p class="muted">배운 원리로 일상·현장 상황을 판단해 보세요 · 틀리면 도감에 등록</p></div>
    <div class="segrow"><div class="seg" id="lseg2"><button data-c="ALL" aria-pressed="${lf.course==="ALL"}">전 과목</button>${visCourses().filter(c=>BANK.some(q=>q.kind==="생활"&&inSel(q.course,c.code))).map(c=>`<button data-c="${c.code}" aria-pressed="${lf.course===c.code}">${c.name}</button>`).join("")}</div></div>
    <div class="row"><span class="chip">상황 <b>${pool.length}</b></span><span class="chip">맞혀 본 것 <b>${pool.filter(q=>S.lifeOk?.[q.id]).length}</b></span></div>
-   <div class="lifelist">${pool.slice(0,60).map(q=>`<div class="lifeitem"><span class="lfile">${esc(srcFile(q.course,q.lec,q.lecTitle).name)}</span><span>${esc(q.scene.length>70?q.scene.slice(0,70)+"…":q.scene)}</span>${S.lifeOk?.[q.id]?`<span class="lok">✓</span>`:""}</div>`).join("")}</div>
+   <div class="lifewrap">${groupSections(pool,asL,q=>`<div class="lifeitem"><span class="lfile">${esc(srcFile(q.course,q.lec,q.lecTitle).name)}</span><span>${esc(q.scene.length>70?q.scene.slice(0,70)+"…":q.scene)}</span>${S.lifeOk?.[q.id]?`<span class="lok">✓</span>`:""}</div>`,"lifelist")}</div>
    <div class="row"><button class="btn" id="lifeGo" ${pool.length?"":"disabled"}>상황 ${Math.min(pool.length,10)}개 풀기</button></div>`;
   document.querySelectorAll("#lseg2 button").forEach(b=>b.onclick=()=>{lf.course=b.dataset.c;viewLife()});
   $("#lifeGo").onclick=()=>{const fresh=pool.filter(q=>!S.lifeOk?.[q.id]);lf.deck=shuffle(fresh.length>=5?fresh:pool).slice(0,10);lf.i=0;lf.right=0;lifeNext()};
@@ -1776,6 +1780,16 @@ function bossGroup(l){const n=(bossName(l.course,l.lec,l.title)+" "+(l.lec||"")+
   return "etc"}
 const bossNum=l=>{const m=/(\d+)(?:[_-](\d+))?/.exec(String(l.lec||"")+" "+bossName(l.course,l.lec,l.title));return m?(+m[1])*10+(+(m[2]||0)):1e6};
 const bossOrder=(a,b)=>bossNum(a)-bossNum(b)||String(a.lec).localeCompare(String(b.lec),"ko");
+/* 파일 이름 종류별 묶기 + 번호 오름차순 (모든 탭 공통) */
+const asL=x=>({course:x.course,lec:x.lec,title:x.title!==undefined?x.title:x.lecTitle});
+const fileOrder=(a,b)=>baseOf(a.course).localeCompare(baseOf(b.course))||bossOrder(a,b);
+function groupSections(items,toL,render,cls){
+  return BGROUPS.map(g=>{const xs=items.filter(x=>bossGroup(toL(x))===g.k).sort((a,b)=>fileOrder(toL(a),toL(b)));if(!xs.length)return "";
+    return `<section class="bgroup" style="--gc:${g.c}"><h3 class="bgh"><span class="bgi">${g.i}</span>${g.t}<small>${xs.length}</small></h3><div class="${cls}">${xs.map(render).join("")}</div></section>`}).join("")}
+function fileOptions(lecs,sel,allLabel){
+  const multi=new Set(lecs.map(l=>baseOf(l.course))).size>1;
+  return `<option value="ALL">${allLabel}</option>`+BGROUPS.map(g=>{const xs=lecs.filter(l=>bossGroup(asL(l))===g.k).sort((a,b)=>fileOrder(asL(a),asL(b)));if(!xs.length)return "";
+    return `<optgroup label="${g.i} ${g.t}">${xs.map(l=>`<option value="${esc(l.k)}" ${sel===l.k?"selected":""}>${esc((multi?courseName(l.course)+" · ":"")+srcFile(l.course,l.lec,l.title).name)}</option>`).join("")}</optgroup>`}).join("")}
 const CCOL={ESS4137:"#bfe0fb",WS:"#c3efdd",FM:"#bfe9ef",FG:"#ffd9b8",SD:"#ffd2e5",ETC:"#ddd2fb"};
 const cc=code=>CCOL[baseOf(code)]||"#b39cf2";
 const HP_BY={"하":6,"중":8,"상":10,"혼합":8};
@@ -1989,7 +2003,7 @@ function runAttack(key){
 function viewDex(){
   fixCourse(true);
   const entries=Object.entries(S.dex).filter(([id])=>byId[id]).filter(([id])=>ui.course==="ALL"?inRange(byId[id].course):inSelQ(byId[id],ui.course)).sort((a,b)=>(a[1].caught-b[1].caught)||(b[1].w-a[1].w));
-  const gm=new Map();for(const [id] of entries){const q=byId[id];const k=folderOf(q.course)+"|"+qNorm(monName(id));if(!gm.has(k))gm.set(k,{name:monName(id),ids:[],seen:new Set()});const g=gm.get(k),n=qNorm(q.q);if(g.seen.has(n))continue;g.seen.add(n);g.ids.push(id)}
+  const gm=new Map();for(const [id] of entries){const q=byId[id];const k=folderOf(q.course)+"|"+qNorm(monName(id));if(!gm.has(k))gm.set(k,{name:monName(id),ids:[],seen:new Set(),l:{course:q.course,lec:q.lec,title:q.lecTitle}});const g=gm.get(k),n=qNorm(q.q);if(g.seen.has(n))continue;g.seen.add(n);g.ids.push(id)}
   const groups=[...gm.values()].sort((a,b)=>b.ids.filter(id=>!S.dex[id].caught).length-a.ids.filter(id=>!S.dex[id].caught).length);
   const uniq=new Set(groups.flatMap(g=>g.ids));const wild=entries.filter(e=>!e[1].caught&&uniq.has(e[0]));const dueSet=new Set(dexDue());const due=entries.filter(([id])=>dueSet.has(id)&&uniq.has(id)).sort((a,b)=>(a[1].due||0)-(b[1].due||0));
   $("#stage").innerHTML=`<div><h2>오답 몬스터 도감</h2><p class="muted">틀린 문제가 몬스터가 돼요</p></div>
@@ -1998,7 +2012,7 @@ function viewDex(){
       <button class="btn" id="srBtn" ${due.length?"":"disabled"}>⏰ 지금 복습할 몬스터 (${due.length})</button>
       <button class="btn ghost" id="hunt" ${wild.length?"":"disabled"}>야생 몬스터 사냥 (${Math.min(wild.length,10)}마리)</button></div>
     <p class="muted" style="margin:0;font-size:13px">10분 → 1일 → 3일 간격으로 세 번 맞히면 포획</p>
-    ${groups.length?`<div class="dex">${groups.map((g,gi)=>{const all=g.ids.length,c=g.ids.filter(id=>S.dex[id].caught).length,nd=g.ids.map(id=>S.dex[id]).sort((a,b)=>(a.due||0)-(b.due||0))[0];return `<button class="mon ${c===all?"caught":""}" data-g="${gi}" title="${esc(g.name)}">${monster(g.name,{size:56,mood:c===all?"ko":"ok"})}<strong>${esc(g.name)}</strong><span class="mmeta">복습 ${all} · 포획 ${c}${g.ids.some(id=>S.dex[id].hc)?" · 🔥":""}</span><span class="mdue">${c===all?"포획 완료":dueLabel(nd)}</span></button>`}).join("")}</div>`
+    ${groups.length?groupSections(groups.map((g,gi)=>Object.assign(g,{gi})),g=>g.l,(g)=>{const gi=g.gi;const all=g.ids.length,c=g.ids.filter(id=>S.dex[id].caught).length,nd=g.ids.map(id=>S.dex[id]).sort((a,b)=>(a.due||0)-(b.due||0))[0];return `<button class="mon ${c===all?"caught":""}" data-g="${gi}" title="${esc(g.name)}">${monster(g.name,{size:56,mood:c===all?"ko":"ok"})}<strong>${esc(g.name)}</strong><span class="mmeta">복습 ${all} · 포획 ${c}${g.ids.some(id=>S.dex[id].hc)?" · 🔥":""}</span><span class="mdue">${c===all?"포획 완료":dueLabel(nd)}</span></button>`},"dex")
       :`<p class="muted">아직 몬스터가 없어요</p>`}`;
   bindCourse("dseg",viewDex);
   if(wild.length)$("#hunt").onclick=()=>hunt(shuffle(wild.map(e=>e[0])).slice(0,10));
@@ -2098,7 +2112,7 @@ function viewCloze(){
      <button class="btn ghost" id="zsum" style="margin-left:auto">오답 요약본 (${wrongEver})</button></div>
    <div><div class="label">모드</div><div class="seg" id="zmode">${Object.keys(CZ_MODE).map(m=>`<button data-m="${m}" aria-pressed="${cz.mode===m}">${CZ_MODE[m].n}${m==="review"&&due.length?` · ${due.length}`:""}</button>`).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:13px">${CZ_MODE[cz.mode].d}</p></div>
    ${cz.mode!=="review"?`<div><div class="label">과목</div><div class="seg" id="zseg"><button data-c="ALL" aria-pressed="${cz.course==="ALL"}">전 과목</button>${visCourses().map(c=>`<button data-c="${c.code}" aria-pressed="${cz.course===c.code}">${c.name}</button>`).join("")}</div>${subSeg(cz.course,CLOZE)}</div>
-   <div class="row"><div><label class="label" for="zlec">강의</label><br><select id="zlec"><option value="ALL">${cz.mode==="ladder"?"강의를 고르세요":"전체 강의"}</option>${lecs.map(l=>`<option value="${esc(l.k)}" ${cz.lec===l.k?"selected":""}>${esc((courseName(l.course)+" · ")+l.lec+" "+(l.title||""))}</option>`).join("")}</select></div></div>`:""}
+   <div class="row"><div><label class="label" for="zlec">파일</label><br><select id="zlec">${fileOptions(lecs,cz.lec,cz.mode==="ladder"?"파일을 고르세요":"전체 파일")}</select></div></div>`:""}
    ${cz.mode==="normal"?`<div><div class="label">난이도</div><div class="seg" id="zlv">${Object.keys(CZ_LV).map(l=>`<button data-l="${l}" aria-pressed="${cz.lvl===l}">${l} · ${CZ_LV[l].n}</button>`).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:13px">${CZ_LV[cz.lvl].d}</p></div>
    <div class="row"><div class="seg" id="zn">${[5,10,20].map(n=>`<button data-n="${n}" aria-pressed="${cz.n===n}">${n}문제</button>`).join("")}</div><div class="seg"><button id="zwrong" aria-pressed="${cz.wrongOnly}">틀린 문제만</button></div></div>`:""}
    <div class="row"><button class="btn" id="zgo" ${startN?"":"disabled"}>시작 (${startN}문제)</button><span class="muted" style="font-size:13px">${startN?(cz.mode==="ladder"?"하 → 중 → 상, 슬라이드 순서":""):cz.mode==="ladder"?"사다리는 강의를 하나 골라야 해요":cz.mode==="review"?"지금 복습할 문제가 없어요":"이 조건에 맞는 문제가 없어요"}</span></div>
@@ -2528,7 +2542,7 @@ function viewCards(){
   const n=Math.min(pool.length,cd.n);
   $("#stage").innerHTML=`<div><h2>감별 카드</h2><p class="muted">단서 2개로 시작 · 더 열수록 XP 감소</p></div>
    <div><div class="label">과목</div><div class="seg" id="kseg"><button data-c="ALL" aria-pressed="${cd.course==="ALL"}">전 과목</button>${cs.map(c=>`<button data-c="${c.code}" aria-pressed="${cd.course===c.code}">${esc(c.name)}</button>`).join("")}</div>${subSeg(cd.course,CARDS)}</div>
-   <div class="row"><div><label class="label" for="klec">강의</label><br><select id="klec"><option value="ALL">전체 강의</option>${lecs.map(l=>`<option value="${esc(l.k)}" ${cd.lec===l.k?"selected":""}>${esc((courseName(l.course)+" · ")+l.lec+" "+(l.title||""))}</option>`).join("")}</select></div></div>
+   <div class="row"><div><label class="label" for="klec">파일</label><br><select id="klec">${fileOptions(lecs,cd.lec,"전체 파일")}</select></div></div>
    <div class="row"><div class="seg" id="kn">${[10,20,40].map(x=>`<button data-n="${x}" aria-pressed="${cd.n===x}">${x}장</button>`).join("")}</div><div class="seg"><button id="kwrong" aria-pressed="${cd.wrongOnly}">틀린 카드만</button></div></div>
    <div class="row"><button class="btn" id="kgo" ${n?"":"disabled"}>시작 (${n}장)</button>${n?"":`<span class="muted" style="font-size:13px">이 조건에 맞는 카드가 없어요</span>`}</div>
    <div class="stats"><div class="stat"><span class="muted">감별 카드</span><b>${CARDS.filter(c=>inRange(c.course)).length}</b></div><div class="stat"><span class="muted">풀어 본 카드</span><b>${seen.length}</b></div><div class="stat"><span class="muted">감별 성공률</span><b>${acc===null?"–":acc+"%"}</b></div><div class="stat"><span class="muted">지금 틀린 카드</span><b>${wrong}</b></div></div>`;
@@ -2589,23 +2603,27 @@ function ingestFig(){
   if(!FIG_SEED)return;
   for(const g of ["fg","eo","hw"])(FIG_SEED[g]||[]).forEach((q,i)=>{const m=FIG_COURSE[g];const it={id:`G${g}-${i}`,course:m.course,lec:m.lec,lecTitle:m.lecTitle,lvl:LVL_KO[q.lvl]||"중",q:q.q,opts:q.opts,a:q.a,exp:q.exp,src:slideOf(q.exp),img:q.img};BANK.push(it);byId[it.id]=it});
 }
-let fq={course:"ALL",n:10};
+let fq={course:"ALL",n:10,lec:"ALL"};
 try{const u=JSON.parse(localStorage.getItem("midterm-dungeon-fq")||"null");if(u)fq=Object.assign(fq,u)}catch(e){}
 function saveFq(){try{localStorage.setItem("midterm-dungeon-fq",JSON.stringify(fq))}catch(e){}}
 function figCourses(){return visCourses().filter(c=>BANK.some(q=>q.img&&inSel(q.course,c.code)))}
-function figPool(){return BANK.filter(q=>q.img&&inSelQ(q,fq.course))}
+function figLecs(){const m=new Map();for(const q of BANK){if(!q.img||!inSelQ(q,fq.course))continue;const k=q.course+"|"+q.lec;if(!m.has(k))m.set(k,{k,course:q.course,lec:q.lec,title:q.lecTitle})}return [...m.values()]}
+function figPool(){return BANK.filter(q=>q.img&&inSelQ(q,fq.course)&&(!fq.lec||fq.lec==="ALL"||q.course+"|"+q.lec===fq.lec))}
 function viewFig(){
   const cs=figCourses();
   if(!cs.length){$("#stage").innerHTML=`<div><h2>그림 퀴즈</h2><p class="muted">슬라이드 사진·그림 문제 · 기말 범위</p></div><div><button class="btn" id="toAll">범위를 전체로 바꾸기</button></div>`;$("#toAll").onclick=()=>{ui.range="all";saveUI();renderRange();viewFig()};return}
   if(fq.course!=="ALL"&&!cs.some(c=>c.code===fq.course))fq.course="ALL";
+  const flecs=figLecs();if(fq.lec&&fq.lec!=="ALL"&&!flecs.some(l=>l.k===fq.lec))fq.lec="ALL";
   const pool=figPool();const n=fq.n===0?pool.length:Math.min(fq.n,pool.length);
   const wrong=pool.filter(q=>S.dex[q.id]&&!S.dex[q.id].caught).length;
   $("#stage").innerHTML=`<div><h2>그림 퀴즈</h2><p class="muted">사진·그림을 보고 답하기</p></div>
    <div><div class="label">과목</div><div class="seg" id="gseg"><button data-c="ALL" aria-pressed="${fq.course==="ALL"}">전 과목</button>${cs.map(c=>`<button data-c="${c.code}" aria-pressed="${fq.course===c.code}">${esc(c.name)}</button>`).join("")}</div>${subSeg(fq.course,BANK.filter(q=>q.img))}</div>
+   <div class="row"><div><label class="label" for="glec">파일</label><br><select id="glec">${fileOptions(flecs,fq.lec||"ALL","전체 파일")}</select></div></div>
    <div class="row"><div class="seg" id="gn">${[[10,"10문제"],[20,"20문제"],[0,"전부"]].map(([v,t])=>`<button data-n="${v}" aria-pressed="${fq.n===v}">${t}</button>`).join("")}</div>${wrong?`<button class="btn ghost" id="gwrong">틀린 그림만 (${wrong})</button>`:""}</div>
    <div class="row"><button class="btn" id="ggo" ${n?"":"disabled"}>시작 (${n}문제)</button></div>
    <div class="figstrip">${shuffle(pool).slice(0,8).map(q=>`<img src="${esc(q.img)}" alt="" loading="lazy">`).join("")}</div>`;
-  document.querySelectorAll("#gseg button").forEach(b=>b.onclick=()=>{fq.course=b.dataset.c;saveFq();viewFig()});
+  document.querySelectorAll("#gseg button").forEach(b=>b.onclick=()=>{fq.course=b.dataset.c;fq.lec="ALL";saveFq();viewFig()});
+  $("#glec").onchange=e=>{fq.lec=e.target.value;saveFq();viewFig()};
   document.querySelectorAll("#gn button").forEach(b=>b.onclick=()=>{fq.n=+b.dataset.n;saveFq();viewFig()});
   const gw=$("#gwrong");if(gw)gw.onclick=()=>runFig(shuffle(pool.filter(q=>S.dex[q.id]&&!S.dex[q.id].caught)));
   $("#ggo").onclick=()=>runFig(shuffle(pool).slice(0,n));
