@@ -573,6 +573,13 @@ body{background-color:#fdf9ff;background-image:radial-gradient(rgba(150,135,200,
 .seg button[data-c="F_ESS4137"]{--cc:#bfe0fb}.seg button[data-c="F_WS"]{--cc:#c3efdd}.seg button[data-c="F_FM"]{--cc:#bfe9ef}.seg button[data-c="F_FG"]{--cc:#ffd9b8}.seg button[data-c="F_SD"]{--cc:#ffd2e5}.seg button[data-c="F_ETC"]{--cc:#ddd2fb}
 .seg button[data-c^="F_"]{background:color-mix(in srgb,var(--cc) 40%,#fff)!important}.seg button[data-c^="F_"][aria-pressed="true"]{background:var(--cc)!important}
 .qbtn.go{background:color-mix(in srgb,var(--cc) 55%,#fff)}
+
+.bgroup{display:flex;flex-direction:column;gap:8px}
+.bgh{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:17px;color:var(--fg)}
+.bgh .bgi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--gc);border:2px solid var(--soft);font-size:16px}
+.bgh small{font-family:inherit;font-size:12px;color:var(--muted);background:#fff;border:1.5px solid var(--soft);border-radius:999px;padding:1px 8px}
+.bgh::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--gc) 0 8px,transparent 8px 14px)}
+.bgroup .boss.tile{background:color-mix(in srgb,var(--gc) 50%,#fff)!important}
 </style>
 
 <div class="wrap">
@@ -1754,6 +1761,21 @@ function fixCourse(allowAll){const v=visCourses();if(ui.course==="ALL"?!allowAll
 function bindCourse(id,rerender){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{ui.course=b.dataset.c;saveUI();rerender()})}
 
 /* Dungeon */
+/* 몬스터(파일) 이름으로 묶기 */
+const BGROUPS=[{k:"lec",t:"강의",i:"📘",c:"#c4e3fb"},{k:"lab",t:"실습 · Lab",i:"🧪",c:"#c3efdd"},{k:"prob",t:"예제 · 문제풀이",i:"🧩",c:"#bfe9ef"},{k:"hw",t:"과제 · 숙제",i:"📝",c:"#ffe7a6"},{k:"note",t:"필기 · 정리 노트",i:"🗒️",c:"#ffd2e6"},{k:"paper",t:"논문 · 보고서",i:"📄",c:"#ffd9b8"},{k:"code",t:"코드 · 모델",i:"💻",c:"#ddd2fb"},{k:"etc",t:"기타",i:"📦",c:"#e8e4f2"}];
+function bossGroup(l){const n=(bossName(l.course,l.lec,l.title)+" "+(l.lec||"")+" "+(l.title||"")).replace(/📁\s*/,"");
+  const fn=bossName(l.course,l.lec,l.title);
+  if(/^lecture_/i.test(fn)&&!/problem/i.test(fn))return "lec";
+  if(/p?r?oblems?|예제|문제풀이/i.test(fn)||/problems?/i.test(n))return "prob";
+  if(/\.(m|py|ipynb)\b|Model|Delta|FlowAcc|FlowDir|FluxDiv|SlopeNbr|pipeline/i.test(n))return "code";
+  if(/필기|수업노트|노트|notes?\b|summary|정리|26-2 수업|개념/i.test(n))return "note";
+  if(/\bHW|Homework|과제|숙제|Assign|출석대체|Problem|Report|Term[_ ]?Project|Peer|Review|Letter|Draft|^\d{6}_|\b26\d{4}/i.test(n))return "hw";
+  if(/(^|[^A-Za-z])Lab([^A-Za-z]|$)|실습|Tutoring|Exercise/.test(fn))return "lab";
+  if(/lecture|^FM\d|\bFM\d|_ws|\bws\b|Class|^L\d|\bL\d{2}\b|강의|Introduction|Overview|^\d{2}[._ ]/i.test(n))return "lec";
+  if(/\.pdf|보고서|thesis|\(\d{4}\)|et al/i.test(n))return "paper";
+  return "etc"}
+const bossNum=l=>{const m=/(\d+)(?:[_-](\d+))?/.exec(String(l.lec||"")+" "+bossName(l.course,l.lec,l.title));return m?(+m[1])*10+(+(m[2]||0)):1e6};
+const bossOrder=(a,b)=>bossNum(a)-bossNum(b)||String(a.lec).localeCompare(String(b.lec),"ko");
 const CCOL={ESS4137:"#bfe0fb",WS:"#c3efdd",FM:"#bfe9ef",FG:"#ffd9b8",SD:"#ffd2e5",ETC:"#ddd2fb"};
 const cc=code=>CCOL[baseOf(code)]||"#b39cf2";
 const HP_BY={"하":6,"중":8,"상":10,"혼합":8};
@@ -1768,11 +1790,11 @@ function viewDungeon(){
   <div class="row" style="justify-content:space-between"><div><div class="label">과목</div>${courseSeg("cseg")}</div>
   <div><div class="label">난이도</div><div class="seg" id="lseg">${["하","중","상","혼합"].map(l=>`<button data-l="${l}" aria-pressed="${ui.lvl===l}">${l}</button>`).join("")}</div></div></div>
   <div class="row"><span class="chip">처치 <b>${cleared}</b> / ${lecs.length}</span></div>
-  ${ui.range==="all"?`<div class="legend"><span><i class="rdot m"></i>중간</span><span><i class="rdot f"></i>기말</span><span><b class="tok s">✓</b>처치</span><span class="muted">타일을 누르면 노트 → 전투</span></div>`:""}<div class="bosses tiles">${lecs.map(l=>{const rec=bossRec(l);const nm=bossName(l.course,l.lec,l.title);const m=/^(.*?)(\.[A-Za-z0-9]{1,4})?$/.exec(nm);const sub=String(l.title||"").replace(/^📁\s*/,"");const lm=/lecture_(\d+)/i.exec(nm)||/^FM(\d+)/.exec(nm)||/Class\s?(\d+(?:_\d)?)/i.exec(nm);const short=(String(l.lec).length<=8?String(l.lec):lm?(/^FM/.test(nm)?"FM":/Class/i.test(nm)?"C":"L")+lm[1].replace("_","-"):(m[1]||nm).slice(0,9)+"…").replace(/^Lab(\d)/,"Lab $1");const topic=sub&&qNorm(sub)!==qNorm(nm)?sub:(m[1]||nm);const fin=rangeOf(l.course)==="final";
+  ${ui.range==="all"?`<div class="legend"><span><i class="rdot m"></i>중간</span><span><i class="rdot f"></i>기말</span><span><b class="tok s">✓</b>처치</span><span class="muted">타일을 누르면 노트 → 전투</span></div>`:""}${lecs.length?BGROUPS.map(g=>{const ls=lecs.filter(l=>bossGroup(l)===g.k).sort(bossOrder);if(!ls.length)return "";return `<section class="bgroup" style="--gc:${g.c}"><h3 class="bgh"><span class="bgi">${g.i}</span>${g.t}<small>${ls.length}</small></h3><div class="bosses tiles">${ls.map(l=>{const rec=bossRec(l);const nm=bossName(l.course,l.lec,l.title);const m=/^(.*?)(\.[A-Za-z0-9]{1,4})?$/.exec(nm);const sub=String(l.title||"").replace(/^📁\s*/,"");const lm=/lecture_(\d+)/i.exec(nm)||/^FM(\d+)/.exec(nm)||/Class\s?(\d+(?:_\d)?)/i.exec(nm);const hwm=/Homework\s?0?(\d+)/i.exec(String(l.lec)+" "+nm);const short=hwm?"HW"+hwm[1]:(String(l.lec).length<=8?String(l.lec):lm?(/^FM/.test(nm)?"FM":/Class/i.test(nm)?"C":"L")+lm[1].replace("_","-"):(m[1]||nm).slice(0,9)+"…").replace(/^Lab(\d)/,"Lab $1");const topic=sub&&qNorm(sub)!==qNorm(nm)?sub:(m[1]||nm);const fin=rangeOf(l.course)==="final";
     return `<button class="boss tile ${rec?.wins?"cleared":""}" data-lec="${esc(l.lec)}" data-course="${esc(l.course)}" style="--cc:${cc(l.course)}" title="${esc(nm)}${sub?" · "+esc(sub):""}">
     ${ui.range==="all"?`<span class="rdot ${fin?"f":"m"}" title="${fin?"기말":"중간"}"></span>`:""}${rec?.wins?`<span class="tok">✓</span>`:""}
     <span class="mav">${monster(l.course+l.lec,{size:38,boss:true,mood:rec?.wins?"ko":"ok"})}</span>
-    <span class="tlab">${esc(short)}</span><span class="ttop">${esc(topic)}</span><span class="tnum">${l.qs.length}문제</span></button>`}).join("")||`<p class="muted">이 과목의 문제가 아직 없습니다.</p>`}</div>`;
+    <span class="tlab">${esc(short)}</span><span class="ttop">${esc(topic)}</span><span class="tnum">${l.qs.length}문제</span></button>`}).join("")}</div></section>`}).join(""):`<p class="muted">이 과목의 문제가 아직 없습니다.</p>`}`;
   bindCourse("cseg",viewDungeon);
   document.querySelectorAll("#lseg button").forEach(b=>b.onclick=()=>{ui.lvl=b.dataset.l;saveUI();viewDungeon()});
   document.querySelectorAll(".boss").forEach(b=>b.onclick=()=>showPrep(b.dataset.course,b.dataset.lec,"boss"));
