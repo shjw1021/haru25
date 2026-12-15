@@ -167,3 +167,11 @@ h2, .evidence h2, h3.sub, .app-hero h1, .word, .big, .score strong, .qlabel{font
 @media (prefers-reduced-motion: reduce){.opt.wrong{animation:none}}
 .dr-top, .wrap > footer{display:none!important}
 .app-hero .tm{display:inline-block;margin-top:4px;font-family:var(--cute);font-size:.95rem;background:var(--surface);color:var(--ink);border:2px solid var(--olc);border-radius:999px;padding:1px 10px;box-shadow:var(--pops)}
+/* 탭과 기록 칸은 한 줄 가로 스크롤 대신 여러 줄로 감싸서 모두 보이게 */
+.tabs{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;gap:8px!important}
+.tabs button:last-child{margin-right:0!important}
+.tabs button, .tab{flex:0 1 auto!important}
+.records{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));overflow:visible!important}
+.records .rec{padding:7px 10px!important}.records .rec span{font-size:.72rem}.records .rec b{font-size:.95rem!important}
+.records .rec{min-width:0}
+.records .rec span{white-space:normal}
