@@ -472,7 +472,7 @@ function wordStart(){
     <div class="chips" role="group" aria-label="출처">${Object.entries(SRCS).map(([k,v])=>`<button class="chip" id="src-${k}" aria-pressed="${k===src}" data-src="${k}">${v} <span class="n">${k==='all'?WORDS.length:WORDS.filter(x=>srcKey(x.src)===k).length}</span></button>`).join('')}</div>
     <div class="label">문제 유형</div>
     <div class="chips" role="group" aria-label="유형">${Object.entries(MODES).map(([k,v])=>`<button class="chip" id="mode-${k}" aria-pressed="${k===mode}" data-mode="${k}">${v}</button>`).join('')}</div>
-    <p class="lead">읽기 · 한자 · 훈음 고르기, 한 판 10문제</p>
+    <p class="lead">읽기 · 한자 · 훈음 고르기, 한 턴 10문제</p>
     ${srsLine(p,wkey)}
     <button class="btn" id="go">시작하기</button>`;
   app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;wordStart()});

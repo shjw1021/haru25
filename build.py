@@ -56,32 +56,51 @@ def hero(app_id: str) -> str:
             '<i class="b1"></i><i class="b2"></i></div>')
 
 
+A0, A1 = '<!--haru-art-->', '<!--/haru-art-->'   # 덧입힌 부분 표시. 다시 만들 때 먼저 지운다.
+
+
+def strip(html: str) -> str:
+    """아티팩트에 덧입혀 둔 테마·머리말을 걷어 내 원본으로 되돌린다 (동기화로 src/에 섞여 들어와도 안전하게)."""
+    html = re.sub(re.escape(A0) + r'.*?' + re.escape(A1), '', html, flags=re.S)
+    return re.sub(r'(<html\b[^>]*?) data-app="[a-z]+"', r'\1', html, count=1)
+
+
+def dress(html: str, app_id: str, fonts: str, extra: str = '') -> str:
+    """만화풍 테마(theme.css)와 일러스트 머리말을 페이지에 입힌다."""
+    css = re.sub(r'@import url\([^)]*\);\s*', '', (ROOT / 'theme.css').read_text(encoding='utf-8'))
+    tag = A0 + fonts + '<style id="haru-theme">' + css + '</style>' + extra + A1
+    i = html.lower().rfind('</body>')
+    html = html[:i] + tag + html[i:] if i >= 0 else html + tag
+    if app_id:
+        html = re.sub(r'<html\b', f'<html data-app="{app_id}"', html, count=1)
+        m = re.search(r'<body[^>]*>', html)
+        if m:
+            html = html[:m.end()] + A0 + hero(app_id) + A1 + html[m.end():]
+    return html
+
+
 def convert(html: str, app_id: str = '') -> str:
-    html = html.strip()
+    """앱(apps/)용: 테마 + 야간 모드 연동 + 다른 훈련장 링크를 앱 탭으로."""
+    html = strip(html.strip())
     if not html.lower().startswith('<!doctype'):
         html = SKELETON_HEAD + html + SKELETON_TAIL
     # 앱 안에서는 맨 위·아래 여백을 셸이 처리하므로 안쪽 페이지의 safe-area 여백을 없앤다
     html = html.replace('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)', 'padding:0')
-    # 다른 훈련장으로 가는 링크는 앱 탭으로 바꾼다
-    # 앱 공통 테마를 페이지 맨 끝에 넣어 원래 스타일을 덮어쓴다
-    # 앱 공통 테마를 본문 끝에 인라인으로 넣는다(원래 스타일을 덮어쓰도록 맨 뒤). 다 읽힐 때까지는 셸이 iframe을 가려 둔다.
-    if 'id="haru-theme"' not in html:
-        css = (ROOT / 'theme.css').read_text(encoding='utf-8')
-        css = re.sub(r'@import url\([^)]*\);\s*', '', css)
-        fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
-                 '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">')
-        tag = fonts + '<style id="haru-theme">' + css + '</style>' + THEME_JS
-        i = html.lower().rfind('</body>')
-        html = html[:i] + tag + html[i:] if i >= 0 else html + tag
-    if app_id and 'class="app-hero"' not in html:
-        html = re.sub(r'<html\b', f'<html data-app="{app_id}"', html, count=1)
-        m = re.search(r'<body[^>]*>', html)
-        if m:
-            html = html[:m.end()] + hero(app_id) + html[m.end():]
+    fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
+             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">')
+    html = dress(html, app_id, fonts, THEME_JS)
     for _id, url in APPS.items():
         html = re.sub(r'href="' + re.escape(url) + r'"(\s+target="_blank")?(\s+rel="noopener")?',
                       f'href="../index.html#{_id}" target="_top"', html)
     return html
+
+
+def artifact(html: str, app_id: str) -> str:
+    """claude.ai 아티팩트용: 같은 테마와 머리말(허용된 글꼴 주소만 씀). 링크는 그대로 둔다."""
+    html = strip(html.strip())
+    fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
+             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">')
+    return dress(html, app_id, fonts)
 
 
 def main():
@@ -92,7 +111,10 @@ def main():
         if not src.exists():
             print(f'건너뜀: {src.name} 없음')
             continue
-        (ROOT / 'apps' / f'{app_id}.html').write_text(convert(src.read_text(encoding='utf-8'), app_id), encoding='utf-8')
+        raw = src.read_text(encoding='utf-8')
+        (ROOT / 'apps' / f'{app_id}.html').write_text(convert(raw, app_id), encoding='utf-8')
+        (ROOT / 'art').mkdir(exist_ok=True)
+        (ROOT / 'art' / f'{app_id}.html').write_text(artifact(raw, app_id), encoding='utf-8')  # 아티팩트에 올릴 판
         built.append(app_id)
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d')
     (ROOT / 'version.json').write_text(json.dumps({'updated': today, 'apps': built}, ensure_ascii=False) + '\n', encoding='utf-8')
