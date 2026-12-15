@@ -94,7 +94,7 @@ input:focus-visible, textarea:focus-visible{outline:2px solid var(--accent)!impo
 .tabs button:nth-child(5), .tab:nth-child(5){--tc:var(--p6)}
 .tabs button:nth-child(6), .tab:nth-child(6){--tc:var(--p1)}
 #tab-digit::before{content:"🔢"} #tab-corsi::before{content:"🟪"} #tab-cards::before{content:"🃏"} #tab-nback::before{content:"🧠"} #tab-names::before{content:"🙋"}
-#ltab-vocab::before{content:"📇"} #ltab-fix::before{content:"✏️"} #ltab-coll::before{content:"🧩"} #ltab-write::before{content:"📝"} #ltab-hanja::before{content:"🖌️"} #ltab-speak::before{content:"🎙️"}
+#ltab-vocab::before{content:"📇"} #ltab-fix::before{content:"✏️"} #ltab-coll::before{content:"🧩"} #ltab-write::before{content:"📝"} #ltab-hanja::before{content:"🖌️"} #ltab-speak::before{content:"🎙️"} #ltab-talk::before{content:"💬"}
 #tab-word::before{content:"📖"} #tab-hanmun::before{content:"📜"} #tab-dict::before{content:"🔎"} #tab-grade::before{content:"🏅"}
 /* 선택된 탭의 색을 패널 장식에도 쓴다 */
 body:has(.tabs > :nth-child(1)[aria-selected="true"]) .panel{--tc:var(--p5)}
