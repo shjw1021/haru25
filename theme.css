@@ -166,3 +166,4 @@ h2, .evidence h2, h3.sub, .app-hero h1, .word, .big, .score strong, .qlabel{font
 .srsline{display:inline-block;background:#ffe3ee;color:#2b2240;border:2px solid var(--olc);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem}
 @media (prefers-reduced-motion: reduce){.opt.wrong{animation:none}}
 .dr-top, .wrap > footer{display:none!important}
+.app-hero .tm{display:inline-block;margin-top:4px;font-family:var(--cute);font-size:.95rem;background:var(--surface);color:var(--ink);border:2px solid var(--olc);border-radius:999px;padding:1px 10px;box-shadow:var(--pops)}

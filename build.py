@@ -49,10 +49,22 @@ THEME_JS = ('<script id="haru-theme-js">(function(){const O=new WeakMap();'
   'apply();addEventListener("storage",e=>{if(e.key==="haru25-theme")apply()});addEventListener("load",apply)})();</script>')
 
 
+# 학습 시간 기록: 화면이 보이고 최근 90초 안에 누르거나 입력했으면 5초씩 더한다.
+# haru25-time-YYYY-MM-DD = {memory: 초, words: 초, ...}. 앱 홈이 이 값을 모아 하루 총 학습 시간을 보여 준다.
+TIME_JS = ('<script id="haru-time-js">(function(){const APP=document.documentElement.dataset.app||"etc";let last=Date.now();'
+  '["pointerdown","keydown","touchstart","wheel","input"].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true,capture:true}));'
+  'const key=()=>{const d=new Date();return "haru25-time-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};'
+  'const get=()=>{try{return JSON.parse(localStorage.getItem(key())||"{}")||{}}catch(e){return {}}};'
+  'function paint(){const el=document.getElementById("haru-time");if(el)el.textContent="오늘 "+Math.floor((get()[APP]||0)/60)+"분"}'
+  'function tick(){let hid=false;try{hid=!!(window.frameElement&&window.frameElement.hidden)}catch(e){}'
+  'if(document.visibilityState!=="visible"||hid||Date.now()-last>90000)return;const o=get();o[APP]=(o[APP]||0)+5;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}paint()}'
+  'setInterval(tick,5000);paint()})();</script>')
+
+
 def hero(app_id: str) -> str:
     name, title, sub = HERO[app_id]
     return (f'<div class="app-hero" role="banner" aria-label="{name}"><div class="t"><p class="k">{name}</p>'
-            f'<h1>{title}</h1><p class="s">{sub}</p></div><span class="art" aria-hidden="true">{ILLU[app_id]}</span>'
+            f'<h1>{title}</h1><span class="tm" id="haru-time">오늘 0분</span></div><span class="art" aria-hidden="true">{ILLU[app_id]}</span>'
             '<i class="b1"></i><i class="b2"></i></div>')
 
 
@@ -68,7 +80,7 @@ def strip(html: str) -> str:
 def dress(html: str, app_id: str, fonts: str, extra: str = '') -> str:
     """만화풍 테마(theme.css)와 일러스트 머리말을 페이지에 입힌다."""
     css = re.sub(r'@import url\([^)]*\);\s*', '', (ROOT / 'theme.css').read_text(encoding='utf-8'))
-    tag = A0 + fonts + '<style id="haru-theme">' + css + '</style>' + extra + A1
+    tag = A0 + fonts + '<style id="haru-theme">' + css + '</style>' + extra + TIME_JS + A1
     i = html.lower().rfind('</body>')
     html = html[:i] + tag + html[i:] if i >= 0 else html + tag
     if app_id:
