@@ -129,6 +129,24 @@ footer{font-size:.8rem;color:var(--muted);text-align:center;border-top:1px solid
 footer a{color:var(--accent)}
 @media (max-width:420px){.theme .t{display:none}.theme{padding:6px 8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.kadd{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--surface,transparent)}
+.kadd[open]{padding-bottom:14px}
+.kadd summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}
+.kadd summary::-webkit-details-marker{display:none}
+.kadd .n{font-size:.78rem;color:var(--muted);margin-left:4px}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kgrid label{display:grid;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600}
+.kgrid .wide{grid-column:1/-1}
+.kgrid input,.kgrid select,.kgrid textarea{font:inherit;font-size:.95rem;color:var(--ink);background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.kgrid textarea{min-height:64px;resize:vertical}
+.krow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.krow .btn{flex:1 1 140px;padding:10px 14px}
+.kmsg{font-size:.85rem;margin:8px 0 0;min-height:1.2em}
+.kmsg.bad{color:var(--bad,#c33)} .kmsg.good{color:var(--good,#2a8)}
+.klist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.klist li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:.88rem}
+.klist li small{display:block;color:var(--muted);font-size:.76rem}
+.klist button{font:inherit;font-size:.78rem;border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:3px 10px;cursor:pointer}
 </style>
 
 <div class="wrap">
@@ -550,7 +568,25 @@ function moreHTML(X,isEcon){
 // 「나의 지식 백과 & 퀴즈」 아티팩트의 퀴즈 80문제를 분야에 맞게 옮김 (kb: 원래 항목, kx: 유의어·반의어)
 const KBQ=[{"c": "과학", "q": "자가격리의 주된 목적으로 가장 알맞은 것은?", "a": "감염병의 확산 방지", "o": ["운동 능력 향상", "여행 비용 절감", "학업 성적 향상"], "e": "자가격리는 감염 가능성이 있는 사람의 외부 접촉을 줄여 감염병이 퍼지는 것을 막기 위한 조치입니다.", "kb": "자가격리 (自家隔離, Self-quarantine)", "kx": {"s": ["자택격리", "격리"], "n": ["격리 해제"]}}, {"c": "과학", "q": "자가격리 중 일반적으로 권장되는 행동은?", "a": "가능한 한 공간을 분리하고 손 씻기와 환기를 자주 한다", "o": ["가족과 같은 수건을 함께 사용한다", "마스크 없이 가족과 식사한다", "증상이 있어도 아무에게도 알리지 않는다"], "e": "공간 분리, 손 씻기, 환기, 개인 물품 분리 사용이 기본 수칙입니다.", "kb": "자가격리 (自家隔離, Self-quarantine)", "kx": {"s": ["자택격리", "격리"], "n": ["격리 해제"]}}, {"c": "과학", "q": "이미 감염된 사람을 다른 사람과 분리하는 조치를 가리키는 말로 가장 알맞은 것은?", "a": "격리", "o": ["검역", "관광", "환승"], "e": "격리는 감염된 사람을 분리하는 조치이며, 검역은 감염 위험이 있는 사람이나 물품을 일정 기간 관찰하는 것을 가리키는 경우가 많습니다.", "kb": "자가격리 (自家隔離, Self-quarantine)", "kx": {"s": ["자택격리", "격리"], "n": ["격리 해제"]}}, {"c": "과학", "q": "자가격리의 기간에 대한 설명으로 옳은 것은?", "a": "질병의 특성과 방역 지침에 따라 달라진다", "o": ["모든 질병에서 항상 같다", "항상 하루이다", "대상자가 마음대로 정한다"], "e": "기간은 질병의 잠복기와 당시 방역 지침에 따라 정해지므로 고정된 값이 아닙니다.", "kb": "자가격리 (自家隔離, Self-quarantine)", "kx": {"s": ["자택격리", "격리"], "n": ["격리 해제"]}}, {"c": "과학", "q": "자가격리가 끝나 외부 활동이 다시 허용되는 것을 이르는 말은?", "a": "격리 해제", "o": ["능동감시", "검역", "자택격리"], "e": "격리를 풀어 주는 것을 격리 해제라고 해요.", "kb": "자가격리 (自家隔離, Self-quarantine)", "kx": {"s": ["자택격리", "격리"], "n": ["격리 해제"]}}, {"c": "수학·일반", "q": "‘approximately equal to’를 나타내는 기호는?", "a": "≈", "o": ["≠", "≡", "∝"], "e": "≈는 ‘대략 같다’, ≡는 항등, ∝는 비례, ≠는 같지 않음이에요.", "kb": "Approximation (근사)", "kx": {"s": ["근사치", "어림", "개산(槪算)", "estimate", "roughly"], "n": ["참값·정확한 값 (exact value)", "exactly", "precisely"]}}, {"c": "수학·일반", "q": "참값 10을 9.8로 근사했을 때 상대오차는?", "a": "2%", "o": ["0.2", "0.98", "20%"], "e": "절대오차 = |10 − 9.8| = 0.2, 상대오차 = 0.2 ÷ 10 = 0.02 = 2%예요.", "kb": "Approximation (근사)", "kx": {"s": ["근사치", "어림", "개산(槪算)", "estimate", "roughly"], "n": ["참값·정확한 값 (exact value)", "exactly", "precisely"]}}, {"c": "수학·일반", "q": "x가 0에 가까울 때 sin x의 1차 근사로 맞는 것은?", "a": "sin x ≈ x", "o": ["sin x ≈ 1", "sin x ≈ x²", "sin x ≈ 1 − x"], "e": "테일러 전개 sin x = x − x³/6 + … 에서 1차항만 남기면 sin x ≈ x예요.", "kb": "Approximation (근사)", "kx": {"s": ["근사치", "어림", "개산(槪算)", "estimate", "roughly"], "n": ["참값·정확한 값 (exact value)", "exactly", "precisely"]}}, {"c": "수학·일반", "q": "“The result is approximately 30 minutes.”의 approximately 뜻은?", "a": "약, 대략", "o": ["정확히", "최소한", "최대"], "e": "approximately는 ‘약, 대략’이라는 부사예요.", "kb": "Approximation (근사)", "kx": {"s": ["근사치", "어림", "개산(槪算)", "estimate", "roughly"], "n": ["참값·정확한 값 (exact value)", "exactly", "precisely"]}}, {"c": "수학·일반", "q": "‘approximately’와 바꿔 쓸 수 있는 영어 단어는?", "a": "roughly", "o": ["exactly", "precisely", "strictly"], "e": "roughly·about·around가 ‘대략’이라는 뜻의 유의어예요.", "kb": "Approximation (근사)", "kx": {"s": ["근사치", "어림", "개산(槪算)", "estimate", "roughly"], "n": ["참값·정확한 값 (exact value)", "exactly", "precisely"]}}, {"c": "수학·일반", "q": "‘approximately’의 반의어로 알맞은 것은?", "a": "exactly", "o": ["roughly", "nearly", "about"], "e": "approximately(대략) ↔ exactly(정확히)예요.", "kb": "Approximation (근사)", "kx": {"s": ["근사치", "어림", "개산(槪算)", "estimate", "roughly"], "n": ["참값·정확한 값 (exact value)", "exactly", "precisely"]}}, {"c": "어휘력", "q": "‘배포(配布)’의 配가 뜻하는 것은?", "a": "나누다", "o": ["칠하다", "보내다", "펴다"], "e": "配는 ‘나눌 배’예요. 布(펼 포)와 합쳐 널리 나누어 준다는 뜻이 돼요.", "kb": "배포 (配布)", "kx": {"s": ["배부(配付)", "분배", "반포(頒布)"], "n": ["회수(回收)", "수거"]}}, {"c": "어휘력", "q": "‘배포(配布)’의 반의어로 가장 알맞은 것은?", "a": "회수", "o": ["분배", "반포", "배부"], "e": "나누어 주는 배포 ↔ 도로 거두어들이는 회수(回收)예요.", "kb": "배포 (配布)", "kx": {"s": ["배부(配付)", "분배", "반포(頒布)"], "n": ["회수(回收)", "수거"]}}, {"c": "어휘력", "q": "‘시험지를 배포하다’에서 배포와 바꿔 쓸 수 있는 말은?", "a": "배부", "o": ["도포", "수거", "회수"], "e": "배부(配付)도 나누어 준다는 뜻이에요.", "kb": "배포 (配布)", "kx": {"s": ["배부(配付)", "분배", "반포(頒布)"], "n": ["회수(回收)", "수거"]}}, {"c": "음식·생활", "q": "분모자를 가장 흔히 넣어 먹는 요리는?", "a": "마라탕", "o": ["딤섬", "탕수육", "짜장면"], "e": "쫄깃한 굵은 당면으로 마라탕·훠궈 재료로 인기가 많아요.", "kb": "분모자 (粉耗子)", "kx": {"s": ["펀하오쯔", "굵은 당면"], "n": []}}, {"c": "세계 대학", "q": "차의과학대학교의 ‘車’는 여기서 어떤 뜻으로 쓰였나요?", "a": "성씨", "o": ["차(茶)", "자동차", "수레"], "e": "車는 ‘수레 차’지만, 학교 이름에서는 성씨 ‘차’로 쓰였어요.", "kb": "차의과학대학교 (車醫科學大學校)", "kx": {"s": ["차대(약칭)", "CHA University"], "n": []}}, {"c": "음식·생활", "q": "창자를 한자어로 하면?", "a": "장(腸)", "o": ["위(胃)", "간(肝)", "폐(肺)"], "e": "창자 = 장(腸)이에요. 소장·대장으로 나뉘어요.", "kb": "창자", "kx": {"s": ["장(腸)", "애 (옛말)"], "n": []}}, {"c": "음식·생활", "q": "‘애간장이 녹다’의 ‘애’가 옛말로 가리키는 것은?", "a": "창자", "o": ["눈물", "목소리", "심장"], "e": "‘애’는 창자의 옛말이에요. ‘애끊다’도 창자가 끊어질 듯 슬프다는 뜻이죠.", "kb": "창자", "kx": {"s": ["장(腸)", "애 (옛말)"], "n": []}}, {"c": "지리", "q": "청구역의 5호선 개통 당시 원래 이름은?", "a": "광희문역", "o": ["신당역", "약수역", "청구동역"], "e": "개통 당시엔 ‘광희문역’이었으나 광화문역과 헷갈리는 문제 등으로 1997년 청구역으로 바뀌었어요.", "kb": "청구역 (5호선)", "kx": {"s": ["광희문역 (옛 이름)"], "n": []}}, {"c": "지리", "q": "청구역은 서울 지하철 어떤 두 노선의 환승역인가요?", "a": "5호선·6호선", "o": ["2호선·5호선", "4호선·6호선", "5호선·7호선"], "e": "청구역은 5호선(537)과 6호선(634)이 만나는 환승역이에요.", "kb": "청구역 (5호선)", "kx": {"s": ["광희문역 (옛 이름)"], "n": []}}, {"c": "지리", "q": "5호선에서 청구역 바로 다음(동쪽) 역은?", "a": "신금호", "o": ["왕십리", "신당", "동대문역사문화공원"], "e": "5호선은 동대문역사문화공원(536) → 청구(537) → 신금호(538) 순서예요. 신당은 6호선 인접역이에요.", "kb": "청구역 (5호선)", "kx": {"s": ["광희문역 (옛 이름)"], "n": []}}, {"c": "지리", "q": "청구역 5호선 승강장의 형태는?", "a": "섬식, 지하 4층", "o": ["상대식, 지하 2층", "상대식, 지하 4층", "섬식, 지하 2층"], "e": "5호선은 지하 4층 섬식(1면 2선), 6호선은 지하 2층 상대식(2면 2선)이에요.", "kb": "청구역 (5호선)", "kx": {"s": ["광희문역 (옛 이름)"], "n": []}}, {"c": "어휘력", "q": "‘주차장 빈자리에 대놔도 돼’에서 ‘대다’의 뜻은?", "a": "차를 세우다", "o": ["돈을 내다", "닿게 하다", "핑계를 대다"], "e": "여기서 ‘대다’는 차를 어떤 곳에 세운다는 뜻이에요.", "kb": "대 놓다 (~자리에 대놔도 돼)", "kx": {"s": ["세우다", "주차하다", "정차하다"], "n": ["빼다 (차를 빼다)", "출차하다"]}}, {"c": "어휘력", "q": "‘차를 빈자리에 대다’와 반대되는 표현은?", "a": "차를 빼다", "o": ["차를 정차하다", "차를 세우다", "차를 주차하다"], "e": "세워 둔 차를 그 자리에서 움직여 내보내는 것은 ‘차를 빼다’예요.", "kb": "대 놓다 (~자리에 대놔도 돼)", "kx": {"s": ["세우다", "주차하다", "정차하다"], "n": ["빼다 (차를 빼다)", "출차하다"]}}, {"c": "음식·생활", "q": "곱창·대창·막창 중 ‘큰창자’를 가리키는 것은?", "a": "대창", "o": ["창자", "곱창", "막창"], "e": "대창은 큰창자(대장)예요.", "kb": "대창", "kx": {"s": ["큰창자", "대장(大腸)"], "n": []}}, {"c": "어휘력", "q": "‘연고를 피부에 얇게 ○○하다’에 들어갈 말은?", "a": "도포", "o": ["살포", "유포", "배포"], "e": "표면에 펴 바르는 것은 도포(塗布)예요. 배포는 나누어 주는 것이에요.", "kb": "도포 (塗布)", "kx": {"s": ["바르다", "칠하다", "입히다"], "n": ["벗겨 내다", "제거하다", "박리(剝離)"]}}, {"c": "어휘력", "q": "배포(配布)와 도포(塗布)에 공통으로 들어가는 布의 뜻은?", "a": "베, 펴다", "o": ["나누다", "칠하다", "덮다"], "e": "布는 ‘베 포 / 펼 포’예요. 앞 글자(配 나눌, 塗 칠할)가 뜻을 가르죠.", "kb": "도포 (塗布)", "kx": {"s": ["바르다", "칠하다", "입히다"], "n": ["벗겨 내다", "제거하다", "박리(剝離)"]}}, {"c": "어휘력", "q": "‘연고를 도포하다’를 쉬운 우리말로 바꾸면?", "a": "연고를 바르다", "o": ["연고를 나누다", "연고를 벗기다", "연고를 거두다"], "e": "도포(塗布)는 표면에 펴 바르는 것이에요.", "kb": "도포 (塗布)", "kx": {"s": ["바르다", "칠하다", "입히다"], "n": ["벗겨 내다", "제거하다", "박리(剝離)"]}}, {"c": "어휘력", "q": "‘도포’와 반대되는 뜻의 말은?", "a": "제거하다", "o": ["바르다", "입히다", "칠하다"], "e": "바른 것을 없애는 ‘제거하다·벗겨 내다’가 반대 뜻이에요.", "kb": "도포 (塗布)", "kx": {"s": ["바르다", "칠하다", "입히다"], "n": ["벗겨 내다", "제거하다", "박리(剝離)"]}}, {"c": "음식·생활", "q": "‘아인슈페너’라는 이름의 원래 뜻은?", "a": "한 필 말이 끄는 마차", "o": ["하얀 구름", "빈의 카페", "한 잔의 크림"], "e": "독일어 Einspänner는 말 한 필이 끄는 마차를 뜻해요.", "kb": "아인슈페너 (Einspänner)", "kx": {"s": ["비엔나커피"], "n": []}}, {"c": "음식·생활", "q": "아인슈페너가 유래한 도시는?", "a": "빈", "o": ["파리", "로마", "베를린"], "e": "오스트리아 빈(비엔나)이라서 ‘비엔나커피’라고도 불려요.", "kb": "아인슈페너 (Einspänner)", "kx": {"s": ["비엔나커피"], "n": []}}, {"c": "음식·생활", "q": "아인슈페너를 한국에서 흔히 부르는 다른 이름은?", "a": "비엔나커피", "o": ["카푸치노", "마키아토", "카페라테"], "e": "빈(비엔나) 유래라 ‘비엔나커피’라고도 불러요.", "kb": "아인슈페너 (Einspänner)", "kx": {"s": ["비엔나커피"], "n": []}}, {"c": "음식·생활", "q": "기미상궁의 주된 역할은?", "a": "왕의 음식을 먼저 맛보는 일", "o": ["왕실 행사 기록", "궁중 의복 관리", "수라를 만드는 일"], "e": "수라에 독이 있는지, 간·온도가 맞는지 먼저 맛을 봤어요.", "kb": "기미상궁 (氣味尙宮)", "kx": {"s": ["기미를 보다 = 맛보다·간보다", "시식 담당"], "n": []}}, {"c": "음식·생활", "q": "‘기미를 보다’와 바꿔 쓸 수 있는 말은?", "a": "맛보다", "o": ["들여다보다", "망보다", "눈치 보다"], "e": "여기서 기미(氣味)는 냄새와 맛이라, 기미를 보다 = 맛보다예요.", "kb": "기미상궁 (氣味尙宮)", "kx": {"s": ["기미를 보다 = 맛보다·간보다", "시식 담당"], "n": []}}, {"c": "음식·생활", "q": "곱창은 어느 부위인가요?", "a": "작은창자", "o": ["큰창자", "식도", "넷째 위"], "e": "곱창은 작은창자(소장)예요.", "kb": "곱창", "kx": {"s": ["작은창자", "소장(小腸)"], "n": []}}, {"c": "어휘력", "q": "‘합치다’의 반대말로 알맞은 것은?", "a": "나누다", "o": ["더하다", "모으다", "통합하다"], "e": "합치다 ↔ 나누다·가르다예요.", "kb": "합치다", "kx": {"s": ["합하다", "모으다", "더하다", "통합하다", "병합하다"], "n": ["나누다", "가르다", "분리하다", "쪼개다"]}}, {"c": "어휘력", "q": "‘합치다’와 뜻이 가장 가까운 한자어는?", "a": "병합하다", "o": ["분할하다", "분리하다", "해체하다"], "e": "병합(倂合)은 둘 이상을 하나로 합치는 것이에요.", "kb": "합치다", "kx": {"s": ["합하다", "모으다", "더하다", "통합하다", "병합하다"], "n": ["나누다", "가르다", "분리하다", "쪼개다"]}}, {"c": "어휘력", "q": "‘입이 댓 발 나오다’에서 ‘발’은 무엇을 뜻하나요?", "a": "두 팔을 벌린 길이", "o": ["손가락 길이", "걸음 수", "발바닥 길이"], "e": "길이 단위 ‘발’은 두 팔을 양옆으로 벌린 길이예요. 댓 발 = 다섯 발가량.", "kb": "입이 댓 발 나오다", "kx": {"s": ["뾰로통하다", "부루퉁하다", "삐치다", "토라지다"], "n": ["입이 귀에 걸리다", "싱글벙글하다"]}}, {"c": "어휘력", "q": "이 표현이 나타내는 감정은?", "a": "불만·토라짐", "o": ["기쁨", "놀람", "슬픔"], "e": "불만이 있거나 토라져서 입을 삐죽 내미는 모습이에요.", "kb": "입이 댓 발 나오다", "kx": {"s": ["뾰로통하다", "부루퉁하다", "삐치다", "토라지다"], "n": ["입이 귀에 걸리다", "싱글벙글하다"]}}, {"c": "어휘력", "q": "‘입이 댓 발 나오다’와 반대 분위기의 관용구는?", "a": "입이 귀에 걸리다", "o": ["입을 씻다", "입이 무겁다", "입이 짧다"], "e": "‘입이 귀에 걸리다’는 매우 기뻐 웃는 모습이에요.", "kb": "입이 댓 발 나오다", "kx": {"s": ["뾰로통하다", "부루퉁하다", "삐치다", "토라지다"], "n": ["입이 귀에 걸리다", "싱글벙글하다"]}}, {"c": "어휘력", "q": "‘입이 댓 발 나오다’와 뜻이 가장 가까운 말은?", "a": "뾰로통하다", "o": ["의기양양하다", "싱글벙글하다", "흐뭇하다"], "e": "뾰로통하다는 못마땅해 토라진 기색이 있다는 뜻이에요.", "kb": "입이 댓 발 나오다", "kx": {"s": ["뾰로통하다", "부루퉁하다", "삐치다", "토라지다"], "n": ["입이 귀에 걸리다", "싱글벙글하다"]}}, {"c": "어휘력", "q": "‘제격이다’와 뜻이 가장 가까운 말은?", "a": "안성맞춤", "o": ["속수무책", "어불성설", "유명무실"], "e": "딱 알맞다는 뜻이라 ‘안성맞춤’과 가까워요.", "kb": "제격이다", "kx": {"s": ["안성맞춤", "적격(適格)", "알맞다", "딱이다"], "n": ["부적합하다", "어울리지 않다", "격에 맞지 않다"]}}, {"c": "어휘력", "q": "‘제격이다’의 반대 뜻으로 알맞은 것은?", "a": "부적합하다", "o": ["알맞다", "적격이다", "안성맞춤이다"], "e": "딱 알맞다 ↔ 알맞지 않다(부적합하다)예요.", "kb": "제격이다", "kx": {"s": ["안성맞춤", "적격(適格)", "알맞다", "딱이다"], "n": ["부적합하다", "어울리지 않다", "격에 맞지 않다"]}}, {"c": "어휘력", "q": "‘짱돌’의 기본 뜻은?", "a": "던지기 좋은 단단한 돌멩이", "o": ["바닷가의 아주 작은 모래알", "옮기기 힘들 만큼 큰 바위", "반짝이는 값비싼 보석"], "e": "던지기 알맞은 크기의 단단한 돌멩이를 이르는 속어예요.", "kb": "짱돌", "kx": {"s": ["돌멩이", "돌덩이", "(비유) 고집불통", "(비유) 벽창호"], "n": ["(비유) 팔랑귀"]}}, {"c": "어휘력", "q": "고집 센 사람을 뜻하는 ‘짱돌’과 뜻이 가장 가까운 말은?", "a": "벽창호", "o": ["팔랑귀", "마당발", "오지랩"], "e": "벽창호는 고집이 세고 우둔해 말이 안 통하는 사람이에요.", "kb": "짱돌", "kx": {"s": ["돌멩이", "돌덩이", "(비유) 고집불통", "(비유) 벽창호"], "n": ["(비유) 팔랑귀"]}}, {"c": "어휘력", "q": "남의 말에 쉽게 흔들리는 사람, 즉 고집 센 ‘짱돌’과 반대되는 사람을 이르는 말은?", "a": "팔랑귀", "o": ["옹고집", "벽창호", "고집불통"], "e": "팔랑귀는 귀가 얇아 남의 말을 쉽게 믿는 사람을 이르는 속어예요.", "kb": "짱돌", "kx": {"s": ["돌멩이", "돌덩이", "(비유) 고집불통", "(비유) 벽창호"], "n": ["(비유) 팔랑귀"]}}, {"c": "어휘력", "q": "‘준공(竣工)’에서 竣의 뜻은?", "a": "마칠", "o": ["고칠", "시작할", "세울"], "e": "竣은 ‘마칠 준’으로, 준공은 공사를 마친다는 뜻이에요.", "kb": "준공 (竣工)", "kx": {"s": ["완공(完工)", "낙성(落成)"], "n": ["착공(着工)", "기공(起工)"]}}, {"c": "어휘력", "q": "‘준공’의 반대 개념으로 공사를 시작한다는 말은?", "a": "착공", "o": ["시공", "기공식", "완공"], "e": "착공(着工)은 공사를 시작함, 준공은 공사를 마침이에요.", "kb": "준공 (竣工)", "kx": {"s": ["완공(完工)", "낙성(落成)"], "n": ["착공(着工)", "기공(起工)"]}}, {"c": "어휘력", "q": "‘준공식’과 같은 뜻의 말은?", "a": "낙성식", "o": ["착공식", "출범식", "기공식"], "e": "낙성(落成)은 건축물을 다 지음이라, 준공식 = 낙성식이에요. 착공식·기공식은 시작할 때 해요.", "kb": "준공 (竣工)", "kx": {"s": ["완공(完工)", "낙성(落成)"], "n": ["착공(着工)", "기공(起工)"]}}, {"c": "음식·생활", "q": "키드오(Kid-O) 과자의 원산지는?", "a": "태국", "o": ["대한민국", "일본", "말레이시아"], "e": "태국에서 제조한 완제품을 수입해요.", "kb": "키드오 (Kid-O)", "kx": {"s": ["키도 (표기)"], "n": []}}, {"c": "음식·생활", "q": "키드오 크래커에 그려진 점선의 용도는?", "a": "선을 따라 잘라 먹기 위해", "o": ["유통기한을 알려 주는 표시", "맛의 종류를 구분하는 표시", "아무 뜻 없는 장식 무늬"], "e": "점선을 따라 똑똑 잘라 먹을 수 있도록 되어 있어요.", "kb": "키드오 (Kid-O)", "kx": {"s": ["키도 (표기)"], "n": []}}, {"c": "음식·생활", "q": "다음 중 키드오의 대표 맛이 아닌 것은?", "a": "초콜릿 민트", "o": ["크리미 버터", "딸기", "레몬"], "e": "대표 맛은 크리미 버터, 레몬(버터), 딸기예요.", "kb": "키드오 (Kid-O)", "kx": {"s": ["키도 (표기)"], "n": []}}, {"c": "어휘력", "q": "‘코 닿을 거리’와 뜻이 같은 한자어는?", "a": "지척", "o": ["만리", "천리", "원근"], "e": "지척(咫尺)은 아주 가까운 거리를 뜻해요.", "kb": "코 닿을 거리", "kx": {"s": ["지척(咫尺)", "지호지간(指呼之間)", "엎어지면 코 닿을 데"], "n": ["천 리 길", "머나먼 곳"]}}, {"c": "어휘력", "q": "‘코 닿을 거리’와 반대되는 표현은?", "a": "천 리 길", "o": ["지호지간", "엎어지면 코 닿을 데", "지척"], "e": "천 리 길은 아주 먼 거리를 뜻해요. 나머지는 모두 가까운 거리예요.", "kb": "코 닿을 거리", "kx": {"s": ["지척(咫尺)", "지호지간(指呼之間)", "엎어지면 코 닿을 데"], "n": ["천 리 길", "머나먼 곳"]}}, {"c": "음식·생활", "q": "소 막창은 어떤 부위인가요?", "a": "네 번째 위", "o": ["첫 번째 위", "작은창자", "큰창자"], "e": "소 막창은 넷째 위(홍창)예요. 돼지 막창은 대장 끝(직장)이에요.", "kb": "막창", "kx": {"s": ["홍창 (소)", "주름위 (소)", "직장 (돼지)"], "n": []}}, {"c": "음식·생활", "q": "돼지 막창에 해당하는 부위는?", "a": "직장(대장 끝)", "o": ["반추위의 넷째 위(주름위)", "소화를 맡는 작은창자(소장)", "해독을 맡는 기관(간)"], "e": "돼지 막창은 대장의 끝부분인 직장이에요.", "kb": "막창", "kx": {"s": ["홍창 (소)", "주름위 (소)", "직장 (돼지)"], "n": []}}, {"c": "어휘력", "q": "‘소문만복래(笑門萬福來)’의 뜻은?", "a": "웃는 집에 온갖 복이 온다", "o": ["작은 문으로 복이 온다", "소문이 나면 복이 온다", "문을 열면 복이 온다"], "e": "笑(웃을 소)門(문 문) — 웃음이 있는 집에 만 가지 복이 온다는 뜻이에요.", "kb": "만복래 (萬福來)", "kx": {"s": ["다복(多福)", "행운이 깃듦"], "n": ["화(禍)", "재앙", "액운"]}}, {"c": "어휘력", "q": "福(복 복)과 반대되는 뜻의 한자는?", "a": "禍 (재앙 화)", "o": ["喜 (기쁠 희)", "祿 (녹 록)", "壽 (목숨 수)"], "e": "‘화복(禍福)’처럼 禍와 福는 반대 짝이에요.", "kb": "만복래 (萬福來)", "kx": {"s": ["다복(多福)", "행운이 깃듦"], "n": ["화(禍)", "재앙", "액운"]}}, {"c": "어휘력", "q": "‘도매(都賣)’의 都가 여기서 가지는 뜻은?", "a": "모두", "o": ["도둑", "길", "도읍"], "e": "都는 ‘도읍 도’ 외에 ‘모두 도’라는 뜻이 있어, 도매는 한꺼번에 몰아 판다는 뜻이에요.", "kb": "농산물도매시장 (農産物都賣市場)", "kx": {"s": ["공영도매시장", "청과시장"], "n": ["소매(小賣)", "소매시장"]}}, {"c": "어휘력", "q": "농산물도매시장에서 경매로 농산물을 사 가는 사람은?", "a": "중도매인", "o": ["산지 농가", "소비자", "출하자"], "e": "경매를 통해 중도매인에게 도매 가격으로 판매돼요.", "kb": "농산물도매시장 (農産物都賣市場)", "kx": {"s": ["공영도매시장", "청과시장"], "n": ["소매(小賣)", "소매시장"]}}, {"c": "어휘력", "q": "‘도매(都賣)’의 반의어는?", "a": "소매", "o": ["경매", "판매", "직매"], "e": "한꺼번에 파는 도매 ↔ 낱개로 파는 소매(小賣)예요.", "kb": "농산물도매시장 (農産物都賣市場)", "kx": {"s": ["공영도매시장", "청과시장"], "n": ["소매(小賣)", "소매시장"]}}, {"c": "문화·예술", "q": "마을 아이들이 사라진 이유는?", "a": "마을이 약속한 대가를 주지 않아서", "o": ["전염병 때문에", "홍수 때문에", "아이들이 길을 잃어서"], "e": "쥐를 없애 준 대가를 주지 않자 사나이가 피리로 아이들을 데려갔어요.", "kb": "피리 부는 사나이", "kx": {"s": ["(비유) 선동가", "(비유) 감언이설로 꼬는 사람"], "n": []}}, {"c": "문화·예술", "q": "피리 부는 사나이 전설의 배경이 된 마을은?", "a": "하멜른", "o": ["잘츠부르크", "브레멘", "뮌헨"], "e": "독일 하멜른(Hameln)이에요. 브레멘은 ‘브레멘 음악대’의 배경이에요.", "kb": "피리 부는 사나이", "kx": {"s": ["(비유) 선동가", "(비유) 감언이설로 꼬는 사람"], "n": []}}, {"c": "문화·예술", "q": "비유적으로 ‘피리 부는 사나이’와 가장 가까운 말은?", "a": "선동가", "o": ["중재자", "방관자", "은둔자"], "e": "달콤한 말로 사람들을 이끄는 사람을 빗대는 표현이라 선동가와 가까워요.", "kb": "피리 부는 사나이", "kx": {"s": ["(비유) 선동가", "(비유) 감언이설로 꼬는 사람"], "n": []}}, {"c": "과학", "q": "슬리켄라인이 알려 주는 정보는?", "a": "단층의 이동 방향", "o": ["지층의 두께", "광물의 성분", "암석의 나이"], "e": "단층면의 긁힌 자국 방향이 블록이 미끄러진 방향을 보여 줘요.", "kb": "슬리켄라인 (Slickenline)", "kx": {"s": ["단층조선", "조선(條線)", "fault striation"], "n": []}}, {"c": "과학", "q": "슬리켄라인이 수평에 가깝게 나 있다면 어떤 단층 성분이 우세할까요?", "a": "주향이동단층", "o": ["역단층", "정단층", "습곡"], "e": "수평 이동 흔적이므로 주향이동 성분이 우세해요.", "kb": "슬리켄라인 (Slickenline)", "kx": {"s": ["단층조선", "조선(條線)", "fault striation"], "n": []}}, {"c": "과학", "q": "‘슬리켄라인’을 가리키는 한국어 용어는?", "a": "단층조선", "o": ["엽리", "절리", "층리"], "e": "단층면에 생긴 긁힌 줄무늬를 단층조선·조선(條線)이라고 해요. 절리는 틈, 엽리는 변성암 구조, 층리는 퇴적 구조예요.", "kb": "슬리켄라인 (Slickenline)", "kx": {"s": ["단층조선", "조선(條線)", "fault striation"], "n": []}}, {"c": "어휘력", "q": "송별회(送別會)와 송년회(送年會)를 가르는 글자의 뜻은?", "a": "이별할 vs 해", "o": ["보낼 vs 모일", "모일 vs 해", "보낼 vs 이별할"], "e": "둘 다 送(보낼)과 會(모일)는 같고, 別(이별할)과 年(해)이 달라요.", "kb": "송별회 (送別會)", "kx": {"s": ["환송회(歡送會)", "송별연"], "n": ["환영회(歡迎會)"]}}, {"c": "어휘력", "q": "‘송별회’의 반의어로 알맞은 것은?", "a": "환영회", "o": ["환송회", "송년회", "송별연"], "e": "떠나는 사람을 보내는 송별회 ↔ 오는 사람을 맞는 환영회예요.", "kb": "송별회 (送別會)", "kx": {"s": ["환송회(歡送會)", "송별연"], "n": ["환영회(歡迎會)"]}}, {"c": "어휘력", "q": "‘송별회’와 뜻이 같은 말은?", "a": "환송회", "o": ["시무식", "환영회", "신년회"], "e": "환송(歡送)은 떠나는 사람을 기쁘게 보낸다는 뜻이에요.", "kb": "송별회 (送別會)", "kx": {"s": ["환송회(歡送會)", "송별연"], "n": ["환영회(歡迎會)"]}}, {"c": "어휘력", "q": "‘망년회(忘年會)’를 우리말답게 바꾼 말은?", "a": "송년회", "o": ["송별회", "환영회", "신년회"], "e": "망년회는 일본식 표현이라 송년회로 순화해서 써요.", "kb": "송년회 (送年會)", "kx": {"s": ["망년회 (일본식 표현)", "연말 모임"], "n": ["신년회(新年會)"]}}, {"c": "어휘력", "q": "‘송년회’와 짝을 이루는 반대 개념의 모임은?", "a": "신년회", "o": ["종무식", "망년회", "송별회"], "e": "한 해를 보내는 송년회 ↔ 새해를 맞는 신년회예요.", "kb": "송년회 (送年會)", "kx": {"s": ["망년회 (일본식 표현)", "연말 모임"], "n": ["신년회(新年會)"]}}, {"c": "어휘력", "q": "'음산하다'의 뜻으로 가장 알맞은 것은?", "a": "흐리고 으스스하며 쓸쓸하다", "o": ["밝고 화창하다", "시끄럽고 번잡하다", "따뜻하고 포근하다"], "e": "'음산하다'는 날씨나 분위기가 흐리고 으스스하며 쓸쓸한 느낌을 나타낸다.", "kb": "음산하다(陰散하다)", "kx": {"s": ["으스스하다", "스산하다", "을씨년스럽다", "음침하다"], "n": ["화창하다", "화사하다", "아늑하다"]}}, {"c": "어휘력", "q": "다음 중 '음산하다'가 자연스럽게 쓰인 문장은?", "a": "음산한 폐가에서 이상한 소리가 들렸다", "o": ["봄볕이 음산해서 소풍 가기 좋았다", "아이들의 음산한 웃음소리가 즐거웠다", "음산한 잔칫날이라 모두 신이 났다"], "e": "음산하다는 으스스하고 섬뜩한 분위기에 어울리므로 폐가를 묘사한 문장이 자연스럽다.", "kb": "음산하다(陰散하다)", "kx": {"s": ["으스스하다", "스산하다", "을씨년스럽다", "음침하다"], "n": ["화창하다", "화사하다", "아늑하다"]}}, {"c": "어휘력", "q": "'음산하다'의 품사는?", "a": "형용사", "o": ["명사", "동사", "부사"], "e": "'음산하다'는 상태나 느낌을 나타내는 형용사이다.", "kb": "음산하다(陰散하다)", "kx": {"s": ["으스스하다", "스산하다", "을씨년스럽다", "음침하다"], "n": ["화창하다", "화사하다", "아늑하다"]}}, {"c": "어휘력", "q": "다음 중 '음산하다'와 뜻이 가장 가까운 말은?", "a": "으스스하다", "o": ["화사하다", "푸근하다", "왜자지껌하다"], "e": "'으스스하다'는 차가운 기운이 돌아 소름이 끼치는 느낌을 뜻하여 '음산하다'와 가깝다.", "kb": "음산하다(陰散하다)", "kx": {"s": ["으스스하다", "스산하다", "을씨년스럽다", "음침하다"], "n": ["화창하다", "화사하다", "아늑하다"]}}, {"c": "어휘력", "q": "‘음산하다’의 반의어로 가장 알맞은 것은?", "a": "화창하다", "o": ["을씨년스럽다", "스산하다", "음침하다"], "e": "흐리고 으스스한 음산하다 ↔ 맑고 따뜻한 화창하다예요.", "kb": "음산하다(陰散하다)", "kx": {"s": ["으스스하다", "스산하다", "을씨년스럽다", "음침하다"], "n": ["화창하다", "화사하다", "아늑하다"]}}, {"c": "어휘력", "q": "‘원점복귀’와 뜻이 가장 가까운 말은?", "a": "도로아미타불", "o": ["유비무환", "금상첨화", "일취월장"], "e": "애쓴 일이 헛되어 처음 상태로 돌아가는 것을 ‘도로아미타불’이라고도 해요.", "kb": "원점복귀 (原點復歸)", "kx": {"s": ["도로아미타불", "제자리걸음", "원상복귀", "백지화"], "n": ["진척(進陟)", "진전(進展)", "일취월장"]}}, {"c": "어휘력", "q": "‘원점복귀’와 반대되는 말은?", "a": "진척", "o": ["백지화", "원상복귀", "도로아미타불"], "e": "일이 앞으로 나아가는 진척·진전이 반대 뜻이에요.", "kb": "원점복귀 (原點復歸)", "kx": {"s": ["도로아미타불", "제자리걸음", "원상복귀", "백지화"], "n": ["진척(進陟)", "진전(進展)", "일취월장"]}}, {"c": "음식·생활", "q": "쯔란(孜然)은 어떤 향신료의 중국어 이름인가요?", "a": "큐민", "o": ["산초", "고수", "팔각"], "e": "쯔란은 큐민 씨앗이에요. 고수는 샹차이(香菜), 팔각은 바쟈오예요.", "kb": "쯔란 (孜然)", "kx": {"s": ["큐민(Cumin)", "커민"], "n": []}}];
 KBQ.forEach(x=>BANK.push(x));
-const CATS=["전체","내 질문",...new Set(BANK.filter(x=>x.c!=="내 질문").map(x=>x.c))];
+/* ===== 내 지식 추가: 단어·주제를 직접 넣으면 설명→용어 문제와 (Claude로 채우면) 객관식 문제가 생긴다. 이 기기에 저장 ===== */
+let MYKB=[];try{MYKB=JSON.parse(localStorage.getItem("quiz-mykb")||"[]");if(!Array.isArray(MYKB))MYKB=[]}catch(e){MYKB=[]}
+const BASEN=BANK.length;
+function kbToBank(){
+  BANK.length=BASEN;
+  const titles=MYKB.map(k=>k.t);
+  MYKB.forEach(k=>{
+    const kx={s:k.syn||[],n:k.ant||[]};
+    if(k.d){
+      const pool=[...titles.filter(t=>t!==k.t),...shuffle(BANK.slice(0,BASEN).filter(x=>x.c===k.c&&!x.def&&String(x.a).length<=14).map(x=>x.a))].filter((v,i,a)=>v!==k.t&&a.indexOf(v)===i);
+      const o=pool.slice(0,3);
+      if(o.length===3)BANK.push({c:k.c,def:k.d,a:k.t,o,e:k.d,kb:k.t,kx,mine:1});
+    }
+    (k.qs||[]).forEach(q=>{if(q&&q.q&&Array.isArray(q.o)&&q.o.length>=2&&q.o[q.a]!=null)BANK.push({c:k.c,q:q.q,a:q.o[q.a],o:q.o.filter((_,j)=>j!==q.a),e:q.x||k.d||"",kb:k.t,kx,mine:1})});
+  });
+}
+const saveKB=()=>{try{localStorage.setItem("quiz-mykb",JSON.stringify(MYKB))}catch(e){}};
+let CATS=[];
+const rebuildCats=()=>{kbToBank();CATS=["전체","내 질문",...new Set(BANK.filter(x=>x.c!=="내 질문").map(x=>x.c))]};
 const N=10;
 
 /* ===== 턴 반복: 한 턴(10문제)이 끝나면 다음 턴은 틀린 문제부터 다시 낸다. 나머지는 안 푼 문제 → 오래전에 푼 문제 순 ===== */
@@ -597,7 +633,9 @@ function start(){
     ${cat==="경제"?`<div class="label">경제 문제 출처</div><div class="chips" role="group" aria-label="출처">${SUBS.map(s=>{const n=BANK.filter(x=>x.c==="경제"&&(s==="전체"||x.src===s)).length;return `<button class="chip sub" aria-pressed="${s===sub}" data-s="${esc(s)}">${esc(s)} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
     <p class="lead">${cat==="경제"?"설명을 읽고 용어 고르기":cat==="내 질문"?"내가 물어본 내용으로 만든 문제":`${cat==="전체"?BANK.length:BANK.filter(x=>x.c===cat).length}문제 · 한 턴 10문제`}</p>
     ${(()=>{const c=QS.count(poolOf(),qkey);return c.wrong?`<p class="srsline">✖ 오답 <b>${c.wrong}</b>개부터 나와요</p>`:''})()}
-    <button class="btn" id="go">시작하기</button>`;
+    <button class="btn" id="go">시작하기</button>
+    ${kaddHTML()}`;
+  kaddBind();
   app.querySelectorAll(".chip:not(.sub)").forEach(b=>b.onclick=()=>{cat=b.dataset.c;start()});
   app.querySelectorAll(".chip.sub").forEach(b=>b.onclick=()=>{sub=b.dataset.s;start()});
   document.getElementById("go").onclick=begin;
@@ -629,7 +667,7 @@ function choose(k){
     if(x.opts[j]===x.a)b.classList.add("right");else if(j===k)b.classList.add("wrong")});
   const last=i===round.length-1;
   document.getElementById("fb").innerHTML=`
-    <div class="explain ${ok?"":"no"}"><b>${ok?"정답!":"아쉬워요. 정답은 "+esc(x.a)}</b><p>${esc(x.e||x.d)}</p>${x.def?`<p class="srcnote">출처: ${esc(x.src==="TESAT 100선"?"TESAT 시사상식 용어 100선":"한국은행 경제금융용어 700선")}</p>`:""}</div>${x.kb?`<p class="srcnote">지식 백과: ${esc(x.kb)}</p>`:""}${moreHTML(EXTRA[x.a]||x.kx||(x.rel&&x.rel.length?{s:x.rel}:null),x.def)}
+    <div class="explain ${ok?"":"no"}"><b>${ok?"정답!":"아쉬워요. 정답은 "+esc(x.a)}</b><p>${esc(x.e||x.d)}</p>${x.def&&x.src?`<p class="srcnote">출처: ${esc(x.src==="TESAT 100선"?"TESAT 시사상식 용어 100선":"한국은행 경제금융용어 700선")}</p>`:""}</div>${x.kb?`<p class="srcnote">지식 백과: ${esc(x.kb)}</p>`:""}${moreHTML(EXTRA[x.a]||x.kx||(x.rel&&x.rel.length?{s:x.rel}:null),x.def)}
     <div class="row" style="margin-top:14px"><button class="btn" id="next">${last?"결과 보기":"다음 문제"}</button></div>`;
   const n=document.getElementById("next");n.onclick=()=>{last?finish():(i++,ask())};n.focus();
 }
@@ -655,7 +693,77 @@ document.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input"))return;
   const n=+e.key;if(n>=1&&n<=4){const b=document.getElementById("opt-"+(n-1));if(b&&!b.disabled)b.click()}
 });
+let kOpen=false,kSample=null,kBusy=false;
+const KCATS=()=>["내 지식",...CATS.filter(c=>c!=="전체"&&c!=="내 질문"&&c!=="내 지식")];
+function kaddHTML(){
+  return `<details class="kadd" id="kadd"${kOpen?" open":""}><summary>＋ 지식 추가 <span class="n">${MYKB.length}개</span></summary>
+    <div class="kgrid">
+      <label>단어·주제 *<input id="k-t" placeholder="예: 쯔란, 탄성파 역산" autocomplete="off"></label>
+      <label>분야<select id="k-c">${KCATS().map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
+      <label class="wide">설명 *<textarea id="k-d" placeholder="이 설명을 보고 단어를 맞히는 문제가 됩니다"></textarea></label>
+      <label>유의어<input id="k-syn" placeholder="쉼표로 구분" autocomplete="off"></label>
+      <label>반의어<input id="k-ant" placeholder="쉼표로 구분" autocomplete="off"></label>
+      <label class="wide">직접 문제 (선택)<input id="k-q" placeholder="질문" autocomplete="off"></label>
+      <label>정답<input id="k-a" autocomplete="off"></label>
+      <label>오답 3개<input id="k-o" placeholder="쉼표로 구분" autocomplete="off"></label>
+    </div>
+    <div class="krow"><button class="btn ghost" id="k-ai" type="button"${kSample?"":" hidden"}>✨ Claude로 채우기</button><button class="btn" id="k-add" type="button">추가하기</button></div>
+    <p class="kmsg" id="k-msg"></p>
+    <ul class="klist">${MYKB.slice().reverse().map(k=>`<li><div><b>${esc(k.t)}</b> <small>${esc(k.c)} · 문제 ${(k.d?1:0)+(k.qs||[]).length}개</small></div><button type="button" data-kdel="${esc(k.id)}">삭제</button></li>`).join("")}</ul>
+  </details>`;
+}
+const kSplit=s=>String(s||"").split(/[,，、]/).map(x=>x.trim()).filter(Boolean);
+function kMsg(t,k){const m=document.getElementById("k-msg");if(m){m.textContent=t;m.className="kmsg"+(k?" "+k:"")}}
+function kaddBind(){
+  const d=document.getElementById("kadd");if(!d)return;
+  d.addEventListener("toggle",()=>{kOpen=d.open});
+  document.getElementById("k-add").onclick=kAdd;
+  document.getElementById("k-ai").onclick=kFill;
+  d.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=()=>{MYKB=MYKB.filter(k=>k.id!==b.dataset.kdel);saveKB();rebuildCats();if(!CATS.includes(cat))cat="전체";start()});
+  d.querySelectorAll("input").forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();kAdd()}}));
+}
+function kAdd(){
+  const v=id=>document.getElementById(id).value.trim();
+  const t=v("k-t").replace(/\s+/g," "),d=v("k-d");
+  if(!t){kMsg("단어·주제를 적어 주세요.","bad");return}
+  if(!d&&!kSample){kMsg("설명을 적어 주세요.","bad");return}
+  if(!d){kFill(true);return}
+  if(MYKB.some(k=>k.t===t)){kMsg("이미 추가한 단어예요.","bad");return}
+  const qs=(kDraft&&kDraft.t===t?kDraft.qs:[]).slice();
+  const q=v("k-q"),a=v("k-a"),o=kSplit(v("k-o"));
+  if(q&&a&&o.length>=1)qs.push({q,o:[a,...o.slice(0,3)],a:0,x:d});
+  MYKB.push({id:"k"+Date.now(),t,c:v("k-c")||"내 지식",d,syn:kSplit(v("k-syn")),ant:kSplit(v("k-ant")),qs,added:new Date().toISOString().slice(0,10)});
+  saveKB();kDraft=null;rebuildCats();kOpen=true;start();
+  kMsg(`「${t}」 추가! 문제 ${(qs.length+1)}개가 생겼어요.`,"good");
+}
+let kDraft=null;
+async function kFill(thenAdd){
+  if(!kSample||kBusy)return;
+  const t=document.getElementById("k-t").value.trim();
+  if(!t){kMsg("단어·주제를 먼저 적어 주세요.","bad");return}
+  kBusy=true;kMsg("Claude가 채우는 중…");document.getElementById("k-ai").disabled=true;
+  const cats=KCATS().filter(c=>c!=="내 지식");
+  const prompt=`상식 퀴즈에 넣을 지식 항목을 만듭니다. 단어·주제: """${t}"""
+정확한 사실만 쓰고 확실하지 않으면 빈 값으로 둡니다. 아래 JSON만 출력하세요.
+{"cat":"다음 중 가장 알맞은 분야 하나, 없으면 내 지식: ${cats.join(", ")}","summary":"단어 자체를 쓰지 않고 1~2문장으로 설명","syn":["유의어나 다른 이름"],"ant":["반의어나 대비되는 말"],"quiz":[{"q":"질문 (정답 낱말을 질문에 쓰지 않음)","o":["정답","오답","오답","오답"],"a":0,"x":"짧은 해설"}]}
+quiz는 서로 다른 내용으로 3문제. 보기 길이는 비슷하게.`;
+  try{
+    const r=await kSample.json(prompt,{cache:false})||{};
+    const put=(id,val)=>{const el=document.getElementById(id);if(val&&!el.value.trim())el.value=val};
+    put("k-d",r.summary);put("k-syn",Array.isArray(r.syn)?r.syn.join(", "):"");put("k-ant",Array.isArray(r.ant)?r.ant.join(", "):"");
+    if(r.cat&&KCATS().includes(r.cat))document.getElementById("k-c").value=r.cat;
+    kDraft={t,qs:(Array.isArray(r.quiz)?r.quiz:[]).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4&&Number.isInteger(q.a)).slice(0,3)};
+    kMsg(`채웠어요 · 문제 ${kDraft.qs.length}개 준비. 확인하고 추가하기를 누르세요.`,"good");
+    if(thenAdd===true&&document.getElementById("k-d").value.trim())kAdd();
+  }catch(e){
+    const c=e&&e.code;
+    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){kSample=null;document.getElementById("k-ai").hidden=true;kMsg("여기서는 자동 채우기를 쓸 수 없어요. 설명을 직접 적어 주세요.","bad")}
+    else kMsg(c==="rate_limited"?"요청이 많아요. 잠시 뒤 다시 눌러 주세요.":"채우지 못했어요. 다시 눌러 주세요.","bad");
+  }finally{kBusy=false;const b=document.getElementById("k-ai");if(b)b.disabled=false}
+}
+rebuildCats();
 start();
+(async()=>{let s=null;try{s=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){s=null}if(s){kSample=s;const b=document.getElementById("k-ai");if(b)b.hidden=false}})();
 </script>
 
 <!--haru-art--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><style id="haru-theme">/* 하루훈련 앱 안에서만 쓰는 공통 테마. build.py가 apps/*.html 끝에 넣는다.
