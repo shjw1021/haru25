@@ -36,6 +36,19 @@ HERO = {
 ILLU = json.loads((ROOT / 'icons' / 'illu.json').read_text(encoding='utf-8'))
 
 
+# 셸의 야간 모드 버튼(haru25-theme: dark/light/없음)을 iframe 안 페이지에도 적용한다.
+# 각 페이지의 prefers-color-scheme 미디어 규칙을 켜거나 꺼서 시스템 설정 대신 고른 모드를 따르게 한다.
+THEME_JS = ('<script id="haru-theme-js">(function(){const O=new WeakMap();'
+  'function walk(rs,t){for(const r of rs){if(r.media&&r.cssRules){if(!O.has(r))O.set(r,r.media.mediaText);const o=O.get(r);'
+  'const d=/prefers-color-scheme:\\s*dark/.test(o),l=/prefers-color-scheme:\\s*light/.test(o);'
+  'if(d||l){let v=o;if(t){const on=(d&&t==="dark")||(l&&t==="light");v=on?o.replace(/\\(prefers-color-scheme:\\s*(dark|light)\\)/g,"all"):"not all"}'
+  'if(r.media.mediaText!==v)r.media.mediaText=v}walk(r.cssRules,t)}}}'
+  'function apply(){let t=null;try{t=localStorage.getItem("haru25-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=null;'
+  'for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}walk(rs,t)}'
+  'document.documentElement.dataset.theme=t||""}'
+  'apply();addEventListener("storage",e=>{if(e.key==="haru25-theme")apply()});addEventListener("load",apply)})();</script>')
+
+
 def hero(app_id: str) -> str:
     name, title, sub = HERO[app_id]
     return (f'<div class="app-hero" role="banner" aria-label="{name}"><div class="t"><p class="k">{name}</p>'
@@ -51,9 +64,14 @@ def convert(html: str, app_id: str = '') -> str:
     html = html.replace('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)', 'padding:0')
     # 다른 훈련장으로 가는 링크는 앱 탭으로 바꾼다
     # 앱 공통 테마를 페이지 맨 끝에 넣어 원래 스타일을 덮어쓴다
-    if 'href="../theme.css"' not in html:
+    # 앱 공통 테마를 본문 끝에 인라인으로 넣는다(원래 스타일을 덮어쓰도록 맨 뒤). 다 읽힐 때까지는 셸이 iframe을 가려 둔다.
+    if 'id="haru-theme"' not in html:
+        css = (ROOT / 'theme.css').read_text(encoding='utf-8')
+        css = re.sub(r'@import url\([^)]*\);\s*', '', css)
+        fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
+                 '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">')
+        tag = fonts + '<style id="haru-theme">' + css + '</style>' + THEME_JS
         i = html.lower().rfind('</body>')
-        tag = '<link rel="stylesheet" href="../theme.css">'
         html = html[:i] + tag + html[i:] if i >= 0 else html + tag
     if app_id and 'class="app-hero"' not in html:
         html = re.sub(r'<html\b', f'<html data-app="{app_id}"', html, count=1)

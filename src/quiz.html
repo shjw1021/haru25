@@ -595,7 +595,7 @@ function start(){
       ${CATS.map(c=>{const n=c==="전체"?BANK.length:BANK.filter(x=>x.c===c).length;return `<button class="chip" id="chip-${c}" aria-pressed="${c===cat}" data-c="${esc(c)}"${n?"":" disabled"}>${esc(c)} <span class="n">${n}</span></button>`}).join("")}
     </div>
     ${cat==="경제"?`<div class="label">경제 문제 출처</div><div class="chips" role="group" aria-label="출처">${SUBS.map(s=>{const n=BANK.filter(x=>x.c==="경제"&&(s==="전체"||x.src===s)).length;return `<button class="chip sub" aria-pressed="${s===sub}" data-s="${esc(s)}">${esc(s)} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
-    <p class="lead">${cat==="경제"?"설명을 읽고 용어 고르기":cat==="내 질문"?"내가 물어본 내용으로 만든 문제":`${cat==="전체"?BANK.length:BANK.filter(x=>x.c===cat).length}문제 · 한 판 10문제`}</p>
+    <p class="lead">${cat==="경제"?"설명을 읽고 용어 고르기":cat==="내 질문"?"내가 물어본 내용으로 만든 문제":`${cat==="전체"?BANK.length:BANK.filter(x=>x.c===cat).length}문제 · 한 턴 10문제`}</p>
     ${(()=>{const c=QS.count(poolOf(),qkey);return c.wrong?`<p class="srsline">✖ 오답 <b>${c.wrong}</b>개부터 나와요</p>`:''})()}
     <button class="btn" id="go">시작하기</button>`;
   app.querySelectorAll(".chip:not(.sub)").forEach(b=>b.onclick=()=>{cat=b.dataset.c;start()});
