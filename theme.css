@@ -1,4 +1,5 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
 /* 하루훈련 앱 안에서만 쓰는 공통 테마. build.py가 apps/*.html 끝에 넣는다.
    훈련장마다 색이 다르고(html[data-app]), 탭마다 색과 그림 글자가 다르다. 흰 카드 + 파스텔 + 일러스트. */
 :root:root:root{
@@ -131,3 +132,37 @@ body:has(.tabs > :nth-child(6)[aria-selected="true"]) .panel{--tc:var(--p1)}
 .cell.lit{background:var(--lit)!important;border-color:var(--lit)!important}
 .ncell.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
 @media (prefers-reduced-motion: reduce){.app-hero .art svg{animation:none}}
+
+/* ===== 만화풍 덧칠: 크림 바탕 + 망점, 진한 외곽선, 비스듬한 그림자, 동글한 제목 글꼴 ===== */
+:root:root:root{--bg:#fff7e8;--sunk:#fff3dc;--line:#ecdfc8;--ink:#2b2240;--muted:#7a7090;--olc:#2b2240;--ols:#2b2240;
+  --pop:4px 4px 0 var(--ols);--pops:2px 2px 0 var(--ols);--cute:"Jua","Pretendard Variable",Pretendard,sans-serif;--display:var(--cute)}
+@media (prefers-color-scheme: dark){:root:root:root{--bg:#1c1729;--surface:#2a2339;--card:#2a2339;--paper:#2a2339;--sunk:#231d31;--line:#3a3150;--ink:#f4eefe;--muted:#b4a9c9;--olc:#5d4f82;--ols:#0b0812}}
+html body{background:radial-gradient(color-mix(in srgb,var(--accent) 15%,transparent) 1.3px,transparent 1.7px) 0 0/18px 18px,var(--bg)!important}
+h2, .evidence h2, h3.sub, .app-hero h1, .word, .big, .score strong, .qlabel{font-family:var(--cute)!important;font-weight:400!important;letter-spacing:0!important}
+.app-hero{border:2.5px solid var(--olc);box-shadow:var(--pop);padding:12px 14px 12px 18px}
+.app-hero h1{font-size:1.45rem}
+.app-hero .s{display:none}
+.app-hero .art{width:70px;height:70px;border:2.5px solid var(--olc);border-radius:50%;background:var(--surface);box-shadow:var(--pops)}
+.app-hero .art svg{width:54px;height:54px}
+.panel, main.card{border:2.5px solid var(--olc)!important;box-shadow:var(--pop)!important}
+.panel h2{background:none!important}
+.qcard{border:2px dashed color-mix(in srgb,var(--olc) 35%,transparent)!important;background:var(--sunk)!important}
+.btn{border:2.5px solid var(--olc)!important;box-shadow:var(--pops)!important;font-family:var(--cute)!important;font-weight:400!important;font-size:1.02rem!important;transition:transform .08s,box-shadow .08s}
+.btn:not(:disabled):active{transform:translate(2px,2px);box-shadow:none!important}
+.btn.ghost{background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--pops)!important}
+.opt{border:2px solid var(--olc)!important;box-shadow:var(--pops);font-weight:600}
+.opt:not(:disabled):active{transform:translate(2px,2px);box-shadow:none}
+.opt .k{border:2px solid var(--olc)!important;background:var(--sun,#ffd23f)!important;color:#2b2240!important;font-family:var(--cute)}
+.opt.right, .opt.correct{background:color-mix(in srgb,var(--good) 22%,var(--surface))!important;border-color:var(--olc)!important}
+.opt.wrong{background:color-mix(in srgb,var(--bad) 18%,var(--surface))!important;border-color:var(--olc)!important;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tabs button, .tab{border:2px solid var(--olc)!important}
+.tabs button[aria-selected="true"], .tab[aria-selected="true"]{box-shadow:var(--pops)!important;transform:rotate(-2deg)}
+.chip{border:2px solid var(--olc)!important}
+.seg{border:2px solid var(--olc)!important}
+.meta > span, .records .rec{border:2px solid var(--olc)!important}
+.tag.rv, .qbox{background:#ffd23f!important;color:#2b2240!important;border:2px solid var(--olc)!important;border-radius:999px!important;font-weight:800!important}
+.explain, .fb{border:2px solid var(--olc)!important;border-radius:16px!important}
+.srsline{display:inline-block;background:#ffe3ee;color:#2b2240;border:2px solid var(--olc);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem}
+@media (prefers-reduced-motion: reduce){.opt.wrong{animation:none}}
+.dr-top, .wrap > footer{display:none!important}

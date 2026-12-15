@@ -28,10 +28,10 @@ SKELETON_TAIL = '\n</body></html>\n'
 
 # 각 훈련장 맨 위에 붙이는 일러스트 머리말 (앱 전용). 색은 theme.css 의 [data-app] 이 정한다.
 HERO = {
-    "memory": ("기억력 훈련장", "머리를 말랑하게", "숫자 · 패턴 · 짝 · 두뇌게임 · 이름"),
-    "words":  ("어휘·문장 훈련장", "말과 글을 또렷하게", "어휘 · 짝 맞추기 · 한자 쓰기 · 말하기"),
-    "hanmun": ("한문 훈련장", "한 글자씩 뜻을 새기며", "단어 한자 · 한문 · 사전 · 급수"),
-    "quiz":   ("기초 상식 퀴즈", "넓고 얕게, 매일 조금씩", "과학 · 역사 · 경제 · 내 질문"),
+    "memory": ("기억력 훈련장", "말랑말랑 기억력", ""),
+    "words":  ("어휘·문장 훈련장", "또박또박 말과 글", ""),
+    "hanmun": ("한문 훈련장", "한 글자씩 콕콕", ""),
+    "quiz":   ("기초 상식 퀴즈", "매일 한 턴 상식", ""),
 }
 ILLU = json.loads((ROOT / 'icons' / 'illu.json').read_text(encoding='utf-8'))
 
@@ -80,7 +80,7 @@ def main():
     (ROOT / 'version.json').write_text(json.dumps({'updated': today, 'apps': built}, ensure_ascii=False) + '\n', encoding='utf-8')
     # 서비스 워커 캐시 이름을 날짜로 바꿔 새 콘텐츠가 확실히 반영되게 한다
     sw = ROOT / 'sw.js'
-    sw.write_text(re.sub(r"const CACHE = 'haru25-[^']*';", f"const CACHE = 'haru25-{today}';", sw.read_text(encoding='utf-8')), encoding='utf-8')
+    sw.write_text(re.sub(r"const CACHE = 'haru25-[^']*';", f"const CACHE = 'haru25-{today}-{datetime.datetime.now().strftime('%H%M')}';", sw.read_text(encoding='utf-8')), encoding='utf-8')
     print('만든 페이지:', ', '.join(built), '/ 날짜', today)
 
 

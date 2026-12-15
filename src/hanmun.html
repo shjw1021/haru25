@@ -163,7 +163,7 @@ function haruProg(k, n){
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented) return;
   if (e.target.closest && e.target.closest('input,textarea,select,button')) return;
-  const nx = ['#next', '#v-next', '#f-next', '#c-next'].map(s => document.querySelector(s)).find(b => b && !b.disabled && b.offsetParent !== null);
+  const nx = ['#next', '#v-next', '#f-next', '#c-next', '#again', '#v-again', '#f-again', '#c-again'].map(s => document.querySelector(s)).find(b => b && !b.disabled && b.offsetParent !== null);
   if (nx) { e.preventDefault(); nx.click(); }
 });
 
@@ -413,49 +413,32 @@ const $=s=>document.querySelector(s);
 const app=$('#app');
 const N=10;
 
-/* ===== 간격 반복 복습: 맞히면 1→3→7→16→35일 뒤, 틀리면 이번 판에서 3문제 뒤 한 번 더 + 내일 다시 ===== */
+/* ===== 턴 반복: 한 턴(10문제)이 끝나면 다음 턴은 틀린 문제부터 다시 낸다. 나머지는 안 푼 문제 → 오래전에 푼 문제 순 ===== */
 function srsMake(storeKey, dueKey){
-  const INT = [0, 1, 3, 7, 16, 35];
   let db = {}; try { db = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch (e) { db = {}; }
-  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return Math.round(d.getTime() / 864e5); };
+  try { if (dueKey) localStorage.removeItem(dueKey); } catch (e) {}
   const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(db)); } catch (e) {} };
   const mix = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
   const S = {
-    INT,
-    isDue: k => !!db[k] && db[k].d <= today(),
+    isWrong: k => !!(db[k] && db[k].w),
     isNew: k => !db[k],
-    left: k => db[k] ? db[k].d - today() : null,
-    /* 답을 기록하고 다음 복습까지 남은 날 수를 돌려준다 */
-    rec(k, ok){
-      if (S.isDue(k)) haruProg('rev');
-      const r = db[k] || { b:0, d:0, n:0 };
-      r.b = ok ? Math.min(r.b + 1, INT.length - 1) : 0;
-      r.d = today() + (ok ? INT[r.b] : 1); r.n++; db[k] = r; save(); S.publish();
-      return ok ? INT[r.b] : 1;
-    },
-    count(pool, kf){ let due = 0, fresh = 0; pool.forEach(x => { const k = kf(x); if (S.isDue(k)) due++; else if (S.isNew(k)) fresh++; }); return { due, fresh }; },
-    /* 복습할 문제를 먼저(최대 n-3개), 나머지는 새 문제로 채운다. 아직 때가 안 된 문제는 마지막에만 쓴다 */
+    rec(k, ok){ const r = db[k] || { n:0 }; r.n = (r.n || 0) + 1; r.t = Date.now(); r.w = ok ? 0 : 1; delete r.b; delete r.d; db[k] = r; save(); },
+    count(pool, kf){ let wrong = 0, fresh = 0; pool.forEach(x => { const k = kf(x); if (S.isWrong(k)) wrong++; else if (S.isNew(k)) fresh++; }); return { wrong, fresh }; },
+    /* 오답 먼저(순서 고정), 그다음 새 문제, 그다음 오래전에 푼 문제 */
     pick(pool, kf, n, orderFresh){
-      const due = mix(pool.filter(x => S.isDue(kf(x)))).sort((a, b) => db[kf(a)].d - db[kf(b)].d);
+      const wrong = mix(pool.filter(x => S.isWrong(kf(x)))).slice(0, n);
       let fresh = mix(pool.filter(x => S.isNew(kf(x)))); if (orderFresh) fresh = orderFresh(fresh);
-      const later = pool.filter(x => !S.isNew(kf(x)) && !S.isDue(kf(x))).sort((a, b) => db[kf(a)].d - db[kf(b)].d);
-      const nRev = Math.min(due.length, fresh.length ? Math.max(n - 3, 1) : n);
-      let out = due.slice(0, nRev).map(x => ({ x, rev:true }));
-      out = out.concat(fresh.slice(0, n - out.length).map(x => ({ x, rev:false })));
-      if (out.length < n) out = out.concat(due.slice(nRev, nRev + n - out.length).map(x => ({ x, rev:true })));
-      if (out.length < n) out = out.concat(later.slice(0, n - out.length).map(x => ({ x, rev:false, early:true })));
-      return mix(out);
-    },
-    allDue(){ const t = today(); return Object.values(db).filter(r => r.d <= t).length; },
-    publish(){ if (dueKey) try { localStorage.setItem(dueKey, String(S.allDue())); } catch (e) {} }
+      const old = mix(pool.filter(x => !S.isNew(kf(x)) && !S.isWrong(kf(x)))).sort((a, b) => (db[kf(a)].t || 0) - (db[kf(b)].t || 0));
+      const rest = mix(fresh.concat(old).slice(0, n - wrong.length));
+      return wrong.map(x => ({ x, rev:true })).concat(rest.map(x => ({ x, rev:false })));
+    }
   };
-  S.publish();
   return S;
 }
 const srsDays = d => d <= 0 ? '오늘' : d === 1 ? '내일' : d + '일 뒤';
 const HS=srsMake('hanmun-srs','haru25-due-hanmun');
 const wkey=x=>'w|'+x.h+'|'+x.w, hkey=x=>'h|'+x.q, gkey=x=>'g|'+x[0];
-const srsLine=(pool,kf)=>{const c=HS.count(pool,kf);return `<p class="srsline">🔁 복습 <b>${c.due}</b> · 새 문제 <b>${c.fresh}</b> <span>복습부터 나와요</span></p>`};
+const srsLine=(pool,kf)=>{const c=HS.count(pool,kf);return c.wrong?`<p class="srsline">✖ 오답 <b>${c.wrong}</b>개부터 나와요</p>`:''};
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -505,7 +488,7 @@ function makeQ(x,m){
   if(m==='write'){const a=x.h;return {x,tag:x.src,q:`「${x.w}」 — ${x.m}`,sub:'알맞은 한자는?',a,opts:shuffle([a,...pick(same,y=>y.h,a)]),bigOpts:true}}
   const k=Math.floor(Math.random()*[...x.h].length),c=[...x.h][k],a=hunOf(c,[...x.w][k]);
   const others=shuffle(CHARS.filter(z=>z!==c)).map(z=>CH[z].split('|')[0]).filter(r=>r!==a);
-  return {x,tag:x.src,big:c,bigSub:`${x.h}(${x.w})의 한 글자`,q:'이 글자의 훈과 음은?',a,opts:shuffle([a,...[...new Set(others)].slice(0,3)])};
+  return {x,tag:x.src,big:c,bigSub:`${x.h}의 한 글자`,q:'이 글자의 훈과 음은?',a,opts:shuffle([a,...[...new Set(others)].slice(0,3)])};
 }
 function wordBegin(){
   kind='word';
@@ -530,7 +513,7 @@ function hanmunStart(){
 function ask(){
   picked=null;const x=round[i];
   app.innerHTML=`
-    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span>${x.again?'<span class="tag rv">다시</span> ':x.rev?'<span class="tag rv">복습</span> ':''}<span class="tag">${esc(x.tag)}</span></span></div>
+    <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span>${x.rev?'<span class="tag rv">오답 다시</span> ':''}<span class="tag">${esc(x.tag)}</span></span></div>
     <div class="bar"><i style="width:${i/round.length*100}%"></i></div>
     ${x.big?`<div class="glyph">${esc(x.big)}${x.bigSub?`<small>${esc(x.bigSub)}</small>`:''}</div>`:''}
     <p class="question">${esc(x.q)}${x.sub?`<br><span class="lead">${esc(x.sub)}</span>`:''}</p>
@@ -550,10 +533,7 @@ function familyHTML(x){
 function choose(k){
   if(picked!==null)return;picked=k;
   const x=round[i],ok=x.opts[k]===x.a;
-  let days=null;
-  if(!x.again){log.push({q:x.x?`${x.x.h}(${x.x.w})`:(x.big?`${x.big} — ${x.q}`:x.q),a:x.a,mine:x.opts[k],ok});if(x.key)days=HS.rec(x.key,ok);
-    if(!ok)round.splice(Math.min(i+4,round.length),0,{...x,again:true,rev:false,opts:shuffle(x.opts)});}
-  const sched=x.again?(ok?'다시 풀어 맞혔어요. 내일 한 번 더 나옵니다.':'내일 다시 나옵니다.'):days==null?'':`다음 복습: ${srsDays(days)}${ok?'':' · 이번 판 3문제 뒤에 한 번 더 나옵니다'}`;
+  log.push({q:x.x?`${x.x.h}(${x.x.w})`:(x.big?`${x.big} — ${x.q}`:x.q),a:x.a,mine:x.opts[k],ok});if(x.key)HS.rec(x.key,ok);
   app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(x.opts[j]===x.a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   const last=i===round.length-1;
   let body;
@@ -561,7 +541,7 @@ function choose(k){
   else if(x.ge){body=`<p>${esc(x.ge)}</p>`}
   else{const w=x.x;body=`<p><b>${esc(w.h)}</b> ${esc(w.w)} — ${esc(w.m)}</p>${hunHTML(w)}${familyHTML(w)}`}
   $('#fb').innerHTML=`
-    ${sched?`<p class="srsnote">🔁 ${sched}</p>`:''}<div class="explain ${ok?'':'no'}"><b class="v">${ok?'정답!':'아쉬워요. 정답은 '+esc(x.a)}</b>${body}</div>
+    <div class="explain ${ok?'':'no'}"><b class="v">${ok?'정답!':'아쉬워요. 정답은 '+esc(x.a)}</b>${body}</div>
     <div class="row" style="margin-top:14px"><button class="btn" id="next">${last?'결과 보기':'다음 문제'}</button></div>`;
   const n=$('#next');n.onclick=()=>{last?finish():(i++,ask())};n.focus({preventScroll:true});
 }
@@ -570,12 +550,13 @@ function finish(){
   const right=log.filter(l=>l.ok).length,pts=Math.round(right/log.length*100);
   const all=store.get('hanmun-best',{}),key=bestKey(),isNew=all[key]==null||pts>all[key];
   if(isNew){all[key]=pts;store.set('hanmun-best',all)}
+  const wrongN=kind==='hanmun'?HS.count(HANMUN,hkey).wrong:kind==='grade'?HS.count(gList(),gkey).wrong:HS.count(pool(),wkey).wrong;
   app.innerHTML=`
     <div class="label">${kind==='hanmun'?'한문 퀴즈':kind==='grade'?`급수 한자 · ${SETS[setKey].name} ${grade}`:`${SRCS[src]} · ${MODES[mode]}`} · 결과</div>
     <div class="score"><strong>${right}</strong><span>/ ${log.length} 정답 · ${pts}점</span></div>
-    <p class="lead">${pts===100?'만점입니다!':pts>=80?'한자 감각이 탄탄하네요.':pts>=50?'절반은 넘겼어요. 한 판 더?':'사전 탭에서 훑어보고 다시 도전해 보세요.'}${isNew?' 최고 기록을 새로 세웠어요.':''}</p>
-    <div class="row"><button class="btn" id="again">같은 설정으로 다시</button><button class="btn ghost" id="home">설정 바꾸기</button></div>
-    <div class="label" style="margin-top:6px">문제 다시 보기</div>
+    <p class="lead">${pts===100?'만점!':pts>=80?'탄탄해요!':pts>=50?'절반 넘었어요':'오답부터 다시!'}${isNew?' 최고 기록!':''}</p>
+    <div class="row"><button class="btn" id="again">다음 턴${wrongN?` · 오답 ${wrongN}개부터`:''}</button><button class="btn ghost" id="home">설정 바꾸기</button></div>
+    <div class="label" style="margin-top:6px">이번 턴</div>
     <ul class="review">${log.map(l=>`<li><span class="m ${l.ok?'o':'x'}">${l.ok?'○':'✕'}</span><p>${esc(l.q)}<small>${l.ok?'정답: '+esc(l.a):'내 답: '+esc(l.mine)+' → 정답: '+esc(l.a)}</small></p></li>`).join('')}</ul>`;
   $('#again').onclick=()=>kind==='hanmun'?(hanmunStart(),$('#go').click()):kind==='grade'?gradeBegin():wordBegin();
   $('#home').onclick=()=>kind==='hanmun'?hanmunStart():kind==='grade'?gradeShow():wordStart();
