@@ -941,4 +941,25 @@ h2, .evidence h2, h3.sub, .app-hero h1, .word, .big, .score strong, .qlabel{font
 .records .rec{padding:7px 10px!important}.records .rec span{font-size:.72rem}.records .rec b{font-size:.95rem!important}
 .records .rec{min-width:0}
 .records .rec span{white-space:normal}
+/* ===== 답하면 해설이 아래에서 올라와 퀴즈 화면 위를 덮는다 (스크롤 없이 바로 보기) ===== */
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#fb:not(:empty),
+.panel:not([hidden]) .qcard .explain:not([hidden]){
+  position:fixed!important;z-index:60;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto!important;max-height:min(62vh,600px);overflow:auto;-webkit-overflow-scrolling:touch;
+  background:var(--surface,#fff)!important;color:var(--ink);border:2.5px solid var(--olc)!important;border-radius:22px!important;box-shadow:var(--pop)!important;
+  padding:16px 16px 14px!important;animation:sheetUp .22s ease-out;text-align:left}
+/* 어휘 훈련장: 해설과 다음 버튼이 따로 있어서, 해설 아래쪽에 버튼 자리를 비우고 버튼을 시트 안에 겹쳐 둔다 */
+.panel:not([hidden]) .qcard .explain:not([hidden]){padding-bottom:78px!important}
+.panel:not([hidden]) .qcard:has(.explain:not([hidden])) .qfoot:not([hidden]){
+  position:fixed!important;z-index:61;left:max(26px,calc(env(safe-area-inset-left,0px) + 26px));right:max(26px,calc(env(safe-area-inset-right,0px) + 26px));
+  bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:588px;margin:0 auto!important;display:flex;justify-content:stretch}
+.panel:not([hidden]) .qcard:has(.explain:not([hidden])) .qfoot:not([hidden]) .btn{flex:1}
+/* 상식·한문: 다음 버튼은 시트 맨 아래에 붙어 있게 */
+#fb:not(:empty) > .row:last-child{position:sticky;bottom:-14px;background:var(--surface,#fff);margin:10px -16px -14px!important;padding:10px 16px 14px;border-top:1.5px dashed var(--line)}
+#fb:not(:empty) > .row:last-child .btn{flex:1}
+/* 뒤쪽 퀴즈 화면은 살짝 어둡게 */
+body:has(#fb:not(:empty))::after,
+body:has(.panel:not([hidden]) .qcard .explain:not([hidden]))::after{content:"";position:fixed;inset:0;z-index:59;background:rgba(30,20,50,.28);pointer-events:none;animation:sheetUp .2s ease-out reverse both;animation:none}
+@media (prefers-reduced-motion: reduce){#fb:not(:empty),.panel .qcard .explain{animation:none}}
 </style><script id="haru-theme-js">(function(){const O=new WeakMap();function walk(rs,t){for(const r of rs){if(r.media&&r.cssRules){if(!O.has(r))O.set(r,r.media.mediaText);const o=O.get(r);const d=/prefers-color-scheme:\s*dark/.test(o),l=/prefers-color-scheme:\s*light/.test(o);if(d||l){let v=o;if(t){const on=(d&&t==="dark")||(l&&t==="light");v=on?o.replace(/\(prefers-color-scheme:\s*(dark|light)\)/g,"all"):"not all"}if(r.media.mediaText!==v)r.media.mediaText=v}walk(r.cssRules,t)}}}function apply(){let t=null;try{t=localStorage.getItem("haru25-theme")}catch(e){}if(t!=="dark"&&t!=="light")t=null;for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}walk(rs,t)}document.documentElement.dataset.theme=t||""}apply();addEventListener("storage",e=>{if(e.key==="haru25-theme")apply()});addEventListener("load",apply)})();</script><script id="haru-time-js">(function(){const APP=document.documentElement.dataset.app||"etc";let last=Date.now();["pointerdown","keydown","touchstart","wheel","input"].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true,capture:true}));const key=()=>{const d=new Date();return "haru25-time-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};const get=()=>{try{return JSON.parse(localStorage.getItem(key())||"{}")||{}}catch(e){return {}}};function paint(){const el=document.getElementById("haru-time");if(el)el.textContent="오늘 "+Math.floor((get()[APP]||0)/60)+"분"}function tick(){let hid=false;try{hid=!!(window.frameElement&&window.frameElement.hidden)}catch(e){}if(document.visibilityState!=="visible"||hid||Date.now()-last>90000)return;const o=get();o[APP]=(o[APP]||0)+5;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}paint()}setInterval(tick,5000);paint()})();</script><!--/haru-art--></body></html>
