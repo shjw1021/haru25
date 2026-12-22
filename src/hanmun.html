@@ -744,7 +744,7 @@ input:focus-visible, textarea:focus-visible{outline:2px solid var(--accent)!impo
 .tabs button:nth-child(5), .tab:nth-child(5){--tc:var(--p6)}
 .tabs button:nth-child(6), .tab:nth-child(6){--tc:var(--p1)}
 #tab-digit::before{content:"🔢"} #tab-corsi::before{content:"🟪"} #tab-cards::before{content:"🃏"} #tab-nback::before{content:"🧠"} #tab-names::before{content:"🙋"}
-#ltab-vocab::before{content:"📇"} #ltab-fix::before{content:"✏️"} #ltab-coll::before{content:"🧩"} #ltab-write::before{content:"📝"} #ltab-hanja::before{content:"🖌️"} #ltab-speak::before{content:"🎙️"}
+#ltab-vocab::before{content:"📇"} #ltab-fix::before{content:"✏️"} #ltab-coll::before{content:"🧩"} #ltab-write::before{content:"📝"} #ltab-hanja::before{content:"🖌️"} #ltab-speak::before{content:"🎙️"} #ltab-talk::before{content:"💬"}
 #tab-word::before{content:"📖"} #tab-hanmun::before{content:"📜"} #tab-dict::before{content:"🔎"} #tab-grade::before{content:"🏅"}
 /* 선택된 탭의 색을 패널 장식에도 쓴다 */
 body:has(.tabs > :nth-child(1)[aria-selected="true"]) .panel{--tc:var(--p5)}
@@ -825,4 +825,85 @@ h2, .evidence h2, h3.sub, .app-hero h1, .word, .big, .score strong, .qlabel{font
 .records .rec{padding:7px 10px!important}.records .rec span{font-size:.72rem}.records .rec b{font-size:.95rem!important}
 .records .rec{min-width:0}
 .records .rec span{white-space:normal}
-</style><script id="haru-time-js">(function(){const APP=document.documentElement.dataset.app||"etc";let last=Date.now();["pointerdown","keydown","touchstart","wheel","input"].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true,capture:true}));const key=()=>{const d=new Date();return "haru25-time-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};const get=()=>{try{return JSON.parse(localStorage.getItem(key())||"{}")||{}}catch(e){return {}}};function paint(){const el=document.getElementById("haru-time");if(el)el.textContent="오늘 "+Math.floor((get()[APP]||0)/60)+"분"}function tick(){let hid=false;try{hid=!!(window.frameElement&&window.frameElement.hidden)}catch(e){}if(document.visibilityState!=="visible"||hid||Date.now()-last>90000)return;const o=get();o[APP]=(o[APP]||0)+5;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}paint()}setInterval(tick,5000);paint()})();</script><!--/haru-art--></body></html>
+/* ===== 답하면 해설이 아래에서 올라와 퀴즈 화면 위를 덮는다 (스크롤 없이 바로 보기) ===== */
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#fb:not(:empty),
+.panel:not([hidden]) .qcard .explain:not([hidden]){
+  position:fixed!important;z-index:60;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto!important;max-height:min(62vh,600px);overflow:auto;-webkit-overflow-scrolling:touch;
+  background:var(--surface,#fff)!important;color:var(--ink);border:2.5px solid var(--olc)!important;border-radius:22px!important;box-shadow:var(--pop)!important;
+  padding:16px 16px 14px!important;animation:sheetUp .22s ease-out;text-align:left}
+/* 어휘 훈련장: 해설과 다음 버튼이 따로 있어서, 해설 아래쪽에 버튼 자리를 비우고 버튼을 시트 안에 겹쳐 둔다 */
+.panel:not([hidden]) .qcard .explain:not([hidden]){padding-bottom:78px!important}
+.panel:not([hidden]) .qcard:has(.explain:not([hidden])) .qfoot:not([hidden]){
+  position:fixed!important;z-index:61;left:max(26px,calc(env(safe-area-inset-left,0px) + 26px));right:max(26px,calc(env(safe-area-inset-right,0px) + 26px));
+  bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:588px;margin:0 auto!important;display:flex;justify-content:stretch}
+.panel:not([hidden]) .qcard:has(.explain:not([hidden])) .qfoot:not([hidden]) .btn{flex:1}
+/* 상식·한문: 다음 버튼은 시트 맨 아래에 붙어 있게 */
+#fb:not(:empty) > .row:last-child{position:sticky;bottom:-14px;background:var(--surface,#fff);margin:10px -16px -14px!important;padding:10px 16px 14px;border-top:1.5px dashed var(--line)}
+#fb:not(:empty) > .row:last-child .btn{flex:1}
+/* 뒤쪽 퀴즈 화면은 살짝 어둡게 */
+body:has(#fb:not(:empty))::after,
+body:has(.panel:not([hidden]) .qcard .explain:not([hidden]))::after{content:"";position:fixed;inset:0;z-index:59;background:rgba(30,20,50,.28);pointer-events:none;animation:sheetUp .2s ease-out reverse both;animation:none}
+@media (prefers-reduced-motion: reduce){#fb:not(:empty),.panel .qcard .explain{animation:none}}
+/* 해설 칸 나누기 (pager.js) */
+.pg-off{display:none!important}
+.pg-bar{position:sticky;top:-16px;z-index:2;display:flex;gap:8px;align-items:center;margin:-16px -16px 12px;padding:12px 12px 10px;background:var(--surface,#fff);border-bottom:1.5px dashed var(--line)}
+.pg-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.pg-tabs button{font:inherit;font-family:var(--cute);font-size:.92rem;border:2px solid var(--olc);background:var(--surface,#fff);color:var(--muted);border-radius:999px;padding:3px 11px;cursor:pointer}
+.pg-tabs button[aria-pressed="true"]{background:#ffd23f;color:#2b2240;box-shadow:var(--pops)}
+.pg-next{flex:none;font:inherit;font-family:var(--cute);font-size:.92rem;border:2px solid var(--olc);background:var(--accent);color:#fff;border-radius:12px;padding:5px 12px;cursor:pointer;box-shadow:var(--pops)}
+.pg-next:active{transform:translate(2px,2px);box-shadow:none}
+</style><script id="haru-time-js">(function(){const APP=document.documentElement.dataset.app||"etc";let last=Date.now();["pointerdown","keydown","touchstart","wheel","input"].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true,capture:true}));const key=()=>{const d=new Date();return "haru25-time-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};const get=()=>{try{return JSON.parse(localStorage.getItem(key())||"{}")||{}}catch(e){return {}}};function paint(){const el=document.getElementById("haru-time");if(el)el.textContent="오늘 "+Math.floor((get()[APP]||0)/60)+"분"}function tick(){let hid=false;try{hid=!!(window.frameElement&&window.frameElement.hidden)}catch(e){}if(document.visibilityState!=="visible"||hid||Date.now()-last>90000)return;const o=get();o[APP]=(o[APP]||0)+5;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}paint()}setInterval(tick,5000);paint()})();</script><script id="haru-pager">/* 해설 시트를 '해설 · 예문 · 유의어 · 반의어 …' 칸으로 나눠 한 번에 하나씩 보여 준다 (테마와 함께 주입) */
+(function(){
+  const SHEETS = '#fb, .panel:not([hidden]) .qcard .explain';
+  const label = el => {
+    if (el.classList.contains('exl')) return '예문';
+    if (el.classList.contains('dr-g')) { const w = (el.textContent.trim().split(/\s+/)[0] || '연습').replace(/[·]/g, ''); return w === '관련' ? '관련어' : w; }
+    return '해설';
+  };
+  function build(sheet){
+    // 칸 나누기: .dr 안의 묶음은 하나씩, .exl은 예문, 나머지는 해설 한 칸으로
+    const secs = []; const add = (name, node) => { let s = secs.find(x => x.name === name && name === '해설'); if (!s) { s = { name, nodes:[] }; secs.push(s); } s.nodes.push(node); };
+    const walk = parent => [...parent.children].forEach(c => {
+      if (c.classList.contains('pg-bar') || c.classList.contains('row') && c.querySelector('#next')) return;
+      if (c.classList.contains('dr')) { [...c.children].forEach(g => { if (g.classList.contains('dr-g')) add(label(g), g); }); return; }
+      if (c.classList.contains('dr-top')) return;
+      add(label(c), c);
+    });
+    walk(sheet);
+    if (secs.length < 2) return;
+    sheet.dataset.pg = '1';
+    const bar = document.createElement('div'); bar.className = 'pg-bar';
+    bar.innerHTML = '<div class="pg-tabs">' + secs.map((s, i) => '<button type="button" data-i="' + i + '">' + s.name + '</button>').join('') + '</div><button type="button" class="pg-next" aria-label="다음 칸">▶</button>';
+    sheet.prepend(bar);
+    let cur = 0;
+    const show = i => {
+      cur = Math.max(0, Math.min(secs.length - 1, i));
+      secs.forEach((s, k) => s.nodes.forEach(n => n.classList.toggle('pg-off', k !== cur)));
+      bar.querySelectorAll('.pg-tabs button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === cur)));
+      const nx = bar.querySelector('.pg-next'); nx.hidden = cur >= secs.length - 1; nx.textContent = cur < secs.length - 1 ? secs[cur + 1].name + ' ▶' : '';
+      sheet.scrollTop = 0;
+    };
+    bar.querySelectorAll('.pg-tabs button').forEach(b => b.onclick = () => show(+b.dataset.i));
+    bar.querySelector('.pg-next').onclick = () => show(cur + 1);
+    let x0 = null;
+    sheet.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive:true });
+    sheet.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) show(cur + (dx < 0 ? 1 : -1)); }, { passive:true });
+    sheet._pg = { next: () => { if (cur < secs.length - 1) { show(cur + 1); return true; } return false; } };
+    show(0);
+  }
+  const scan = () => document.querySelectorAll(SHEETS).forEach(s => {
+    const open = s.id === 'fb' ? s.children.length > 0 : !s.hidden;
+    if (open && !s.querySelector(':scope > .pg-bar') && s.getClientRects().length) build(s);
+  });
+  new MutationObserver(() => requestAnimationFrame(scan)).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden'] });
+  // Enter: 입력칸 밖에서 누르면 다음 칸 먼저, 마지막 칸이면 원래대로 다음 문제
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    const s = [...document.querySelectorAll(SHEETS)].find(x => x._pg && (x.id === 'fb' ? x.children.length : !x.hidden));
+    if (s && s._pg.next()) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+})();
+</script><!--/haru-art--></body></html>
