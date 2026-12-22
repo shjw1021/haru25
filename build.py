@@ -80,7 +80,8 @@ def strip(html: str) -> str:
 def dress(html: str, app_id: str, fonts: str, extra: str = '') -> str:
     """만화풍 테마(theme.css)와 일러스트 머리말을 페이지에 입힌다."""
     css = re.sub(r'@import url\([^)]*\);\s*', '', (ROOT / 'theme.css').read_text(encoding='utf-8'))
-    tag = A0 + fonts + '<style id="haru-theme">' + css + '</style>' + extra + TIME_JS + A1
+    pager = '<script id="haru-pager">' + (ROOT / 'pager.js').read_text(encoding='utf-8') + '</script>'
+    tag = A0 + fonts + '<style id="haru-theme">' + css + '</style>' + extra + TIME_JS + pager + A1
     i = html.lower().rfind('</body>')
     html = html[:i] + tag + html[i:] if i >= 0 else html + tag
     if app_id:
