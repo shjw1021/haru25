@@ -317,7 +317,6 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
       <p class="note">단어만 적어도 뜻·예문을 자동으로 채워요.</p>
       <ul class="ulist" id="u-list"></ul>
     </details>
-    <div class="boxes" id="v-boxes" aria-label="상자별 카드 수"></div>
     <div class="meta"><span>오답 <b id="v-due">0</b></span><span>익힌 카드 <b id="v-known">0 / 40</b></span><span>진행 <b id="v-prog">–</b></span></div>
     <div class="qcard" id="v-card"></div>
     <p class="msg" id="v-msg"></p>
@@ -1098,7 +1097,7 @@ function vStats(){
   $('#v-n-quiz').textContent = VOCABK.length; $('#v-deck-quiz').setAttribute('aria-pressed', V.deck === 'quiz');
   const labels = ['새 카드','1단계','2단계','3단계','4단계','5단계'], sub = ['','','','','',''];
   const max = Math.max(...counts, 1);
-  $('#v-boxes').innerHTML = counts.map((c, k) => `<div class="box"><div class="bar"><i style="height:${Math.round(c / max * 100)}%"></i></div><b>${c}</b><span>${labels[k]}${sub[k] ? '<br>' + sub[k] : ''}</span></div>`).join('');
+  if ($('#v-boxes')) $('#v-boxes').innerHTML = counts.map((c, k) => `<div class="box"><div class="bar"><i style="height:${Math.round(c / max * 100)}%"></i></div><b>${c}</b><span>${labels[k]}${sub[k] ? '<br>' + sub[k] : ''}</span></div>`).join('');
 }
 function vSession(){
   const all = deckIds();
