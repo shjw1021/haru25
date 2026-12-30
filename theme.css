@@ -131,3 +131,8 @@ body:has(.panel:not([hidden]) .qcard .explain:not([hidden]))::after{content:"";p
 .meta, .meta b, .qbox, .records .rec b, .stat b, .big, .score strong{font-family:var(--body)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
 .records{padding:0 2px}
 .records > *{background:var(--surface)!important;border:0!important;border-radius:10px!important;padding:8px 10px!important;min-width:0;box-shadow:none!important}
+/* claude.ai 훈련장: 홈으로 돌아가는 링크 (아이폰 뒤로 버튼) */
+.home-link{max-width:880px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-left,0px)) 0}
+.home-link a{display:inline-flex;align-items:center;gap:2px;color:var(--accent);text-decoration:none;font-size:1.0625rem;font-weight:400;padding:6px 6px 6px 0;min-height:44px}
+.home-link a:active{opacity:.4}
+.home-link + .app-hero{padding-top:2px}

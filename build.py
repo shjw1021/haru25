@@ -76,7 +76,7 @@ def strip(html: str) -> str:
     return re.sub(r'(<html\b[^>]*?) data-app="[a-z]+"', r'\1', html, count=1)
 
 
-def dress(html: str, app_id: str, fonts: str, extra: str = '') -> str:
+def dress(html: str, app_id: str, fonts: str, extra: str = '', home: str = '') -> str:
     """공통 테마(theme.css)와 큰 제목 머리말을 페이지에 입힌다."""
     css = re.sub(r'@import url\([^)]*\);\s*', '', (ROOT / 'theme.css').read_text(encoding='utf-8'))
     pager = '<script id="haru-pager">' + (ROOT / 'pager.js').read_text(encoding='utf-8') + '</script>'
@@ -87,7 +87,7 @@ def dress(html: str, app_id: str, fonts: str, extra: str = '') -> str:
         html = re.sub(r'<html\b', f'<html data-app="{app_id}"', html, count=1)
         m = re.search(r'<body[^>]*>', html)
         if m:
-            html = html[:m.end()] + A0 + hero(app_id) + A1 + html[m.end():]
+            html = html[:m.end()] + A0 + home + hero(app_id) + A1 + html[m.end():]
     return html
 
 
@@ -112,7 +112,10 @@ def artifact(html: str, app_id: str) -> str:
     html = strip(html.strip())
     fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
              '')
-    return dress(html, app_id, fonts)
+    # claude.ai에서는 훈련장마다 따로 열리므로, 맨 위에 「하루훈련」 홈으로 가는 링크를 둔다 (앱은 위쪽 뒤로 버튼·아래 탭이 있음)
+    home = ('<nav class="home-link"><a href="https://claude.ai/artifact/XJe7bjeRVLV78ZQJ9819KQ" target="_blank" rel="noopener">'
+            '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>하루훈련</a></nav>')
+    return dress(html, app_id, fonts, home=home)
 
 
 def main():
