@@ -62,10 +62,9 @@ TIME_JS = ('<script id="haru-time-js">(function(){const APP=document.documentEle
 
 
 def hero(app_id: str) -> str:
-    name, title, sub = HERO[app_id]
-    return (f'<div class="app-hero" role="banner" aria-label="{name}"><div class="t"><p class="k">{name}</p>'
-            f'<h1>{title}</h1><span class="tm" id="haru-time">오늘 0분</span></div><span class="art" aria-hidden="true">{ILLU[app_id]}</span>'
-            '<i class="b1"></i><i class="b2"></i></div>')
+    name = {"memory": "기억력", "words": "어휘·문장", "hanmun": "한문", "quiz": "상식 퀴즈"}.get(app_id, HERO[app_id][0])
+    return (f'<div class="app-hero" role="banner"><h1>{name}</h1>'
+            '<span class="tm" id="haru-time">오늘 0분</span></div>')
 
 
 A0, A1 = '<!--haru-art-->', '<!--/haru-art-->'   # 덧입힌 부분 표시. 다시 만들 때 먼저 지운다.
@@ -78,7 +77,7 @@ def strip(html: str) -> str:
 
 
 def dress(html: str, app_id: str, fonts: str, extra: str = '') -> str:
-    """만화풍 테마(theme.css)와 일러스트 머리말을 페이지에 입힌다."""
+    """공통 테마(theme.css)와 큰 제목 머리말을 페이지에 입힌다."""
     css = re.sub(r'@import url\([^)]*\);\s*', '', (ROOT / 'theme.css').read_text(encoding='utf-8'))
     pager = '<script id="haru-pager">' + (ROOT / 'pager.js').read_text(encoding='utf-8') + '</script>'
     tag = A0 + fonts + '<style id="haru-theme">' + css + '</style>' + extra + TIME_JS + pager + A1
@@ -100,7 +99,7 @@ def convert(html: str, app_id: str = '') -> str:
     # 앱 안에서는 맨 위·아래 여백을 셸이 처리하므로 안쪽 페이지의 safe-area 여백을 없앤다
     html = html.replace('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)', 'padding:0')
     fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
-             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">')
+             '')
     html = dress(html, app_id, fonts, THEME_JS)
     for _id, url in APPS.items():
         html = re.sub(r'href="' + re.escape(url) + r'"(\s+target="_blank")?(\s+rel="noopener")?',
@@ -112,7 +111,7 @@ def artifact(html: str, app_id: str) -> str:
     """claude.ai 아티팩트용: 같은 테마와 머리말(허용된 글꼴 주소만 씀). 링크는 그대로 둔다."""
     html = strip(html.strip())
     fonts = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
-             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">')
+             '')
     return dress(html, app_id, fonts)
 
 

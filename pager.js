@@ -26,7 +26,7 @@
       cur = Math.max(0, Math.min(secs.length - 1, i));
       secs.forEach((s, k) => s.nodes.forEach(n => n.classList.toggle('pg-off', k !== cur)));
       bar.querySelectorAll('.pg-tabs button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === cur)));
-      const nx = bar.querySelector('.pg-next'); nx.hidden = cur >= secs.length - 1; nx.textContent = cur < secs.length - 1 ? secs[cur + 1].name + ' ▶' : '';
+      const nx = bar.querySelector('.pg-next'); nx.hidden = cur >= secs.length - 1; nx.textContent = cur < secs.length - 1 ? secs[cur + 1].name + ' ›' : '';
       sheet.scrollTop = 0;
     };
     bar.querySelectorAll('.pg-tabs button').forEach(b => b.onclick = () => show(+b.dataset.i));
