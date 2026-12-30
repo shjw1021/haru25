@@ -514,7 +514,6 @@ function ask(){
   picked=null;const x=round[i];
   app.innerHTML=`
     <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span>${x.rev?'<span class="tag rv">오답 다시</span> ':''}<span class="tag">${esc(x.tag)}</span></span></div>
-    <div class="bar"><i style="width:${i/round.length*100}%"></i></div>
     ${x.big?`<div class="glyph">${esc(x.big)}${x.bigSub?`<small>${esc(x.bigSub)}</small>`:''}</div>`:''}
     <p class="question">${esc(x.q)}${x.sub?`<br><span class="lead">${esc(x.sub)}</span>`:''}</p>
     <div class="opts${x.bigOpts?' big':''}">${x.opts.map((o,k)=>`<button class="opt" id="opt-${k}" data-k="${k}"><span class="k">${k+1}</span><span class="t">${esc(o)}</span></button>`).join('')}</div>

@@ -653,7 +653,6 @@ function ask(){
   picked=null;const x=round[i];
   app.innerHTML=`
     <div class="meta"><span><span class="no">문 ${i+1}</span> / ${round.length}</span><span>${x.rev?'<span class="tag rv">오답 다시</span> ':''}<span class="tag">${esc(x.c)}</span></span></div>
-    <div class="bar"><i style="width:${i/round.length*100}%"></i></div>
     ${x.big?`<div class="glyph">${esc(x.big)}</div>`:""}${x.def?`<p class="label" style="margin:0">이 설명에 맞는 용어는?</p><p class="question def">${esc(maskDef(x.def,[x.a,...x.opts]))}</p>`:`<p class="question">${esc(x.q)}</p>`}
     <div class="opts${x.bigOpts?" big":""}">${x.opts.map((o,k)=>`<button class="opt" id="opt-${k}" data-k="${k}"><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join("")}</div>
     <div id="fb"></div>`;
