@@ -140,7 +140,7 @@ iframe.ready{opacity:1}
 .tb small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .tb span{font-size:.6875rem;font-weight:600;color:var(--muted)}
 .tb.now span{color:var(--ink)}
-.tsum{display:flex;gap:16px;flex-wrap:wrap;border-top:.5px solid var(--line);padding-top:10px}
+.tsum{display:flex;gap:16px;flex-wrap:wrap}
 .tsum span{font-size:.8125rem;color:var(--muted)}
 .tsum b{font-weight:600;font-size:1rem;color:var(--ink);margin-left:4px}
 .tsum b small{font-size:.75rem;color:var(--muted);font-weight:400}
@@ -296,8 +296,7 @@ function renderTime(){
   const prefix = `haru25-time-${t.getFullYear()}-${pad(t.getMonth() + 1)}-`;
   let month = 0; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith(prefix)) month += studySec(k.slice(12)); }
   const week = vals.reduce((s, x) => s + x, 0), per = store.get('haru25-time-' + dkey(t), {});
-  box.innerHTML = `<div class="tbars">${days.map((d, i) => `<div class="tb${i === 6 ? ' now' : ''}"><small>${Math.floor(vals[i] / 60)}</small><i style="height:${Math.max(4, vals[i] / max * 100)}%"></i><span>${DAYS[d.getDay()]}</span></div>`).join('')}</div>
-    <div class="tsum"><span>7일 <b>${fmtMin(week)}</b></span><span>이달 <b>${fmtMin(month)}</b></span></div>
+  box.innerHTML = `<div class="tsum"><span>7일 <b>${fmtMin(week)}</b></span><span>이달 <b>${fmtMin(month)}</b></span></div>
     ${Object.keys(per).length ? `<div class="tper">${APPS.filter(a => per[a.id]).map(a => `<span>${a.short} ${Math.floor(per[a.id] / 60)}분</span>`).join('')}</div>` : ''}`;
 }
 let calMonth = (() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), 1); })();
