@@ -343,7 +343,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
       <button class="btn ghost" id="t-restart">처음부터</button>
     </div>
     <div class="seg tmode" id="t-mode" role="group" aria-label="화술 종류"><button data-m="sit" aria-pressed="true">상황 대처</button><button data-m="power" aria-pressed="false">말빨</button><button data-m="order" aria-pressed="false">조리 있게</button></div>
-    <div class="seg tlv" id="t-lv" role="group" aria-label="난이도"><button data-lv="easy" aria-pressed="false">보통</button><button data-lv="hard" aria-pressed="true">어려움</button></div>
+    <div class="seg tlv" id="t-lv" role="group" aria-label="난이도"><button data-lv="easy" aria-pressed="false">보통</button><button data-lv="hard" aria-pressed="true">어려움 ⏱</button></div>
     <div class="meta"><span>문제 <b id="t-prog">1 / 10</b></span><span>점수 <b id="t-score">0</b></span><span>최고 <b id="t-best">–</b></span></div>
     <div class="qcard" id="t-card"></div>
   </section>
@@ -1219,14 +1219,13 @@ let TOMISS = lsGet('mem-gym-ordmiss', []); if (!Array.isArray(TOMISS)) TOMISS = 
 const PREP = ['결론','이유','예시','다시 결론'];
 /* 어려움: 상관없는 문장 하나가 섞여 나온다 */
 const TFILL = ["근데 요즘 날씨 진짜 춥더라.", "아 맞다, 너 어제 뭐 먹었어?", "그건 그렇고 나 요즘 잠을 잘 못 자.", "사실 나도 처음엔 별로 관심 없었어.", "근데 너 요즘 바빠?", "나 요즘 다이어트 중이잖아.", "아 그거 사람마다 다르긴 해.", "근데 그 얘기 저번에 했던가?", "솔직히 다른 것도 괜찮긴 해.", "아 그리고 나 다음 주에 시간 돼.", "뭐 정답은 없지만.", "그거 비싸긴 비싸더라.", "근데 너는 어떻게 생각해?", "나도 잘은 모르겠어.", "하긴 그것도 일이야."];
-/* 난이도: 보통 / 어려움(그럴듯한 오답) */
+/* 난이도: 보통 / 어려움(그럴듯한 오답 + 시간 제한) */
 let TLV = lsGet('mem-gym-talklv', 'hard') === 'easy' ? 'easy' : 'hard';
 const TLIMIT = { choice:20, order:40 };
 let tTimer = 0;
 function tTick(sec, onEnd){
   clearInterval(tTimer); const el = $('#t-time'); if (!el) return;
   if ($('#lp-talk').hidden) { el.hidden = true; return; }
-  el.hidden = true; return; /* 시간 제한 없앰 */
   if (TLV !== 'hard') { el.hidden = true; return; }
   let left = sec; el.hidden = false; el.textContent = '⏱ ' + left; el.classList.remove('low');
   tTimer = setInterval(() => { left--; el.textContent = '⏱ ' + left; if (left <= 5) el.classList.add('low'); if (left <= 0) { clearInterval(tTimer); onEnd(); } }, 1000);
