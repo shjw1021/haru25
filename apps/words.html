@@ -384,6 +384,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
         <h2>한자 쓰기</h2>
         <p class="muted">따라 쓰기 → 보고 쓰기 → 외워 쓰기</p>
       </div>
+      <button class="btn ghost" id="hw-back" type="button" hidden>‹ 어휘 카드</button>
     </div>
     <div class="hw-pick">
       <p class="qlabel">오늘 써 볼 한자어 <span class="hw-sub">덜 써 본 것부터</span></p>
@@ -1724,11 +1725,22 @@ document.addEventListener('click', e => {
   const c = e.target.closest && e.target.closest('.hw-c'); if (c) { HWS.ci = +c.dataset.i; hwChar(); return; }
   const go = e.target.closest && e.target.closest('.hjwrite'); if (go) { hwOpen(go.dataset.h); }
 });
+/* 어휘 카드 해설에서 「쓰기」로 넘어왔으면, 원래 화면으로 돌아가는 버튼을 보여 준다 */
+let HW_FROM = null;
 function hwOpen(h){
+  const cur = document.querySelector('#ltabs button[aria-selected="true"]');
+  HW_FROM = cur && cur.dataset.lt !== 'hanja' ? cur.dataset.lt : null;
   $('#ltab-hanja').click();
+  const bk = $('#hw-back'); bk.hidden = !HW_FROM;
+  if (HW_FROM) bk.textContent = '‹ ' + ($('#ltab-' + HW_FROM).textContent.trim() || '돌아가기');
   hwMode('trace'); hwSelect(h, 0);
   $('#lp-hanja').scrollIntoView({ behavior:'smooth', block:'start' });
 }
+$('#hw-back').addEventListener('click', () => {
+  const to = HW_FROM; HW_FROM = null; $('#hw-back').hidden = true;
+  if (to && $('#ltab-' + to)) { $('#ltab-' + to).click(); window.scrollTo({ top:0 }); }
+});
+document.querySelectorAll('#ltabs button').forEach(b => b.addEventListener('click', e => { if (e.isTrusted && b.dataset.lt !== 'hanja') { HW_FROM = null; $('#hw-back').hidden = true; } }));
 function hwInit(){ hwRenderLists(); if (!HWS.cur && HWS.words.length) { const t = $('#hw-today .hw-w'); hwSelect(t ? t.dataset.h : HWS.words[0].h, 0); } else if (HWS.cur) hwChar(); }
 
 /* ---------- 실생활 예문 ---------- */
